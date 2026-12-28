@@ -7,5 +7,6 @@ public import ImOdLc.FirstOrder
 public import ImOdLc.LargeCardinals
 public import ImOdLc.Mostowski
 public import ImOdLc.Ultrapower
+public import ImOdLc.Constructible
 
 @[expose] public section
