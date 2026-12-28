@@ -9,5 +9,6 @@ public import ImOdLc.Mostowski
 public import ImOdLc.Ultrapower
 public import ImOdLc.Constructible
 public import ImOdLc.Scott1961
+public import ImOdLc.OrdinalDefinable
 
 @[expose] public section
