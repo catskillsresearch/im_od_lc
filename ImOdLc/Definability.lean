@@ -305,7 +305,7 @@ elab "def_atom" : tactic => do
   let some head := definabilityHead target | throwError "no head symbol"
   let mut candidates : Array Name := #[]
   let consider := fun (acc : Array Name) (ci : ConstantInfo) =>
-    if (`ImOdLc.UniformDef).isPrefixOf ci.name && ci.isTheorem then
+    if (`ImOdLc.UniformDef).isPrefixOf ci.name && (ci.isTheorem || ci.isAxiom) then
       let rec conclusion : Expr → Expr
         | .forallE _ _ body _ => conclusion body
         | e => e
@@ -313,8 +313,10 @@ elab "def_atom" : tactic => do
     else acc
   for i in [0:env.header.moduleNames.size] do
     if (`ImOdLc).isPrefixOf env.header.moduleNames[i]! then
-      for ci in env.header.moduleData[i]!.constants do
-        candidates := consider candidates ci
+      for n in env.header.moduleData[i]!.constNames do
+        if (`ImOdLc.UniformDef).isPrefixOf n then
+          if let some ci := env.find? n then
+            candidates := consider candidates ci
   candidates := env.constants.map₂.foldl (fun acc _ ci => consider acc ci) candidates
   for n in candidates.reverse do
     let saved ← saveState
@@ -626,7 +628,8 @@ def ClosedClass (D : ZFClass.{u}) : Prop :=
   ClassTransitive D ∧ (∅ : ZFSet.{u}) ∈ D ∧
     (∀ x ∈ D, ∀ y ∈ D, ({x, y} : ZFSet.{u}) ∈ D) ∧
     (∀ x ∈ D, ZFSet.powerset x ∈ D) ∧
-    (∀ x ∈ D, ∀ y ⊆ x, y ∈ D)
+    (∀ x ∈ D, ∀ y ⊆ x, y ∈ D) ∧
+    (∀ x ∈ D, ZFSet.sUnion x ∈ D)
 
 instance : TransitiveCollection (ClosedClass : ZFClass.{u} → Prop) :=
   ⟨fun h => h.1⟩
@@ -645,7 +648,27 @@ theorem orderedPair (h : ClosedClass D) {x y : ZFSet.{u}} (hx : x ∈ D) (hy : y
 
 theorem sep (h : ClosedClass D) {x : ZFSet.{u}} (hx : x ∈ D) (p : ZFSet.{u} → Prop) :
     ZFSet.sep p x ∈ D :=
-  h.2.2.2.2 x hx _ ZFSet.sep_subset
+  h.2.2.2.2.1 x hx _ ZFSet.sep_subset
+
+theorem sUnion (h : ClosedClass D) {x : ZFSet.{u}} (hx : x ∈ D) :
+    ZFSet.sUnion x ∈ D := h.2.2.2.2.2 x hx
+
+theorem powerset (h : ClosedClass D) {x : ZFSet.{u}} (hx : x ∈ D) :
+    ZFSet.powerset x ∈ D := h.2.2.2.1 x hx
+
+theorem subset (h : ClosedClass D) {x y : ZFSet.{u}} (hx : x ∈ D) (hy : y ⊆ x) :
+    y ∈ D := h.2.2.2.2.1 x hx y hy
+
+theorem union (h : ClosedClass D) {x y : ZFSet.{u}} (hx : x ∈ D) (hy : y ∈ D) :
+    x ∪ y ∈ D := h.sUnion (h.2.2.1 x hx y hy)
+
+theorem prod (h : ClosedClass D) {x y : ZFSet.{u}} (hx : x ∈ D) (hy : y ∈ D) :
+    ZFSet.prod x y ∈ D :=
+  h.subset (h.powerset (h.powerset (h.union hx hy))) (by unfold ZFSet.prod ZFSet.pairSep; exact ZFSet.sep_subset)
+
+theorem funs (h : ClosedClass D) {x y : ZFSet.{u}} (hx : x ∈ D) (hy : y ∈ D) :
+    ZFSet.funs x y ∈ D :=
+  h.subset (h.powerset (h.prod hx hy)) (by unfold ZFSet.funs; exact ZFSet.sep_subset)
 
 end ClosedClass
 
@@ -654,7 +677,7 @@ theorem closedClass_univ : ClosedClass (Set.univ : ZFClass.{u}) := by
 
 theorem closedClass_V {θ : Ordinal.{u}} (hθ : IsLimitOrd θ) :
     ClosedClass (asClass (V θ : ZFSet.{u})) := by
-  refine ⟨?_, limit_empty_mem hθ, ?_, ?_, ?_⟩
+  refine ⟨?_, limit_empty_mem hθ, ?_, ?_, ?_, ?_⟩
   · intro x hx y hy
     exact V_transitive hx hy
   · intro x hx y hy
@@ -663,6 +686,8 @@ theorem closedClass_V {θ : Ordinal.{u}} (hθ : IsLimitOrd θ) :
     exact limit_powerset_mem hθ hx
   · intro x hx y hy
     exact V_subset_of_mem hy hx
+  · intro x hx
+    exact union_mem_V hx
 
 /-- A collection of transitive classes closed under the basic set operations. -/
 class ClosedCollection (𝒞 : ZFClass.{u} → Prop) : Prop extends TransitiveCollection 𝒞 where
@@ -690,7 +715,7 @@ theorem powerset [ClosedCollection 𝒞] {α : Type} (p i : α) :
       constructor
       · exact h1 x
       · intro hx
-        exact h2 x ((ClosedCollection.closed hD).2.2.2.2 _ (ha i) x hx) hx
+        exact h2 x ((ClosedCollection.closed hD).2.2.2.2.1 _ (ha i) x hx) hx
     · intro h
       rw [h]
       simp only [ZFSet.mem_powerset]
