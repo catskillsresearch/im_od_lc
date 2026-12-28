@@ -8,5 +8,6 @@ public import ImOdLc.LargeCardinals
 public import ImOdLc.Mostowski
 public import ImOdLc.Ultrapower
 public import ImOdLc.Constructible
+public import ImOdLc.Scott1961
 
 @[expose] public section
