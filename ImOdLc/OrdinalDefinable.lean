@@ -7,6 +7,10 @@ public import ImOdLc.Scott1961
 
 The Lévy reflection theorem, the class OD of sets definable over some V_α from finitely many
 ordinals, and the transitive class HOD.
+
+Union is proved for all of OD and HOD. Pairing is proved for definitions at a common limit
+stage, and for arbitrary sets definable over the whole universe. The inclusion L ⊆ HOD is
+reduced to the assertion that every constructible set is ordinal definable.
 -/
 
 @[expose] public section
@@ -410,5 +414,533 @@ theorem VEqualsHOD_choice (h : VEqualsHOD.{u}) (x : ZFSet.{u}) :
   refine ⟨odChoice, ?_⟩
   intro y _ hy
   exact OD_choice (y := y) (fun z _ => (h z).1) hy
+
+/-! ## Closure under definable operations at a common stage -/
+
+/-- The ordinal parameters of a description, as elements of its stage. -/
+noncomputable def ordinalParams {α : Ordinal.{u}} {n : ℕ} (β : Fin n → Ordinal.{u})
+    (hβ : ∀ i, β i < α) : Fin n → ↥(V α : ZFSet.{u}) :=
+  fun i => ⟨(β i).toZFSet, toZFSet_mem_V_iff.2 (hβ i)⟩
+
+/-- A unary operation described by a first-order formula preserves ordinal definability
+at the same stage. -/
+theorem IsODAt.unary {α : Ordinal.{u}} {x : ZFSet.{u}} (hx : IsODAt α x)
+    (R : SetFormula (Fin 2)) (w : ZFSet.{u}) (hw : w ∈ (V α : ZFSet.{u}))
+    (hR : ∀ y z : ↥(V α : ZFSet.{u}), z.1 = x →
+      (Satisfies (V α) R ![y, z] ↔ y.1 = w)) :
+    IsODAt α w := by
+  obtain ⟨⟨γ, n, φ, β⟩, hγ, hβ, hxm, hφ⟩ := hx
+  dsimp only at hγ hβ hxm hφ
+  subst γ
+  let r : Option (Fin n) → Option (Fin n) ⊕ Unit :=
+    fun i => i.elim (Sum.inr ()) (fun k => Sum.inl (some k))
+  let s : Fin 2 → Option (Fin n) ⊕ Unit :=
+    ![Sum.inl none, Sum.inr ()]
+  let ψ : SetFormula (Option (Fin n)) :=
+    exFormula (φ.relabel r ⊓ R.relabel s)
+  refine ⟨⟨α, n, ψ, β⟩, rfl, hβ, hw, ?_⟩
+  intro y
+  let p := ordinalParams β hβ
+  change Satisfies (V α) ψ (assign y p) ↔ y.1 = w
+  have hr : ∀ z : ↥(V α : ZFSet.{u}),
+      (Sum.elim (assign y p) (fun _ : Unit => z)) ∘ r = assign z p := by
+    intro z
+    funext i
+    cases i <;> rfl
+  have hs : ∀ z : ↥(V α : ZFSet.{u}),
+      (Sum.elim (assign y p) (fun _ : Unit => z)) ∘ s = ![y, z] := by
+    intro z
+    funext i
+    match i with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+  simp only [ψ, Satisfies, realize_exFormula, Formula.realize_inf, Formula.realize_relabel,
+    hr, hs]
+  constructor
+  · rintro ⟨z, hz, hRz⟩
+    exact (hR y z ((hφ z).1 hz)).1 hRz
+  · intro hy
+    exact ⟨⟨x, hxm⟩, (hφ ⟨x, hxm⟩).2 rfl, (hR y ⟨x, hxm⟩ rfl).2 hy⟩
+
+/-- Concatenation of two finite tuples of ordinal parameters. -/
+def joinParams {n m : ℕ} (β : Fin n → Ordinal.{u}) (γ : Fin m → Ordinal.{u}) :
+    Fin (n + m) → Ordinal.{u} :=
+  Fin.append β γ
+
+/-- A binary operation described by a first-order formula preserves ordinal definability
+when both inputs are ordinal definable at the same stage. -/
+theorem IsODAt.binary {α : Ordinal.{u}} {x₁ x₂ : ZFSet.{u}}
+    (hx₁ : IsODAt α x₁) (hx₂ : IsODAt α x₂)
+    (R : SetFormula (Fin 3)) (w : ZFSet.{u}) (hw : w ∈ (V α : ZFSet.{u}))
+    (hR : ∀ y z₁ z₂ : ↥(V α : ZFSet.{u}), z₁.1 = x₁ → z₂.1 = x₂ →
+      (Satisfies (V α) R ![y, z₁, z₂] ↔ y.1 = w)) :
+    IsODAt α w := by
+  obtain ⟨⟨γ₁, n, φ₁, β₁⟩, hγ₁, hβ₁, hx₁m, hφ₁⟩ := hx₁
+  obtain ⟨⟨γ₂, m, φ₂, β₂⟩, hγ₂, hβ₂, hx₂m, hφ₂⟩ := hx₂
+  dsimp only at hγ₁ hβ₁ hx₁m hφ₁ hγ₂ hβ₂ hx₂m hφ₂
+  subst γ₁
+  subst γ₂
+  let β := joinParams β₁ β₂
+  have hβ : ∀ i, β i < α := by
+    intro i
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simpa [β, joinParams] using hβ₁ j
+    · simpa [β, joinParams] using hβ₂ j
+  let A := Option (Fin (n + m))
+  let B := (A ⊕ Unit) ⊕ Unit
+  let r₁ : Option (Fin n) → B :=
+    fun i => i.elim (Sum.inl (Sum.inr ())) (fun k => Sum.inl (Sum.inl (some (Fin.castAdd m k))))
+  let r₂ : Option (Fin m) → B :=
+    fun i => i.elim (Sum.inr ()) (fun k => Sum.inl (Sum.inl (some (Fin.natAdd n k))))
+  let s : Fin 3 → B :=
+    ![Sum.inl (Sum.inl none), Sum.inl (Sum.inr ()), Sum.inr ()]
+  let ψ : SetFormula A :=
+    exFormula (exFormula (φ₁.relabel r₁ ⊓ φ₂.relabel r₂ ⊓ R.relabel s))
+  refine ⟨⟨α, n + m, ψ, β⟩, rfl, hβ, hw, ?_⟩
+  intro y
+  let p := ordinalParams β hβ
+  change Satisfies (V α) ψ (assign y p) ↔ y.1 = w
+  let env : ↥(V α : ZFSet.{u}) → ↥(V α : ZFSet.{u}) → B → ↥(V α : ZFSet.{u}) :=
+    fun z₁ z₂ => Sum.elim (Sum.elim (assign y p) (fun _ : Unit => z₁)) (fun _ : Unit => z₂)
+  have hr₁ : ∀ z₁ z₂, env z₁ z₂ ∘ r₁ = assign z₁ (ordinalParams β₁ hβ₁) := by
+    intro z₁ z₂
+    funext i
+    cases i with
+    | none => rfl
+    | some k =>
+      apply Subtype.ext
+      simp [env, r₁, p, ordinalParams, β, joinParams]
+  have hr₂ : ∀ z₁ z₂, env z₁ z₂ ∘ r₂ = assign z₂ (ordinalParams β₂ hβ₂) := by
+    intro z₁ z₂
+    funext i
+    cases i with
+    | none => rfl
+    | some k =>
+      apply Subtype.ext
+      simp [env, r₂, p, ordinalParams, β, joinParams]
+  have hs : ∀ z₁ z₂, env z₁ z₂ ∘ s = ![y, z₁, z₂] := by
+    intro z₁ z₂
+    funext i
+    match i with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+    | ⟨2, _⟩ => rfl
+  simp only [ψ, Satisfies, realize_exFormula, Formula.realize_inf, Formula.realize_relabel]
+  change (∃ z₁ z₂, ((φ₁.Realize (env z₁ z₂ ∘ r₁) ∧ φ₂.Realize (env z₁ z₂ ∘ r₂)) ∧
+    R.Realize (env z₁ z₂ ∘ s))) ↔ y.1 = w
+  simp only [hr₁, hr₂, hs]
+  constructor
+  · rintro ⟨z₁, z₂, ⟨h1, h2⟩, h3⟩
+    exact (hR y z₁ z₂ ((hφ₁ z₁).1 h1) ((hφ₂ z₂).1 h2)).1 h3
+  · intro hy
+    exact ⟨⟨x₁, hx₁m⟩, ⟨x₂, hx₂m⟩,
+      ⟨(hφ₁ _).2 rfl, (hφ₂ _).2 rfl⟩, (hR y _ _ rfl rfl).2 hy⟩
+
+/-- The formula asserting that variable 0 is the union of variable 1. -/
+noncomputable def unionFormula : SetFormula (Fin 2) :=
+  allFormula ((memFormula (Sum.inr ()) (Sum.inl 0)).iff
+    (exFormula (memFormula (Sum.inl (Sum.inr ())) (Sum.inr ()) ⊓
+      memFormula (Sum.inr ()) (Sum.inl (Sum.inl 1)))))
+
+/-- The formula asserting that variable 0 is the unordered pair of variables 1 and 2. -/
+noncomputable def pairFormula : SetFormula (Fin 3) :=
+  allFormula ((memFormula (Sum.inr ()) (Sum.inl 0)).iff
+    (eqFormula (Sum.inr ()) (Sum.inl 1) ⊔ eqFormula (Sum.inr ()) (Sum.inl 2)))
+
+/-- The formula asserting that variable 0 is the power set of variable 1. -/
+noncomputable def powerFormula : SetFormula (Fin 2) :=
+  allFormula ((memFormula (Sum.inr ()) (Sum.inl 0)).iff
+    (subsetFormula (Sum.inr ()) (Sum.inl 1)))
+
+theorem realize_unionFormula {M : ZFSet.{u}} (hM : M.IsTransitive) (y z : M) :
+    Satisfies M unionFormula ![y, z] ↔ y.1 = ZFSet.sUnion z.1 := by
+  simp only [Satisfies, unionFormula, realize_allFormula, realize_exFormula,
+    Formula.realize_iff, Formula.realize_inf, realize_memFormula,
+    Sum.elim_inl, Sum.elim_inr]
+  change (∀ w : M, w.1 ∈ y.1 ↔ ∃ t : M, w.1 ∈ t.1 ∧ t.1 ∈ z.1) ↔ _
+  constructor
+  · intro h
+    ext w
+    rw [ZFSet.mem_sUnion]
+    constructor
+    · intro hw
+      obtain ⟨t, ht1, ht2⟩ := (h ⟨w, hM _ y.2 hw⟩).1 hw
+      exact ⟨t.1, ht2, ht1⟩
+    · rintro ⟨t, ht, hw⟩
+      have htM := hM _ z.2 ht
+      exact (h ⟨w, hM _ htM hw⟩).2 ⟨⟨t, htM⟩, hw, ht⟩
+  · intro h w
+    rw [h, ZFSet.mem_sUnion]
+    constructor
+    · rintro ⟨t, ht, hw⟩
+      exact ⟨⟨t, hM _ z.2 ht⟩, hw, ht⟩
+    · rintro ⟨t, hw, ht⟩
+      exact ⟨t.1, ht, hw⟩
+
+theorem realize_pairFormula {M : ZFSet.{u}} (hM : M.IsTransitive) (y z₁ z₂ : M) :
+    Satisfies M pairFormula ![y, z₁, z₂] ↔ y.1 = ({z₁.1, z₂.1} : ZFSet.{u}) := by
+  simp only [Satisfies, pairFormula, realize_allFormula, Formula.realize_iff,
+    Formula.realize_sup, realize_memFormula, realize_eqFormula,
+    Sum.elim_inl, Sum.elim_inr]
+  change (∀ w : M, w.1 ∈ y.1 ↔ w = z₁ ∨ w = z₂) ↔ _
+  constructor
+  · intro h
+    ext w
+    rw [ZFSet.mem_pair]
+    constructor
+    · intro hw
+      rcases (h ⟨w, hM _ y.2 hw⟩).1 hw with h1 | h1
+      · exact Or.inl (congrArg Subtype.val h1)
+      · exact Or.inr (congrArg Subtype.val h1)
+    · rintro (rfl | rfl)
+      · exact (h z₁).2 (Or.inl rfl)
+      · exact (h z₂).2 (Or.inr rfl)
+  · intro h w
+    rw [h, ZFSet.mem_pair]
+    exact or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩
+
+theorem realize_powerFormula {M : ZFSet.{u}} (hM : M.IsTransitive) (y z : M) :
+    Satisfies M powerFormula ![y, z] ↔
+      ∀ w : M, w.1 ∈ y.1 ↔ w.1 ⊆ z.1 := by
+  simp only [Satisfies, powerFormula, realize_allFormula, Formula.realize_iff,
+    realize_memFormula, realize_subsetFormula hM, Sum.elim_inl, Sum.elim_inr]
+  rfl
+
+/-- OD is closed under union. -/
+theorem OD_union {x : ZFSet.{u}} (hx : x ∈ OD) : ZFSet.sUnion x ∈ OD := by
+  obtain ⟨α, hα⟩ := hx
+  have hxm : x ∈ (V α : ZFSet.{u}) := by
+    obtain ⟨d, rfl, _, h, _⟩ := hα
+    exact h
+  refine ⟨α, hα.unary unionFormula _ (union_mem_V hxm) ?_⟩
+  intro y z hz
+  rw [realize_unionFormula (ZFSet.isTransitive_vonNeumann α), hz]
+
+/-- HOD is closed under union. -/
+theorem HOD_union {x : ZFSet.{u}} (hx : x ∈ HOD) : ZFSet.sUnion x ∈ HOD := by
+  apply mem_HOD_of_forall_mem (OD_union hx.1)
+  intro y hy
+  obtain ⟨z, hz, hyz⟩ := ZFSet.mem_sUnion.1 hy
+  exact HOD_transitive (HOD_transitive hx hz) hyz
+
+/-- Pairing preserves ordinal definability for sets defined at a common limit stage. -/
+theorem IsODAt.pair {α : Ordinal.{u}} (hα : IsLimitOrd α) {x y : ZFSet.{u}}
+    (hx : IsODAt α x) (hy : IsODAt α y) : IsODAt α ({x, y} : ZFSet.{u}) := by
+  have mem : ∀ {a : ZFSet.{u}}, IsODAt α a → a ∈ (V α : ZFSet.{u}) := by
+    rintro a ⟨d, rfl, _, h, _⟩
+    exact h
+  apply hx.binary hy pairFormula _ (limit_pair_mem hα (mem hx) (mem hy))
+  intro w z₁ z₂ h1 h2
+  rw [realize_pairFormula (ZFSet.isTransitive_vonNeumann α), h1, h2]
+
+theorem HOD_pair_of_common_stage {α : Ordinal.{u}} (hα : IsLimitOrd α)
+    {x y : ZFSet.{u}} (hx : x ∈ HOD) (hy : y ∈ HOD)
+    (hxα : IsODAt α x) (hyα : IsODAt α y) : ({x, y} : ZFSet.{u}) ∈ HOD := by
+  apply mem_HOD_of_forall_mem ⟨α, hxα.pair hα hyα⟩
+  intro z hz
+  rcases ZFSet.mem_pair.1 hz with rfl | rfl
+  · exact hx
+  · exact hy
+
+/-- The full power set of an ordinal definable set is ordinal definable whenever it belongs
+to the stage at which the set is defined. -/
+theorem OD_powerset {α : Ordinal.{u}} {x : ZFSet.{u}} (hx : IsODAt α x)
+    (hp : ZFSet.powerset x ∈ (V α : ZFSet.{u})) : ZFSet.powerset x ∈ OD := by
+  refine ⟨α, hx.unary powerFormula _ hp ?_⟩
+  intro y z hz
+  rw [realize_powerFormula (ZFSet.isTransitive_vonNeumann α), hz]
+  constructor
+  · intro h
+    ext w
+    rw [ZFSet.mem_powerset]
+    constructor
+    · intro hw
+      exact (h ⟨w, V_transitive y.2 hw⟩).1 hw
+    · intro hw
+      have hwm : w ∈ (V α : ZFSet.{u}) :=
+        V_transitive hp (ZFSet.mem_powerset.2 hw)
+      exact (h ⟨w, hwm⟩).2 hw
+  · intro h w
+    rw [h, ZFSet.mem_powerset]
+
+/-! ## Definitions over the whole universe -/
+
+/-- The universal class of sets. -/
+abbrev UniverseClass : ZFClass.{u} := Set.univ
+
+/-- A set viewed as an element of the universal class. -/
+def univElem (x : ZFSet.{u}) : ↥(UniverseClass : ZFClass.{u}) :=
+  ⟨x, Set.mem_univ _⟩
+
+/-- x is uniquely definable over the whole universe from finitely many ordinals. -/
+def IsGloballyOD (x : ZFSet.{u}) : Prop :=
+  ∃ (n : ℕ) (φ : SetFormula (Option (Fin n))) (β : Fin n → Ordinal.{u}),
+    ∀ y : ZFSet.{u},
+      ClassSatisfies UniverseClass φ
+        (assign (univElem y) (fun i => univElem (β i).toZFSet)) ↔ y = x
+
+/-- By reflection, every set uniquely definable over the universe from ordinals is ordinal
+definable. -/
+theorem IsGloballyOD.mem_OD {x : ZFSet.{u}} (hx : IsGloballyOD x) : x ∈ OD := by
+  obtain ⟨n, φ, β, hφ⟩ := hx
+  let α : Ordinal.{u} :=
+    max (x.rank + 1) (⨆ i : ULift.{u} (Fin n), β i.down + 1)
+  obtain ⟨lam, hα, _, href⟩ := hierarchy_reflection_single V_isHierarchy.{u} φ α
+  have hxlam : x ∈ (V lam : ZFSet.{u}) := by
+    rw [mem_V_iff]
+    exact (lt_add_one _).trans_le ((le_max_left _ _).trans hα.le)
+  have hβ : ∀ i, β i < lam := by
+    intro i
+    have h1 : β i + 1 ≤ ⨆ j : ULift.{u} (Fin n), β j.down + 1 :=
+      Ordinal.le_iSup (fun j : ULift.{u} (Fin n) => β j.down + 1) ⟨i⟩
+    exact (lt_add_one _).trans_le (h1.trans ((le_max_right _ _).trans hα.le))
+  apply ImOdLc.mem_OD.2
+  refine ⟨lam, n, φ, β, hβ, hxlam, ?_⟩
+  intro y
+  have h := href (assign y (ordinalParams β hβ))
+  have he : V_isHierarchy.incl lam ∘ assign y (ordinalParams β hβ) =
+      assign (univElem y.1) (fun i => univElem (β i).toZFSet) := by
+    funext i
+    cases i <;> rfl
+  rw [he] at h
+  exact h.symm.trans (hφ y.1)
+
+/-- Every ordinal is uniquely definable over the universe. -/
+theorem ordinal_isGloballyOD (α : Ordinal.{u}) : IsGloballyOD α.toZFSet := by
+  refine ⟨1, eqFormula none (some 0), fun _ => α, ?_⟩
+  intro y
+  simp only [ClassSatisfies, realize_eqFormula, assign_none, assign_some]
+  exact ⟨fun h => congrArg Subtype.val h, fun h => congrArg univElem h⟩
+
+/-- A unary operation expressed by a formula preserves global ordinal definability. -/
+theorem IsGloballyOD.unary {x : ZFSet.{u}} (hx : IsGloballyOD x)
+    (R : SetFormula (Fin 2)) (w : ZFSet.{u})
+    (hR : ∀ y : ZFSet.{u},
+      ClassSatisfies UniverseClass R ![univElem y, univElem x] ↔ y = w) :
+    IsGloballyOD w := by
+  obtain ⟨n, φ, β, hφ⟩ := hx
+  let r : Option (Fin n) → Option (Fin n) ⊕ Unit :=
+    fun i => i.elim (Sum.inr ()) (fun k => Sum.inl (some k))
+  let s : Fin 2 → Option (Fin n) ⊕ Unit := ![Sum.inl none, Sum.inr ()]
+  refine ⟨n, exFormula (φ.relabel r ⊓ R.relabel s), β, ?_⟩
+  intro y
+  let p : Fin n → ↥(UniverseClass : ZFClass.{u}) := fun i => univElem (β i).toZFSet
+  have hr : ∀ z : ↥(UniverseClass : ZFClass.{u}),
+      (Sum.elim (assign (univElem y) p) (fun _ : Unit => z)) ∘ r = assign z p := by
+    intro z
+    funext i
+    cases i <;> rfl
+  have hs : ∀ z : ↥(UniverseClass : ZFClass.{u}),
+      (Sum.elim (assign (univElem y) p) (fun _ : Unit => z)) ∘ s = ![univElem y, z] := by
+    intro z
+    funext i
+    match i with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+  change (exFormula (φ.relabel r ⊓ R.relabel s)).Realize (assign (univElem y) p) ↔ _
+  simp only [realize_exFormula, Formula.realize_inf, Formula.realize_relabel, hr, hs]
+  constructor
+  · rintro ⟨z, hz, hRz⟩
+    have he : z.1 = x := (hφ z.1).1 hz
+    have hz' : z = univElem x := Subtype.ext he
+    rw [hz'] at hRz
+    exact (hR y).1 hRz
+  · intro hy
+    exact ⟨univElem x, (hφ x).2 rfl, (hR y).2 hy⟩
+
+/-- A binary operation expressed by a formula preserves global ordinal definability. -/
+theorem IsGloballyOD.binary {x₁ x₂ : ZFSet.{u}}
+    (hx₁ : IsGloballyOD x₁) (hx₂ : IsGloballyOD x₂)
+    (R : SetFormula (Fin 3)) (w : ZFSet.{u})
+    (hR : ∀ y : ZFSet.{u},
+      ClassSatisfies UniverseClass R ![univElem y, univElem x₁, univElem x₂] ↔ y = w) :
+    IsGloballyOD w := by
+  obtain ⟨n, φ₁, β₁, hφ₁⟩ := hx₁
+  obtain ⟨m, φ₂, β₂, hφ₂⟩ := hx₂
+  let β := joinParams β₁ β₂
+  let A := Option (Fin (n + m))
+  let B := (A ⊕ Unit) ⊕ Unit
+  let r₁ : Option (Fin n) → B :=
+    fun i => i.elim (Sum.inl (Sum.inr ())) (fun k => Sum.inl (Sum.inl (some (Fin.castAdd m k))))
+  let r₂ : Option (Fin m) → B :=
+    fun i => i.elim (Sum.inr ()) (fun k => Sum.inl (Sum.inl (some (Fin.natAdd n k))))
+  let s : Fin 3 → B :=
+    ![Sum.inl (Sum.inl none), Sum.inl (Sum.inr ()), Sum.inr ()]
+  refine ⟨n + m, exFormula (exFormula (φ₁.relabel r₁ ⊓ φ₂.relabel r₂ ⊓ R.relabel s)), β, ?_⟩
+  intro y
+  let U := ↥(UniverseClass : ZFClass.{u})
+  let p : Fin (n + m) → U := fun i => univElem (β i).toZFSet
+  let p₁ : Fin n → U := fun i => univElem (β₁ i).toZFSet
+  let p₂ : Fin m → U := fun i => univElem (β₂ i).toZFSet
+  let env : U → U → B → U := fun z₁ z₂ =>
+    Sum.elim (Sum.elim (assign (univElem y) p) (fun _ : Unit => z₁)) (fun _ : Unit => z₂)
+  have hr₁ : ∀ z₁ z₂, env z₁ z₂ ∘ r₁ = assign z₁ p₁ := by
+    intro z₁ z₂
+    funext i
+    cases i with
+    | none => rfl
+    | some k =>
+      apply Subtype.ext
+      simp [env, r₁, p, p₁, β, joinParams, univElem]
+  have hr₂ : ∀ z₁ z₂, env z₁ z₂ ∘ r₂ = assign z₂ p₂ := by
+    intro z₁ z₂
+    funext i
+    cases i with
+    | none => rfl
+    | some k =>
+      apply Subtype.ext
+      simp [env, r₂, p, p₂, β, joinParams, univElem]
+  have hs : ∀ z₁ z₂, env z₁ z₂ ∘ s = ![univElem y, z₁, z₂] := by
+    intro z₁ z₂
+    funext i
+    match i with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+    | ⟨2, _⟩ => rfl
+  change (exFormula (exFormula (φ₁.relabel r₁ ⊓ φ₂.relabel r₂ ⊓ R.relabel s))).Realize
+    (assign (univElem y) p) ↔ _
+  simp only [realize_exFormula, Formula.realize_inf, Formula.realize_relabel]
+  change (∃ z₁ z₂, (φ₁.Realize (env z₁ z₂ ∘ r₁) ∧ φ₂.Realize (env z₁ z₂ ∘ r₂)) ∧
+    R.Realize (env z₁ z₂ ∘ s)) ↔ _
+  simp only [hr₁, hr₂, hs]
+  constructor
+  · rintro ⟨z₁, z₂, ⟨h1, h2⟩, h3⟩
+    have e1 : z₁ = univElem x₁ := Subtype.ext ((hφ₁ z₁.1).1 h1)
+    have e2 : z₂ = univElem x₂ := Subtype.ext ((hφ₂ z₂.1).1 h2)
+    rw [e1, e2] at h3
+    exact (hR y).1 h3
+  · intro hy
+    exact ⟨univElem x₁, univElem x₂, ⟨(hφ₁ _).2 rfl, (hφ₂ _).2 rfl⟩, (hR y).2 hy⟩
+
+/-- Globally ordinal definable sets are closed under unordered pairing. -/
+theorem IsGloballyOD.pair {x y : ZFSet.{u}} (hx : IsGloballyOD x) (hy : IsGloballyOD y) :
+    IsGloballyOD ({x, y} : ZFSet.{u}) := by
+  apply hx.binary hy pairFormula
+  intro w
+  simp only [ClassSatisfies, pairFormula, realize_allFormula, Formula.realize_iff,
+    Formula.realize_sup, realize_memFormula, realize_eqFormula, Sum.elim_inl, Sum.elim_inr]
+  change (∀ z : ↥(UniverseClass : ZFClass.{u}),
+    z.1 ∈ w ↔ z = univElem x ∨ z = univElem y) ↔ _
+  constructor
+  · intro h
+    ext z
+    rw [ZFSet.mem_pair]
+    constructor
+    · intro hz
+      rcases (h (univElem z)).1 hz with h1 | h1
+      · exact Or.inl (congrArg Subtype.val h1)
+      · exact Or.inr (congrArg Subtype.val h1)
+    · rintro (rfl | rfl)
+      · exact (h _).2 (Or.inl rfl)
+      · exact (h _).2 (Or.inr rfl)
+  · rintro rfl z
+    rw [ZFSet.mem_pair]
+    have aux : ∀ a : ZFSet.{u}, z.1 = a ↔ z = univElem a :=
+      fun a => ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
+    exact or_congr (aux x) (aux y)
+
+/-- Globally ordinal definable sets are closed under union. -/
+theorem IsGloballyOD.union {x : ZFSet.{u}} (hx : IsGloballyOD x) :
+    IsGloballyOD (ZFSet.sUnion x) := by
+  apply hx.unary unionFormula
+  intro w
+  simp only [ClassSatisfies, unionFormula, realize_allFormula, realize_exFormula,
+    Formula.realize_iff, Formula.realize_inf, realize_memFormula,
+    Sum.elim_inl, Sum.elim_inr]
+  change (∀ z : ↥(UniverseClass : ZFClass.{u}), z.1 ∈ w ↔
+    ∃ t : ↥(UniverseClass : ZFClass.{u}), z.1 ∈ t.1 ∧ t.1 ∈ x) ↔ _
+  constructor
+  · intro h
+    ext z
+    rw [ZFSet.mem_sUnion]
+    constructor
+    · intro hz
+      obtain ⟨t, h1, h2⟩ := (h (univElem z)).1 hz
+      exact ⟨t.1, h2, h1⟩
+    · rintro ⟨t, h1, h2⟩
+      exact (h (univElem z)).2 ⟨univElem t, h2, h1⟩
+  · rintro rfl z
+    rw [ZFSet.mem_sUnion]
+    exact ⟨fun ⟨t, h1, h2⟩ => ⟨univElem t, h2, h1⟩,
+      fun ⟨t, h1, h2⟩ => ⟨t.1, h2, h1⟩⟩
+
+/-- Globally ordinal definable sets are closed under power sets. -/
+theorem IsGloballyOD.powerset {x : ZFSet.{u}} (hx : IsGloballyOD x) :
+    IsGloballyOD (ZFSet.powerset x) := by
+  apply hx.unary powerFormula
+  intro w
+  simp only [ClassSatisfies, powerFormula, subsetFormula, realize_allFormula,
+    Formula.realize_iff, Formula.realize_imp, realize_memFormula,
+    Sum.elim_inl, Sum.elim_inr]
+  change (∀ z : ↥(UniverseClass : ZFClass.{u}), z.1 ∈ w ↔
+    ∀ t : ↥(UniverseClass : ZFClass.{u}), t.1 ∈ z.1 → t.1 ∈ x) ↔ _
+  constructor
+  · intro h
+    ext z
+    rw [ZFSet.mem_powerset]
+    constructor
+    · intro hz t ht
+      exact (h (univElem z)).1 hz (univElem t) ht
+    · intro hz
+      exact (h (univElem z)).2 (fun t ht => hz ht)
+  · rintro rfl z
+    rw [ZFSet.mem_powerset]
+    exact ⟨fun h t ht => h ht, fun h t ht => h (univElem t) ht⟩
+
+/-- The unordered pair of any two globally ordinal definable sets belongs to OD. -/
+theorem pair_mem_OD_of_globally {x y : ZFSet.{u}}
+    (hx : IsGloballyOD x) (hy : IsGloballyOD y) : ({x, y} : ZFSet.{u}) ∈ OD :=
+  (hx.pair hy).mem_OD
+
+
+/-- The transitive closure of a constructible set consists of constructible sets. -/
+theorem transClosure_subset_L {x y : ZFSet.{u}} (hx : x ∈ L) (hy : y ∈ transClosure x) :
+    y ∈ L := by
+  have hc : ∀ n : ℕ, ∀ z ∈ iteratedUnion x n, z ∈ L := by
+    intro n
+    induction n with
+    | zero => exact fun z hz => L_transitive hx hz
+    | succ n ih =>
+      intro z hz
+      obtain ⟨w, hw, hzw⟩ := ZFSet.mem_sUnion.1 hz
+      exact L_transitive (ih w hw) hzw
+  obtain ⟨n, hn⟩ := mem_transClosure.1 hy
+  exact hc n y hn
+
+/-- If every constructible set is ordinal definable, then L is contained in HOD. -/
+theorem L_subset_HOD_of_subset_OD (h : (L : ZFClass.{u}) ⊆ OD) :
+    (L : ZFClass.{u}) ⊆ HOD :=
+  fun _ hx => ⟨h hx, fun _ hy => h (transClosure_subset_L hx hy)⟩
+
+/-- V_0 and the empty constructible stage belong to HOD. -/
+theorem Lstage_zero_mem_HOD : (Lstage 0 : ZFSet.{u}) ∈ HOD := by
+  rw [Lstage_zero]
+  exact empty_mem_HOD
+
+/-- The first successor stage of the constructible hierarchy belongs to HOD. -/
+theorem Lstage_one_mem_HOD : (Lstage 1 : ZFSet.{u}) ∈ HOD := by
+  have h : (Lstage 1 : ZFSet.{u}) = {∅} := by
+    ext x
+    rw [show (1 : Ordinal.{u}) = 0 + 1 by simp, Lstage_add_one, Lstage_zero, mem_Def]
+    constructor
+    · rintro ⟨n, φ, a, rfl⟩
+      rw [ZFSet.mem_singleton]
+      ext z
+      simp only [definableSubset, ZFSet.mem_sep, ZFSet.notMem_empty, false_and]
+    · intro hx
+      rw [ZFSet.mem_singleton] at hx
+      subst x
+      exact mem_Def.1 (empty_mem_Def _)
+  rw [h]
+  have hp : IsGloballyOD ({∅, ∅} : ZFSet.{u}) := by
+    have he : IsGloballyOD (∅ : ZFSet.{u}) := by
+      simpa using ordinal_isGloballyOD (0 : Ordinal.{u})
+    exact he.pair he
+  have hs : ({∅, ∅} : ZFSet.{u}) = {∅} := by simp
+  rw [hs] at hp
+  apply mem_HOD_of_forall_mem hp.mem_OD
+  intro y hy
+  rw [ZFSet.mem_singleton] at hy
+  exact hy ▸ empty_mem_HOD
 
 end ImOdLc
