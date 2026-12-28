@@ -6,7 +6,9 @@ public import ImOdLc.Constructible
 # Scott's theorem on measurable cardinals and constructible sets
 
 Scott (1961) showed that the existence of a measurable cardinal implies V ≠ L.
-This file develops the transfer argument through the ultrapower embedding.
+This file develops the transfer argument through the ultrapower embedding. The final theorem
+carries the definability and absoluteness of the least measurable cardinal as an explicit
+hypothesis.
 -/
 
 @[expose] public section
@@ -409,4 +411,186 @@ theorem powerset_mem_collapsed (hκ : IsMeasurable κ) (hn : IsNonprincipal U)
 
 end InternalMeasure
 end Ultrapower
+
+/-! ## Agreement of the cumulative and constructible hierarchies -/
+
+/-- If every set is constructible, the two hierarchies agree at arbitrarily large limit ordinals. -/
+theorem exists_locallyConstructible (h : VEqualsL.{u}) (α : Ordinal.{u}) :
+    ∃ θ : Ordinal.{u}, α < θ ∧ IsLimitOrd θ ∧ LocallyConstructible θ := by
+  let step : Ordinal.{u} → Ordinal.{u} := fun β =>
+    max β (⨆ x : ↥(V β : ZFSet.{u}), constructibleRank x.1 + 1) + 1
+  let seq : ℕ → Ordinal.{u} := fun n => Nat.rec α (fun _ β => step β) n
+  let θ : Ordinal.{u} := ⨆ n : ULift.{u} ℕ, seq n.down
+  have hsucc : ∀ n, seq n < seq (n + 1) := by
+    intro n
+    change seq n < max (seq n) _ + 1
+    exact (le_max_left _ _).trans_lt (lt_add_one _)
+  have hlt : ∀ n, seq n < θ := by
+    intro n
+    exact (hsucc n).trans_le (Ordinal.le_iSup (fun k : ULift.{u} ℕ => seq k.down) ⟨n + 1⟩)
+  refine ⟨θ, hlt 0, ⟨?_, ?_⟩, ?_⟩
+  · intro hz
+    have := hlt 0
+    rw [hz] at this
+    exact not_lt_of_ge (by simp) this
+  · intro β hβ
+    obtain ⟨n, hn⟩ := Ordinal.lt_iSup_iff.1 hβ
+    have h1 : β + 1 ≤ seq n.down + 1 :=
+      add_le_add (Order.lt_add_one_iff.1 (hn.trans (lt_add_one _))) le_rfl
+    have h2 : seq n.down + 1 ≤ seq (n.down + 1) :=
+      add_le_add (le_max_left _ _) le_rfl
+    exact h1.trans_lt (h2.trans_lt (hlt (n.down + 1)))
+  · apply le_antisymm
+    · intro x hx
+      obtain ⟨n, hn⟩ := Ordinal.lt_iSup_iff.1 (mem_V_iff.1 hx)
+      have hxn : x ∈ (V (seq n.down) : ZFSet.{u}) := mem_V_iff.2 hn
+      have hbound : constructibleRank x + 1 ≤ seq (n.down + 1) := by
+        change constructibleRank x + 1 ≤
+          max (seq n.down) (⨆ y : ↥(V (seq n.down) : ZFSet.{u}), constructibleRank y.1 + 1) + 1
+        exact (Ordinal.le_iSup
+          (fun y : ↥(V (seq n.down) : ZFSet.{u}) => constructibleRank y.1 + 1)
+          ⟨x, hxn⟩).trans ((le_max_right _ _).trans (lt_add_one _).le)
+      exact Lstage_mono (hbound.trans (hlt (n.down + 1)).le) (mem_Lstage_constructibleRank (h x))
+    · exact Lstage_subset_V θ
+
+/-- V = L if and only if the cumulative and constructible hierarchies agree at arbitrarily
+large ordinals. -/
+theorem VEqualsL_iff_exists_locally :
+    VEqualsL.{u} ↔ ∀ α : Ordinal.{u}, ∃ θ : Ordinal.{u}, α < θ ∧ LocallyConstructible θ := by
+  constructor
+  · intro h α
+    obtain ⟨θ, hθ, _, hl⟩ := exists_locallyConstructible h α
+    exact ⟨θ, hθ, hl⟩
+  · intro h x
+    obtain ⟨α, hα⟩ := exists_mem_V x
+    obtain ⟨θ, hθ, hl⟩ := h α
+    have hx : x ∈ (V θ : ZFSet.{u}) := V_mono hθ.le hα
+    rw [hl] at hx
+    exact ⟨θ, hx⟩
+
+/-! ## Preservation of basic operations by elementary embeddings -/
+
+theorem ElemEmbedding.map_subset {M N : ZFSet.{u}} (hM : M.IsTransitive)
+    (hN : N.IsTransitive) (j : ElemEmbedding M N) (x y : M) :
+    (j x).1 ⊆ (j y).1 ↔ x.1 ⊆ y.1 := by
+  have h := j.map_formula (subsetFormula (0 : Fin 2) 1) ![x, y]
+  rw [realize_subsetFormula hN, realize_subsetFormula hM] at h
+  exact h
+
+/-- The formula asserting that z is the intersection of x and y. -/
+noncomputable def interFormula {α : Type v} (z x y : α) : SetFormula α :=
+  allFormula ((memFormula (Sum.inr ()) (Sum.inl z)).iff
+    (memFormula (Sum.inr ()) (Sum.inl x) ⊓ memFormula (Sum.inr ()) (Sum.inl y)))
+
+theorem realize_interFormula {M : ZFSet.{u}} (hM : M.IsTransitive) {α : Type v}
+    (z x y : α) (a : α → M) :
+    (interFormula z x y).Realize a ↔ (a z).1 = (a x).1 ∩ (a y).1 := by
+  simp only [interFormula, realize_allFormula, Formula.realize_iff, Formula.realize_inf,
+    realize_memFormula, Sum.elim_inl, Sum.elim_inr]
+  change (∀ w : M, w.1 ∈ (a z).1 ↔ w.1 ∈ (a x).1 ∧ w.1 ∈ (a y).1) ↔ _
+  constructor
+  · intro h
+    ext w
+    rw [ZFSet.mem_inter]
+    constructor
+    · intro hw
+      exact (h ⟨w, hM _ (a z).2 hw⟩).1 hw
+    · rintro ⟨hx, hy⟩
+      exact (h ⟨w, hM _ (a x).2 hx⟩).2 ⟨hx, hy⟩
+  · intro h w
+    rw [h, ZFSet.mem_inter]
+
+theorem ElemEmbedding.map_inter {M N : ZFSet.{u}} (hM : M.IsTransitive)
+    (hN : N.IsTransitive) (j : ElemEmbedding M N) (x y z : M)
+    (hz : z.1 = x.1 ∩ y.1) : (j z).1 = (j x).1 ∩ (j y).1 := by
+  have h := j.map_formula (interFormula (0 : Fin 3) 1 2) ![z, x, y]
+  rw [realize_interFormula hN, realize_interFormula hM] at h
+  exact h.2 hz
+
+/-! ## Recovery of the ultrafilter from the ultrapower -/
+
+namespace Ultrapower
+
+/-- A subset of κ belongs to U exactly when the diagonal element belongs to its image
+under the ultrapower embedding. -/
+theorem mem_ultrafilter_iff_diagonal {κ : Cardinal.{u}} {U : Ultrafilter (CardinalType κ)}
+    (hκ : IsMeasurable κ) (hU : IsCompleteFilter κ (U : Filter (CardinalType κ)))
+    {θ : Ordinal.{u}} (hκθ : κ.ord < θ) (s : Set (CardinalType κ))
+    (hs : encodeSubset κ s ∈ (V θ : ZFSet.{u})) :
+    s ∈ U ↔
+      collapse (complete_aleph_one hκ.aleph0_lt hU)
+        (mk (U := U) (diagonal (ZFSet.isTransitive_vonNeumann θ)
+          (toZFSet_mem_V_iff.2 hκθ))) ∈
+      collapse (complete_aleph_one hκ.aleph0_lt hU)
+        (const (U := U) (⟨encodeSubset κ s, hs⟩ : ↥(V θ : ZFSet.{u}))) := by
+  rw [collapse_mem_iff _ (ZFSet.isTransitive_vonNeumann θ)]
+  symm
+  change Mem (mk (U := U) _) (mk (U := U) _) ↔ _
+  rw [mem_mk]
+  have he : {ξ : CardinalType κ |
+      (diagonal (ZFSet.isTransitive_vonNeumann θ) (toZFSet_mem_V_iff.2 hκθ) ξ).1 ∈
+        encodeSubset κ s} = s := by
+    ext ξ
+    exact ordinal_mem_encodeSubset ξ
+  change {ξ : CardinalType κ |
+      (diagonal (ZFSet.isTransitive_vonNeumann θ) (toZFSet_mem_V_iff.2 hκθ) ξ).1 ∈
+        encodeSubset κ s} ∈ U ↔ s ∈ U
+  rw [he]
+
+end Ultrapower
+
+/-! ## Transfer of the least measurable cardinal -/
+
+/-- A formula defines the least measurable cardinal in a set M when its unique solution in M
+is the least measurable cardinal. -/
+def DefinesLeastMeasurable (φ : SetFormula (Fin 1)) (M : ZFSet.{u})
+    (κ : Cardinal.{u}) : Prop :=
+  IsLeastMeasurable κ ∧
+    ∀ x : M, φ.Realize (fun _ => x) ↔ x.1 = κ.ord.toZFSet
+
+/-- No elementary embedding between transitive sets can move an ordinal that is defined
+by the same formula as the least measurable cardinal on both sides. -/
+theorem no_embedding_of_definesLeastMeasurable {M N : ZFSet.{u}}
+    (j : ElemEmbedding M N)
+    (φ : SetFormula (Fin 1)) {κ : Cardinal.{u}}
+    (hdefM : DefinesLeastMeasurable φ M κ) (hdefN : DefinesLeastMeasurable φ N κ) :
+    ¬ HasCriticalPoint j κ := by
+  rintro ⟨⟨hκ, hmove⟩, _⟩
+  let k : M := ⟨κ.ord.toZFSet, hκ⟩
+  have hk : φ.Realize (fun _ : Fin 1 => k) := (hdefM.2 k).2 rfl
+  have hj : φ.Realize (fun _ : Fin 1 => j k) :=
+    (j.map_formula φ (fun _ : Fin 1 => k)).2 hk
+  exact hmove ((hdefN.2 (j k)).1 hj)
+
+/-- The transfer argument of Scott's theorem, with the definability and absoluteness
+properties used by the standard proof stated as explicit hypotheses. -/
+theorem scott_1961_of_transfer
+    (htransfer : VEqualsL.{u} → ∀ (κ : Cardinal.{u}) (hκ : IsLeastMeasurable κ),
+      ∃ (U : Ultrafilter (CardinalType κ)) (_ : IsNonprincipal U)
+        (hU : IsCompleteFilter κ (U : Filter (CardinalType κ)))
+        (θ : Ordinal.{u}) (_ : κ.ord < θ) (φ : SetFormula (Fin 1)),
+        DefinesLeastMeasurable φ (V θ) κ ∧
+        DefinesLeastMeasurable φ
+          (Ultrapower.collapsed (M := V θ) (complete_aleph_one hκ.1.aleph0_lt hU))
+          κ) :
+    (∃ κ : Cardinal.{u}, IsMeasurable κ) → ¬ VEqualsL.{u} := by
+  rintro hex hL
+  obtain ⟨κ, hκ⟩ := exists_leastMeasurable hex
+  obtain ⟨U, hn, hU, θ, hθ, φ, hdefM, hdefN⟩ := htransfer hL κ hκ
+  have hκθ : κ.ord.toZFSet ∈ (V θ : ZFSet.{u}) := toZFSet_mem_V_iff.2 hθ
+  have : Nonempty (V θ : ZFSet.{u}) := ⟨⟨_, hκθ⟩⟩
+  let hc := complete_aleph_one hκ.1.aleph0_lt hU
+  have hM : (V θ : ZFSet.{u}).IsTransitive := ZFSet.isTransitive_vonNeumann θ
+  let j := Ultrapower.embedding hc hM (U := U)
+  apply no_embedding_of_definesLeastMeasurable
+    j φ hdefM hdefN
+  refine ⟨⟨hκθ, ?_⟩, ?_⟩
+  · obtain ⟨γ, hγ, hlt⟩ := Ultrapower.collapse_moves hκ.1 hn hU hM hκθ
+    change Ultrapower.collapse hc (Ultrapower.const (U := U) ⟨_, hκθ⟩) ≠ _
+    rw [hγ]
+    exact fun e => hlt.ne (Ordinal.toZFSet_injective e).symm
+  · intro α hα
+    exact ⟨toZFSet_mem_V_iff.2 (hα.trans hθ),
+      Ultrapower.collapse_fixed hκ.1 hU hM α hα _ rfl⟩
+
 end ImOdLc
