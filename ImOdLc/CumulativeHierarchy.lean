@@ -89,7 +89,7 @@ structure ModelsZermelo (M : ZFSet.{u}) : Prop where
 def SatisfiesReplacement (M : ZFSet.{u}) : Prop :=
   ∀ x ∈ M, ∀ R : ZFSet.{u} → ZFSet.{u} → Prop,
     (∀ a ∈ x, ∃! b, b ∈ M ∧ R a b) →
-    ∃ y ∈ M, ∀ b, b ∈ y ↔ ∃ a ∈ x, R a b
+    ∃ y ∈ M, ∀ b, b ∈ y ↔ b ∈ M ∧ ∃ a ∈ x, R a b
 
 /-- A set models ZFC when it models Zermelo set theory with choice and Replacement. -/
 structure ModelsZFC (M : ZFSet.{u}) : Prop extends ModelsZermelo M where
