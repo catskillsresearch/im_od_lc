@@ -21,6 +21,11 @@ The development uses only Lean's standard axioms `propext`, `Classical.choice`, 
 - [ImOdLc/FirstOrder.lean](ImOdLc/FirstOrder.lean): first-order set theory, satisfaction, elementary embeddings, and definable subsets.
 - [ImOdLc/LargeCardinals.lean](ImOdLc/LargeCardinals.lean): strongly inaccessible, Mahlo, measurable, strongly compact, supercompact, extendible, and exacting cardinals. If κ is strongly inaccessible, then V_κ models ZFC.
 - [ImOdLc/Mostowski.lean](ImOdLc/Mostowski.lean): the Mostowski collapse lemma.
+- [ImOdLc/Ultrapower.lean](ImOdLc/Ultrapower.lean): set-sized ultrapowers, Łoś's theorem, well-foundedness and extensionality, and the elementary embedding into the Mostowski collapse with critical point a measurable cardinal.
+- [ImOdLc/Constructible.lean](ImOdLc/Constructible.lean): the definable power set, Gödel's constructible hierarchy, closure properties of L, reflection for continuous hierarchies, and the canonical well-ordering of L.
+- [ImOdLc/Scott1961.lean](ImOdLc/Scott1961.lean): local agreement of V and L, preservation of ordinals by elementary embeddings, and the transfer argument for Scott's 1961 theorem. The final theorem assumes that the least measurable cardinal is defined by the same formula in the domain and in the collapsed ultrapower.
+- [ImOdLc/OrdinalDefinable.lean](ImOdLc/OrdinalDefinable.lean): Lévy reflection, ordinal definable sets, hereditarily ordinal definable sets, and the canonical well-ordering of OD. Includes closure under union and conditional closure results for pairing and power sets; L ⊆ HOD is reduced to L ⊆ OD.
+- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions, of the results of Aguilera–Bagaria–Lücke on exacting cardinals, Poveda on Ultimate-L, and the Berkeley Inner Model Theory Group on the HOD Conjecture. Notions involving forcing or provability are supplied as parameters.
 
 ## References
 
