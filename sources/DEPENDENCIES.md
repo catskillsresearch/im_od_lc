@@ -33,9 +33,17 @@ David R. MacIver's general condensation lemma is imported from
 at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` (Apache-2.0). The copy is the
 import closure of `lean/TopologyByExample/Forcing/Constructible/Condensation.lean`
 (33 Lean files) under `vendor/topology-by-example/`. `ImOdLc/MacIverCondensation.lean`
-proves `Lstage_eq_lStage` and exports `condensation_limit`. The existing
+proves `Lstage_eq_lStage` and exports `condensation_limit`. The case `λ = ω` is proved
+in `ImOdLc/OmegaCondensation.lean`: every nonempty elementary substructure of `L_ω`
+equals `L_ω`, and its collapse is `L_ω`. The combined theorem `condensation_of_limit`
+covers every limit ordinal, without the hypothesis `ω < λ`. The existing
 `condensation` theorem is unchanged. GCH is not imported. Pins and the absence of
 in-tree edits are recorded in `vendor/SOURCES` and `vendor/FROZEN.txt`.
+
+The vendored proof of `satisfiesAxLProp_lStage_limit` uses `ω < λ` to place `ω`,
+`codedFormulas`, `formDepth` and `formOrder` in `lStage λ`. Those sets first appear at
+stages `ω + 1`, `ω + 2` and `ω + 3`. The hypothesis is therefore a convenience for
+describing the construction of `L` from inside the stage, and it is not needed at `ω`.
 
 ## Phase III.1: Aguilera–Bagaria–Lücke, Theorem 2.10 (exacting cardinal ⇒ V ≠ HOD)
 

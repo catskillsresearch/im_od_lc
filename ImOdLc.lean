@@ -20,6 +20,7 @@ public import ImOdLc.ModernRefutations
 public import ImOdLc.AbsoluteConstructibility
 public import ImOdLc.ScottTheorem
 public import ImOdLc.Condensation
+public import ImOdLc.OmegaCondensation
 public import ImOdLc.MacIverCondensation
 public import ImOdLc.FormulaCodes
 public import ImOdLc.CodeOrder
