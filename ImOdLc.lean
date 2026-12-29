@@ -16,5 +16,6 @@ public import ImOdLc.InnerModels
 public import ImOdLc.OrdinalDefinable
 public import ImOdLc.ModernRefutations
 public import ImOdLc.AbsoluteConstructibility
+public import ImOdLc.ScottTheorem
 
 @[expose] public section
