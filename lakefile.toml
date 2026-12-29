@@ -8,7 +8,42 @@ pp.unicode.fun = true
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc2"
+rev = "v4.37.0-rc1"
+
+# The-Anh Vu-Le's formalization of Poveda's paper, pinned as Lake git
+# dependencies rather than copied under vendor/. The import closure of the two
+# corollaries is 787 Lean files and 266550 lines; the five upstream trees
+# together are about 469000 lines. Copying that volume is impractical, and
+# catskillsresearch/ananova-cont-2026 already pins a large library (Carleson)
+# as a Lake git require. Each package keeps its own lakefile leanOptions.
+# Palomar/Challenge files stay in the upstream checkouts and are not imported.
+[[require]]
+name = "UltimateL"
+git = "https://github.com/vltanh/lean4-ultimate-l"
+rev = "5140b5652aa268713be5d0e2404a833078ec1046"
+
+[[require]]
+name = "SetModel"
+git = "https://github.com/vltanh/lean4-set-model"
+rev = "4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30"
+
+[[require]]
+name = "DerivedModel"
+git = "https://github.com/vltanh/lean4-steel2009"
+rev = "ccfb972cc40da8130a08e8a6a4b03bd5ccec3346"
+
+[[require]]
+name = "Woodin2019"
+git = "https://github.com/vltanh/lean4-woodin2019"
+rev = "baa334b3f5783eadd9afcbadf64618d513ec0785"
+
+# Transitive dependency of lean4-woodin2019, at the commit UltimateL's
+# lake-manifest pins. The import closure of Corollaries 3.8 and 3.9 does not
+# import Larson2012 modules.
+[[require]]
+name = "Larson2012"
+git = "https://github.com/vltanh/lean4-larson2012"
+rev = "444416d815f7743ab91be49cb1f40e0d9192f31a"
 
 # Vendored condensation import closure from DRMacIver/topology-by-example.
 # Compiled as this package's lean_lib (srcDir), not as a Lake path dependency,

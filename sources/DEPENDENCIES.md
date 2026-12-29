@@ -73,6 +73,37 @@ stationary sets, is not needed for Thm. 2.10 and is not formalized.
 
 Source: `poveda2026_ultimate_l_false.pdf`.
 
+### Vu-Le's formalization
+
+The-Anh Vu-Le's Lean proofs of Corollary 3.8 and Corollary 3.9 are imported from
+[lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) at commit
+`5140b5652aa268713be5d0e2404a833078ec1046`, together with
+`lean4-set-model`, `lean4-steel2009` and `lean4-woodin2019` at the commits that
+repository pins, and `lean4-larson2012` as a dependency of `lean4-woodin2019`.
+The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this
+repository's. The theorems are exported from `ImOdLc/UltimateLResults.lean`.
+
+The import closure of those two corollaries is 787 Lean files and 266550 lines.
+The five upstream trees together are about 469000 lines. The sources are pinned
+Lake git dependencies rather than a copy under `vendor/`, because copying that
+volume is impractical; `catskillsresearch/ananova-cont-2026` already pins a
+large library as a Lake git require. Palomar/Challenge files are not imported.
+Pins, licenses and credit files are recorded in `vendor/SOURCES`,
+`vendor/FROZEN.txt` and `PROVENANCE.md`.
+
+The exported statements are over countable models of first-order ZFC in
+Vu-Le's `SetModel` development. This repository's forcing, towers and
+`ModernRefutations.lean` statements are over Mathlib's `ZFSet`. The two
+foundations are different, and no translation is given. Upstream documents
+departures from the paper, and upstream states that no person has reviewed the
+definitions. Both exported theorems use only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+This repository's earlier stub-dependent derivation of Theorem 2.1 and of
+Section 3 has been removed, together with `ImOdLc/Stubs/Lemma217.lean` and
+`ImOdLc/Stubs/Sealing.lean`. The remaining `ImOdLc/Poveda/` modules are those
+the Berkeley development depends on.
+
 | Where | Key | Cited result | Local file |
 | --- | --- | --- | --- |
 | §2, towers P_<δ, Q_<δ | [Lar04] | Stationary tower background | Book (Larson, AMS ULS 32), not free; author lecture notes `larson2012_six_lectures_stationary_tower.pdf` cover part of the material |
@@ -124,19 +155,10 @@ Done:
   the full tower (`Cov.kG_surj_full`).
 - `Poveda/Algebra.lean`: a concrete algebra discharging every closure requirement of `Setup`, `Cov` and the
   lemmas above (`concrete`, `concrete_directed`, `concrete_surj`, `exists_concrete`).
-- Infrastructure toward Claims 2.17.1–2.17.4. Claims 2.17.1, 2.17.3 and 2.17.4 are not proved.
-  - `Poveda/Bounded.lean`, `Poveda/NameWorld.lean`: Δ0 and Π2 formulas, their evaluation over all names and over
-    abstract worlds, and invariance under correspondences (`Link.ev`).
-  - `Poveda/Mixed.lean`, `Poveda/Reps.lean`: a semantics mixing forcing names with representatives of ultrapower
-    elements, and a target statement `ForcesU` for Theorem 2.1.
-  - `Poveda/Bridge.lean`, `Poveda/Cells.lean`, `Poveda/Kit.lean`: transfer of forcing values along a filter
-    described inside another poset, operations that put the deciding dense sets into submodels, and the proof
-    that this supports transfer for any sound system of such sets (`Env.ksupp`).
-  - `Poveda/TwoLevel.lean`, `Poveda/Pullback.lean`, `Poveda/Factor.lean`: the pair of posets of Lemma 2.6 with a
-    parameter-free lower poset, preservation of the semantics along its projection, agreement of `G` in both
-    posets, and the forward direction of Claim 2.17.2 there.
-  - `Poveda/Atoms.lean`: the backward direction of Claim 2.17.2 (`Env.intro_atm`), given that the submodel
-    contains the relevant condition and club function.
+- Infrastructure kept because `UB/Ultra.lean` and Berkeley import it: `Poveda/Bounded.lean`,
+  `Poveda/NameWorld.lean`, `Poveda/Mixed.lean`, `Poveda/Bridge.lean`, `Poveda/Cells.lean` and
+  `Poveda/Reps.lean`. The two-level poset modules and the Lemma 2.17 scenario were used only by the
+  removed stub-dependent derivation and have been deleted.
 
 Deviations:
 - The algebras of Notation 2.3 are given by countably many Skolem operations. Submodels are the sets closed under
@@ -159,58 +181,22 @@ Deviations:
   parameters live in a mixed semantics instead of being collapsed, and representatives take values in a fixed
   set. Agreement with the collapsed reading is not proved.
 
-The earlier modules listed above use no stubs or hypotheses. The structures `Setup` and
+The remaining modules listed above use no stubs or hypotheses. The structures `Setup` and
 `Cov` and the closure parameters of individual lemmas describe the chosen algebra and are discharged in
-`Poveda/Algebra.lean`. The requirements of `Env.intro_atm` and `Env.ksupp` are inputs that a concrete
-instantiation still has to supply.
+`Poveda/Algebra.lean`.
 
 ### Theorem 2.1 and Section 3
 
-Derived results:
+This repository no longer derives Theorem 2.1 or the Section 3 results from stubs.
+Vu-Le's formalization proves those results over countable models of ZFC; this
+repository exports Corollaries 3.8 and 3.9. `Poveda/SealingDefs.lean` remains
+because Berkeley imports `Poveda.Common` and related notions. The hypotheses
+`SteelReverseInclusion` and `UltraAbsoluteness` remain as definitions in that
+file; they are not used to derive a theorem here.
 
-| Poveda | Lean | Depends on |
-| --- | --- | --- |
-| Theorem 2.1 (both towers, and the □_δ clause) | `theorem_2_1`, `theorem_2_1_full` | stub `lemma_2_17` |
-| Theorem 3.2 | `Stubs.theorem_3_2` | stub |
-| Lemma 3.3, Claims 3.3.1, 3.3.2 | `lemma_3_3`, `lemma_3_3_tree`, `claim_3_3_1`, `disjoint_abs` | the tree form needs no stub |
-| Theorem 3.4, forward inclusion (Remark 3.5) | `theorem_3_4_forward` | stubs |
-| Theorem 3.4 | `theorem_3_4` | stubs, `SteelReverseInclusion` |
-| Theorem 3.7 | `theorem_3_7` | stubs, both hypotheses |
-| Corollary 3.8 | `corollary_3_8` | stubs, both hypotheses |
-| Corollary 3.9 | not formalized | needs a proof calculus and V = Ultimate-L inside an inner model |
-
-Stubs (`sorry`, in `ImOdLc/Stubs/`):
-
-| Stub | Content | Source |
-| --- | --- | --- |
-| `lemma_2_17` | Lemma 2.17 and (Υ), with the surrounding arrangement of §2.1 | Poveda 2.17, left open deliberately |
-| `theorem_3_2` | uB ⇔ complementing trees | [FMW92] Thm 3.2; Woodin 2019 Lemma 2.3 |
-| `tower_reals` | M and V[J] have the same reals for Q_<δ | [Lar04]; Woodin 2019 Thm 4.11; Larson 2012 Exercises 3.9, 3.13 |
-| `collapse_agreement` | V[J] and some V[H] share reals and Γ∞ | uncited; [Lar04] §3.1; cf. Woodin 2019 Lemma 4.13 |
-| `weak_sealing` | Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ) after Col(ω, <δ) | Woodin 2019 Thm 4.9(2), no proof given |
-| `ultimateL_not_exhausts` | V = Ultimate-L ⇒ Γ∞ ≠ L(ℝ, Γ∞) ∩ P(ℝ) | Woodin 2019 Remark 4.4 and Thm 2.7, no proof given |
-
-Explicit hypotheses (`Poveda/SealingDefs.lean`):
-
-| Hypothesis | Content | Source |
-| --- | --- | --- |
-| `SteelReverseInclusion` | Γ∞^J ⊆ j(Γ∞) for both towers | Steel Cor. 4.6(2), proved there for Hom_<λ and Q_<δ only, combined with Γ∞ = Hom_<λ |
-| `UltraAbsoluteness` | M computes L(j(ℝ), j(Γ)) as the ambient extension does | implicit background in the proof of 3.7 |
-
-Design and deviations:
-- Everything stays in the forcing semantics over V. A Π2 property is interpreted as an `Arena` of challenges and
-  witnesses. `Form` admits syntactic Π2 formulas and the property "every member of Γ is uB".
-- In Theorem 2.1, "M ⊨ □_κ φ(a)" is read pointwise on the domain of the representative, as in step (2) of §2.1.
-- X̄[G] is read through the tower's forcing relation along the induced filter G. The stub supplies a poset of
-  models of Definition 2.4; its directed closure is the proved Lemma 2.7. The first half of 2.17 is the equation
-  b = f(z). (Υ) is a correspondence between stages in the directions used. The choice of λ and the correctness of
-  λ̄ are bundled in, and stages are measured by ranks of names or sizes of posets and trees.
-- A poset inside V[Q] is presented by a projection onto Q, so Q * Ṡ is its composite poset. Trees use small index
-  types instead of ordinals.
-- The property used in 3.4 has the single parameter Γ; reals are those of the ambient extension.
-- L(R, Γ) is a constructible hierarchy over names, computed in an ambient extension, which builds in absoluteness
-  of constructibility. The Weak Sealing stub is stated in that ambient form.
-- Truth in M of a statement about j(a) is given by Łoś's theorem.
+The statement-only propositions in `ModernRefutations.lean` are kept. They still
+record the paper's claims in this repository's `ZFSet` vocabulary, which is a
+different setting from the countable-model theorems.
 
 Review of the draft definitions in `ModernRefutations.lean`:
 - `IsUniversallyBaire` is restricted to compact Hausdorff spaces, the form in which FMW92 is recalled by Müller–Sargsyan and Blue–Larson–Sargsyan. Poveda 3.1 and Woodin 2019 2.1 say all spaces.
@@ -219,9 +205,9 @@ Review of the draft definitions in `ModernRefutations.lean`:
 - `IsWoodin`/`IsRankStrongFor` is a rank-embedding variant of the extender form in Woodin 2017, proof of 3.28.
   Left in place and documented; equivalence unproved.
 - Former `TowerSealing` is renamed `GammaInfinityExhausts` (conclusion of 3.7). Tower Sealing proper is `Poveda.TowerSealing`.
-- `UltimateLConjecture` and `PovedaUltimateLConjectureFails` still take arbitrary parameters. Replacing them
-  needs a proof calculus, V = Ultimate-L inside a class, and the δ-genericity property (Woodin 2019, after 5.2 and
-  Definition 6.46).
+- `UltimateLConjecture` and `PovedaUltimateLConjectureFails` still take arbitrary parameters. They remain as
+  `ZFSet`-level statements. Vu-Le's Corollary 3.9 uses Woodin's formulation of the conjecture over countable
+  models, with consistency expressed by a countable model.
 
 ## Phase III.3: Berkeley Inner Model Theory Group, Theorem 3.11 (HOD conjecture)
 

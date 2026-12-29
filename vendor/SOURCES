@@ -7,7 +7,7 @@ topology-by-example (condensation import closure)
   date:   2026-12-29
   license: Apache-2.0 for Lean code (see vendor/topology-by-example/LICENSE and LICENSING.md)
   toolchain upstream: leanprover/lean4:v4.37.0-rc1
-  toolchain here:     leanprover/lean4:v4.36.0-rc2
+  toolchain here:     leanprover/lean4:v4.37.0-rc1
   note: >-
     Sparse copy of the transitive import closure of
     lean/TopologyByExample/Forcing/Constructible/Condensation.lean
@@ -15,7 +15,56 @@ topology-by-example (condensation import closure)
     upstream tree are not included. Module paths are unchanged so imports
     remain TopologyByExample.Forcing.*.
 
+lean4-ultimate-l (The-Anh Vu-Le; Poveda formalization)
+  path:   Lake git require UltimateL; credit files under vendor/lean4-ultimate-l
+  url:    https://github.com/vltanh/lean4-ultimate-l.git
+  commit: 5140b5652aa268713be5d0e2404a833078ec1046
+  date:   2026-12-29
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Pinned Lake dependency. Lean sources are not copied into this
+    repository. Palomar/Challenge files are not imported.
+    Import closure of UltimateL.Section3.Conjecture, which contains
+    Corollaries 3.8 and 3.9: 20 UltimateL files, 4002 lines, together
+    with the dependency files counted below.
+
+lean4-set-model
+  path:   Lake git require SetModel; credit files under vendor/lean4-set-model
+  url:    https://github.com/vltanh/lean4-set-model.git
+  commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
+  date:   2026-12-29
+  license: Apache-2.0
+  note:   Pin used by lean4-ultimate-l. Import closure: 302 files, 121752 lines.
+
+lean4-steel2009
+  path:   Lake git require DerivedModel; credit files under vendor/lean4-steel2009
+  url:    https://github.com/vltanh/lean4-steel2009.git
+  commit: ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
+  date:   2026-12-29
+  license: Apache-2.0
+  note:   Pin used by lean4-ultimate-l. Import closure: 245 files, 79486 lines.
+
+lean4-woodin2019
+  path:   Lake git require Woodin2019; credit files under vendor/lean4-woodin2019
+  url:    https://github.com/vltanh/lean4-woodin2019.git
+  commit: baa334b3f5783eadd9afcbadf64618d513ec0785
+  date:   2026-12-29
+  license: Apache-2.0
+  note:   Pin used by lean4-ultimate-l. Import closure: 220 files, 61310 lines.
+
+lean4-larson2012
+  path:   Lake git require Larson2012; credit files under vendor/lean4-larson2012
+  url:    https://github.com/vltanh/lean4-larson2012.git
+  commit: 444416d815f7743ab91be49cb1f40e0d9192f31a
+  date:   2026-12-29
+  license: Apache-2.0
+  note: >-
+    Transitive dependency of lean4-woodin2019, at the commit recorded in
+    lean4-ultimate-l's lake-manifest. The import closure of Corollaries
+    3.8 and 3.9 does not import Larson2012 modules.
+
 mathlib
   url:    https://github.com/leanprover-community/mathlib4
-  rev:    v4.36.0-rc2
-  note:   this repository's existing pin; vendor sources compile against it
+  rev:    v4.37.0-rc1
+  note:   this repository's pin

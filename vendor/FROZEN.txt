@@ -21,3 +21,49 @@ Linter silence
 Vendored Lean sources are not edited to clear linter warnings. The package
 lakefile sets `leanOptions = { linter.all = false }` on the `TopologyByExample`
 lean_lib so `lake build` does not report linter warnings from the frozen copy.
+
+# Pinned Lake dependencies (Lean sources not copied)
+# catskillsresearch/ananova-cont-2026 pins the large Carleson library as a
+# Lake git require. The Ultimate-L trees are about 469000 lines, and the
+# import closure of the two exported corollaries is 787 files and 266550
+# lines, so the same Lake layout is used here.
+
+UltimateL
+  origin:   https://github.com/vltanh/lean4-ultimate-l
+  rev:      5140b5652aa268713be5d0e2404a833078ec1046
+  credit files: vendor/lean4-ultimate-l (LICENSE, README, CREDITS, REPORT,
+            External/*/README.md)
+  in-tree edits: none
+  used by:  ImOdLc/UltimateLResults.lean
+
+SetModel
+  origin:   https://github.com/vltanh/lean4-set-model
+  rev:      4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
+  credit files: vendor/lean4-set-model (LICENSE, README, REFERENCES.md)
+  in-tree edits: none
+
+DerivedModel
+  origin:   https://github.com/vltanh/lean4-steel2009
+  rev:      ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
+  credit files: vendor/lean4-steel2009 (LICENSE, README, CREDITS)
+  in-tree edits: none
+
+Woodin2019
+  origin:   https://github.com/vltanh/lean4-woodin2019
+  rev:      baa334b3f5783eadd9afcbadf64618d513ec0785
+  credit files: vendor/lean4-woodin2019 (LICENSE, README, CREDITS)
+  in-tree edits: none
+
+Larson2012
+  origin:   https://github.com/vltanh/lean4-larson2012
+  rev:      444416d815f7743ab91be49cb1f40e0d9192f31a
+  credit files: vendor/lean4-larson2012 (LICENSE, README, CREDITS)
+  in-tree edits: none
+  note:     transitive dependency of Woodin2019; not in the import closure
+            of Corollaries 3.8 and 3.9
+
+leanOptions
+-----------
+Each Lake package is compiled with the leanOptions of its own lakefile
+(autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3,
+and SetModel's weak linter settings). Those options are not overridden here.
