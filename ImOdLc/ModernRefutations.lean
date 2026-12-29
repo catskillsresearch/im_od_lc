@@ -280,7 +280,7 @@ noncomputable def gammaInfinitySet : ZFSet.{u} :=
 /-- `Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ)`: the conclusion of Poveda's Theorem 3.7, related to Woodin's
 Sealing theorems (Woodin 2019, Theorems 4.3 and 4.9(2)). This is not Tower Sealing, which
 asserts that the stationary tower forces `j(Γ∞) = Γ∞^J` (Poveda Theorem 3.4; Woodin 2019,
-Definition 4.12); see `ImOdLc.Poveda.TowerSealing`. The proposition is not
+Definition 4.12); see Poveda's tower sealing theorem. The proposition is not
 proved in this file. -/
 def GammaInfinityExhausts : Prop :=
   ∀ A : Set BaireReal,
@@ -325,7 +325,7 @@ noncomputable def collapseSet (σ : ZFSet.{u}) : ZFSet.{u} :=
 
 /-- W is a weak extender model for the supercompactness of δ, using cardinality to measure
 small subsets. This variant serves the draft of the Ultimate-L conjecture below; Berkeley's
-Definition 3.5 is `ImOdLc.Berkeley.WeakExt`. -/
+Definition 3.5 is `ImOdLc.Berkeley.IsChoicelessWeakExtender`. -/
 def IsWeakExtenderModel (W : ZFClass.{u}) (δ : Cardinal.{u}) : Prop :=
   IsInnerModel W ∧
     ∀ α : Ordinal.{u},

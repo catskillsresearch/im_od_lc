@@ -103,9 +103,10 @@ definitions. Both exported theorems use only `propext`, `Classical.choice` and
 `Quot.sound`.
 
 This repository's earlier stub-dependent derivation of Theorem 2.1 and of
-Section 3 has been removed, together with `ImOdLc/Stubs/Lemma217.lean` and
-`ImOdLc/Stubs/Sealing.lean`. The remaining `ImOdLc/Poveda/` modules are those
-the Berkeley development depends on.
+Section 3 has been removed. The forcing, tower, and universally Baire modules
+that supported that derivation, and that the previous Berkeley skeleton
+imported, have also been removed. Poveda's corollaries are exported from
+`ImOdLc/UltimateLResults.lean`.
 
 | Where | Key | Cited result | Local file |
 | --- | --- | --- | --- |
@@ -246,91 +247,31 @@ Source: `berkeley2026_canonical_model.pdf`.
 
 ### Status of the Berkeley formalization
 
-Code is in `ImOdLc/Berkeley/`. The headline theorem is
-`theorem_3_11 (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (h : ClassOfExt.{u}) : ∃ M : ZFSet.{u}, IsCountermodel M`.
+At the time of writing this proof is a moving target for its original authors, so we sketch out the main structure but leave a number of supporting statements as hypotheses.
 
-Derived results:
+Code is in `ImOdLc/Berkeley/`. The development uses The-Anh Vu-Le's `SetModel` and `Woodin2019` libraries. The ambient universe is a countable model of ZFC, so the extension produced by Woodin's Theorem 226 can be an actual model. The class `N` is a parameter: the construction of `L(C_η)[F_η]` is not formalized. The headline theorem is conditional:
 
-| Paper | Lean | Scope |
-| --- | --- | --- |
-| 2.3(2) | `theorem_2_3_2` | from 2.13(2) and 2.14 |
-| 2.7 | `theorem_2_7` | from 2.3(2) and 2.6 |
-| 2.8 (core) | `decided_on_C` | decidedness for subsets of P_ω₁(C_η) |
-| 2.9 | `corollary_2_9` | immediate from 2.8 |
-| (GH), before 2.13 | `gh_tri`, `gh_congr` | prewellordering and club invariance of Q_<δ-canonical functions |
-| 2.13 | `TowerLink.rank_eq`, `fn_iff`, `set_iff` | the rank induction and the reductions |
-| 2.14 | `cor_2_14_fn`, `cor_2_14_set` | both clauses |
-| 2.20 | `MLam.lemma_2_20` | density of E, given 2.19 |
-| 2.21 | `MLam.lemma_2_21` | by induction in the forcing relation, given 2.19 |
-| 2.22 | `MLam.corollary_2_22` | given 2.19 and that values can be decided |
-| 3.1 | `proposition_3_1` | from the Martin–Woodin stub |
-| 3.2 | `proposition_3_2` | from 2.7, 2.8 and N ⊨ ZF |
-| 3.6 (cover) | `cover_of_weakExt` | |
-| 3.9 | `theorem_3_9` | from the restriction statement |
-| 3.10 (extendibility) | `theorem_3_10` | |
-| 3.11 | `measSucc_N`, `not_hodHyp`, `theorem_3_11` | |
-| 3.13 | `proposition_3_13` | |
+`theorem_3_11 (T : TBD N) (hpc : ClassOfExt V) : ∃ W, Countable W ∧ IsZFC W ∧ (∃ δ, IsExtendible δ) ∧ ¬ HODHypothesis W`.
 
-Proved background: `clubTower` (clubs versus the countable tower, recalled in 2.8) and `no_inj` (in ZF a
-measurable μ does not inject into P(λ) for λ < μ, used in 3.11).
+`hodConjecture_fails` derives `¬ HODConjecture` from the same hypotheses.
 
-Stubs (`ImOdLc/Stubs/Berkeley.lean`):
+Proved steps: the cover half of Theorem 3.6; covering at a singular limit of extendibles; existence of a proper class of singular limits of extendibles; Proposition 3.13 from covering and Theorem 227; the ZF non-injection lemma for a measurable cardinal; the comparison `(λ⁺)^{HOD^W} < (λ⁺)^N`; and the refutation of the HOD hypothesis in `W` by the HOD dichotomy, via Theorems 6.33 and 6.27 of Vu-Le's formalization of Woodin's notes.
 
-| Stub | Content | Source |
-| --- | --- | --- |
-| `martin_woodin` | measures in σ match principal ultrafilters | [12] |
-| `woodin_227` | (λ⁺)^N is regular in N | [24, Thm 227] |
-| `woodin_226` | a ground model M with the established properties of N and an outer ZFC model W with HOD^W ⊆ M | [24, Def 223, Rem 224(2), Thm 226] |
-
-External hypotheses (`ExternalHypotheses` in `Assumptions.lean`):
-- `approx_of_weakExt`: approximation half of 3.6 ([26, Thm 8.30]).
-- `uniqueness`: 3.8 in class form ([26, Thm 8.15]; cf. [21, Lemma 8]).
-- `dichotomy`: HOD Dichotomy inside a transitive model ([25, Thm 3.39]).
-- Standard facts used without citation: `ext_sc`, `ext_inacc`, `ext_restrict`, `cof_of_small`,
-  `hod_inj`, `lim_card`.
-
-Open obligations (`OpenObligations`):
+Fields of `TBD`, each one result:
 
 | Field | Content |
 | --- | --- |
-| `zf` | N is an inner model of ZF |
-| `thm215` | 2.15 (via 2.16, 2.19–2.23) |
-| `link` | the Claim and the reflection step of 2.13 |
-| `thm23_1` | 2.3(1) |
-| `sealing` | 2.29 and 2.3(3)–(4) (via 2.18, 2.24, 2.26–2.28, 2.30–2.32) |
-| `prop24` | 2.4 |
-| `lem26` | 2.6 |
-| `thm28` | rest of 2.8, including membership of the filters in N |
-| `thm33` | 3.3 |
-| `thm37` | 3.7, first sentence |
-| `restricts` | transfer argument of 3.9 |
-| `prop312` | 3.12 |
-| `cut` | cutting W at an extendible above its first extendible in 3.11 |
+| `inner` | Section 2: `N` is a transitive inner model of ZF containing the ordinals |
+| `thm_3_7` | Theorem 3.7: an extendible `δ` makes `N` a choiceless weak extender model |
+| `thm_3_10` | Theorem 3.10, for extendibility above the first extendible |
+| `prop_3_12` | Proposition 3.12: regular uncountable cardinals are measurable in `N` |
+| `woodin_227` | Woodin, Theorem 227: `(λ⁺)^N` is regular in `N` |
+| `woodin_226` | Woodin, Theorem 226: a countable ZFC extension `W` with a proper class of extendibles and `HOD^W` embedded in `N` |
 
-Skipped: 2.5, 2.10 and 2.11, which are off the path to 3.11. Results 2.16, 2.18, 2.19, 2.23, 2.24, 2.26, 2.27,
-2.28, 2.30, 2.31 and 2.32 have no separate statements. The external results they cite (Steel, Lévy–Solovay,
-Larson, Cummings, Solovay, Ikegami–Trang) are therefore not stated separately either.
+The approximation half of Theorem 3.6 is part of the paper's proof of Theorem 3.10 and is not a separate field. The paper's final cut of `W` at a supercompact is unnecessary in the countable-model reading of the conjecture, because `W` itself is already a counter-model.
 
-Design and deviations:
-- Clubs are generated by finitary algebras with countable outputs. The Galvin–Hajnal rank is computed in
-  `Ordinal.{u+1}`.
-- Collapsed values in the generic ultrapower are defined by recursion over `tower .countable δ`. Supports in G_<κ are
-  taken inside V_κ, so that overlapping supports are compared consistently in the tower.
-- N is the explicit union ⋃_η L(C_η)[F_η]; its identification with the smallest closed inner model is not proved.
-- Canonicity in V[P] is a Boolean-valued reading of Definition 2.1 with ordinal supports, using the supercompacts
-  of V above |P|. Agreement of N in 2.3(3)–(4) is read as agreement of all C_η.
-- 2.6 is stated only for sets of ordinals and for the point j[C_η] tested against subsets of P_ω₁(C_η).
-- 2.20–2.22 are proved for an arbitrary presentation `MLam` satisfying 2.19. No stub asserts 2.19 for all such
-  presentations, since that would be too strong.
-- 3.2 is stated as the well-ordering property of the displayed order, without its definability.
-- 3.8 is in class form rather than for inner models of V_γ.
-- An actual generic for a collapse iteration over the whole of N need not exist, even in a higher universe. The
-  properties of N needed in 3.11 are proved first (`measSucc_N`), and the stub `woodin_226` then supplies a
-  transitive ground model M with those properties and an outer model W of M.
-- The cut in 3.11 is taken at a later extendible of W rather than at an arbitrary supercompact.
-- Ordinal definability inside a model only uses stages below the model's height, and the witness in ω-strong
-  measurability is an infinite cardinal.
-- The countermodel is transitive and satisfies first-order ZFC (`ModelsZFCClass`). Extendibility and the HOD
-  Hypothesis are interpreted inside it. `hodConjecture_fails` is the semantic form; provability is not formalized.
-- The earlier draft definitions in `ModernRefutations.lean` were removed. `IsWeakExtenderModel` remains there only
-  for the draft Ultimate-L conjecture.
+The previous `ZFSet` skeleton, its `sorry` stubs, and the forcing, tower, Poveda, and universally Baire modules used only by that skeleton have been removed.
+
+The following inventory describes the sources cited by the paper. It is not a list of Lean stubs.
+
+Section 2 of the paper is used only through the hypothesis that `N` is an inner model of ZF.
