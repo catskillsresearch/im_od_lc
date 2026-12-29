@@ -12,6 +12,7 @@ public import ImOdLc.Scott1961
 public import ImOdLc.Definability
 public import ImOdLc.MeasurableDefinability
 public import ImOdLc.InternalDefinability
+public import ImOdLc.InnerModels
 public import ImOdLc.OrdinalDefinable
 public import ImOdLc.ModernRefutations
 
