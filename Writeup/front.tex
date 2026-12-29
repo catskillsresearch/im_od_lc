@@ -1,6 +1,6 @@
 \section{Introduction}
 
-This report is a survey, in Lean~4, of key results on inner models, ordinal definability, and large cardinals from 1961 to the present. The body follows the numbered list below. Status ``Proved'' means that the corresponding Lean theorem is proved in this repository, or, for results~21 and~22, exported from a pinned upstream formalization whose proofs are not this repository's work. Status ``Defined'' means that the notions are formalized as predicates, with the stated implications among them, and with no existence claim. Status ``Conditional'' means that the headline theorem is proved only from explicit hypotheses.
+This report is a survey, in Lean~4, of key results on inner models, ordinal definability, and large cardinals from 1961 to the present. The body follows the numbered list below. ``Proved'' means that the Lean theorem is proved here, or, for results~21 and~22, exported from a pinned upstream formalization. ``Defined'' means that the notions are formalized as predicates, with no existence claim. ``Conditional'' means that the headline theorem is proved only from explicit hypotheses.
 
 \begin{center}
 \small
@@ -37,54 +37,50 @@ This report is a survey, in Lean~4, of key results on inner models, ordinal defi
 
 \subsection{Sources and dependencies}
 
-The classical material follows the usual textbook development of ordinals, cardinals, the cumulative hierarchy, $L$, OD, HOD, Mostowski collapse, and ultrapowers~\cite{Jech2003,Kanamori2003,Godel1940,Kunen1980,MyhillScott1971}. Scott's theorem is the 1961 note~\cite{Scott1961}. The exacting-cardinal theorem is Aguilera, Bagaria, and L\"ucke~\cite{ABL2024}. Kunen's inconsistency is used in the form needed for that argument; a published alternative proof is Zapletal's~\cite{Kunen1971,Zapletal1996}. Poveda's paper is the source of results~21 and~22~\cite{Poveda2026}, read against Woodin's notes and lectures~\cite{Woodin2019,Woodin2017}. The Berkeley preprint is the source of result~23~\cite{Berkeley2026}. Paulson's Isabelle formalization of constructibility is a related mechanization, not a dependency of this library~\cite{Paulson2003}.
+The classical material follows the usual textbook development~\cite{Jech2003,Kanamori2003,Godel1940,Kunen1980,MyhillScott1971}. Scott's theorem is the 1961 note~\cite{Scott1961}. The exacting-cardinal theorem is Aguilera, Bagaria, and L\"ucke~\cite{ABL2024}. Kunen's inconsistency is used in the form needed for that argument~\cite{Kunen1971,Zapletal1996}. Poveda's paper is the source of results~21 and~22~\cite{Poveda2026}, read against Woodin's notes~\cite{Woodin2019,Woodin2017}. The Berkeley preprint of 28~December 2026 is the source of result~23~\cite{Berkeley2026}. Paulson's Isabelle formalization is a related mechanization, not a dependency~\cite{Paulson2003}.
 
-The library depends on Mathlib~\cite{Mathlib}. Two bodies of reused Lean code enter the development.
+David~R.\ MacIver's condensation and GCH proofs are vendored from \path{https://github.com/DRMacIver/topology-by-example} at commit \hash{ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee}, recorded in \texttt{vendor/FROZEN.txt} and \texttt{vendor/SOURCES}. The condensation theorem used here is the file \href{https://github.com/DRMacIver/topology-by-example/blob/ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee/lean/TopologyByExample/Forcing/Constructible/Condensation.lean}{Condensation.lean} at that commit, and the GCH theorem is \href{https://github.com/DRMacIver/topology-by-example/blob/ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee/lean/TopologyByExample/Forcing/Constructible/GCH.lean}{GCH.lean}. The vendored sources are not reprinted. The bridges are \texttt{ImOdLc/MacIverCondensation.lean} and \texttt{ImOdLc/MacIverGCH.lean}.
 
-David~R.\ MacIver's condensation and GCH proofs are vendored from \path{https://github.com/DRMacIver/topology-by-example} at commit \hash{ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee}, recorded in \texttt{vendor/FROZEN.txt} and \texttt{vendor/SOURCES}. The copy is the import closure of the GCH development, 55 Lean files, stored under \texttt{vendor/topology-by-example/}. There are no in-tree edits. The vendored sources are not reprinted here. The bridges in this repository are \texttt{ImOdLc/MacIverCondensation.lean} and \texttt{ImOdLc/MacIverGCH.lean}.
-
-The-Anh Vu-Le's formalization of Poveda's paper is a pinned Lake dependency, not a copy of the Lean sources. The pins, recorded in \texttt{vendor/SOURCES} and \texttt{vendor/FROZEN.txt}, are:
+The-Anh Vu-Le's libraries are pinned Lake dependencies. The pins are:
 \begin{itemize}
-\item \path{https://github.com/vltanh/lean4-ultimate-l}, commit \hash{5140b5652aa268713be5d0e2404a833078ec1046};
-\item \path{https://github.com/vltanh/lean4-set-model}, commit \hash{4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30};
-\item \path{https://github.com/vltanh/lean4-steel2009}, commit \hash{ccfb972cc40da8130a08e8a6a4b03bd5ccec3346};
-\item \path{https://github.com/vltanh/lean4-woodin2019}, commit \hash{baa334b3f5783eadd9afcbadf64618d513ec0785};
-\item \path{https://github.com/vltanh/lean4-larson2012}, commit \hash{444416d815f7743ab91be49cb1f40e0d9192f31a}.
+\item \href{https://github.com/vltanh/lean4-ultimate-l/tree/5140b5652aa268713be5d0e2404a833078ec1046}{lean4-ultimate-l} at \hash{5140b5652aa268713be5d0e2404a833078ec1046};
+\item \href{https://github.com/vltanh/lean4-set-model/tree/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30}{lean4-set-model} at \hash{4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30};
+\item \href{https://github.com/vltanh/lean4-steel2009/tree/ccfb972cc40da8130a08e8a6a4b03bd5ccec3346}{lean4-steel2009} at \hash{ccfb972cc40da8130a08e8a6a4b03bd5ccec3346};
+\item \href{https://github.com/vltanh/lean4-woodin2019/tree/baa334b3f5783eadd9afcbadf64618d513ec0785}{lean4-woodin2019} at \hash{baa334b3f5783eadd9afcbadf64618d513ec0785};
+\item \href{https://github.com/vltanh/lean4-larson2012/tree/444416d815f7743ab91be49cb1f40e0d9192f31a}{lean4-larson2012} at \hash{444416d815f7743ab91be49cb1f40e0d9192f31a}.
 \end{itemize}
-The mathematics of those corollaries is Poveda's. The Lean proofs are Vu-Le's. Upstream states that no person has reviewed the definitions, and upstream records departures from the paper. Those upstream sources are not reprinted here. This repository exports the two corollaries in \texttt{ImOdLc/UltimateLResults.lean}.
+The mathematics of the Ultimate-$L$ corollaries is Poveda's. The Lean proofs are Vu-Le's. The Berkeley development uses the same \texttt{SetModel} and \texttt{Woodin2019} pins. Those upstream sources are not reprinted.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/overview-early.png}
-\caption{Import graph of results 1--12. An arrow from $A$ to $B$ means that some module of chapter $A$ imports a module of chapter $B$.}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/early-results-dependencies.png}
+\caption{Import graph of results 1--12. An arrow from $A$ to $B$ means that some module of result $A$ imports a module of result $B$.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/overview-late.png}
-\caption{Import graph of results 13--23, including edges that leave this range. An arrow from $A$ to $B$ means that some module of chapter $A$ imports a module of chapter $B$.}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/later-results-dependencies.png}
+\caption{Import graph of results 13--23, including edges that leave this range. An arrow from $A$ to $B$ means that some module of result $A$ imports a module of result $B$.}
 \end{figure}
 
 \subsection{Modelling choices}
 
-Sets are Mathlib's \texttt{ZFSet}. Ordinals and cardinals are Mathlib's. First-order syntax and satisfaction are Mathlib's first-order logic, specialized to the language of membership. Transitive class models are predicates on classes of sets, with Separation and Replacement interpreted inside the class. Large cardinals are predicates on cardinals.
+The classical library uses Mathlib's \texttt{ZFSet}, ordinals, and cardinals. First-order syntax is Mathlib's first-order logic. Large cardinals are predicates.
 
-Vu-Le's theorems are stated over countable models of first-order ZFC in his \texttt{SetModel} development. That foundation is different from \texttt{ZFSet}. This repository does not translate one into the other. The \texttt{ZFSet} statements of Poveda's claims remain in \texttt{ImOdLc/ModernRefutations.lean} as propositions; the Poveda propositions there are statements, and the proved exports are the countable-model theorems.
+Vu-Le's Ultimate-$L$ theorems, and the Berkeley derivation, are stated over countable models of first-order ZFC in \texttt{SetModel}. That foundation is different from \texttt{ZFSet}. This repository does not translate one into the other. The \texttt{ZFSet} statements of Poveda's claims remain in \texttt{ModernRefutations.lean} as propositions.
 
-Forcing over the universe is read through an internal weak forcing relation. A nontrivial generic filter over the actual universe is not available as a \texttt{ZFSet}, so statements of the form ``every generic extension satisfies $\varphi$'' are read as forcing statements.
+In the exacting-cardinal development, stages in the paper's class $C^{(n)}$ are replaced by stages that reflect the formulas used in the proof. Of Proposition~2.2, only the claim about countable sequences is formalized.
 
-In the exacting-cardinal development, stages in the paper's class $C^{(n)}$ of $\Sigma_n$-correct cardinals are replaced by stages that reflect the specific formulas used in the proof. Embeddings have domain and codomain in the same stage. Of Proposition~2.2, the claim that the domain omits some countable sequence from $\lambda$ is formalized. The claim that $\lambda^+$ is not contained in the domain is not needed for Theorem~2.10 and is not formalized.
-
-The internal well-orderings used for choice in $L$ and HOD compare ranks and then least defining parameters and formula codes. They are distinct from the external orderings \texttt{LOrder} and \texttt{ODOrder}.
+The Berkeley derivation works in a countable model $V$ of ZFC. The class $N$ is a parameter, because the construction of $L(C_\eta)[F_\eta]$ is not formalized. Notions inside $N$ are the predicates of the structure $(N,\in)$. Definition~3.5 is read without choice in $N$.
 
 \subsection{Divergences}
 
-The condensation argument imported from MacIver assumes $\omega<\lambda$. That hypothesis places $\omega$ and the finite codes of formulas inside $L_\lambda$. The case $\lambda=\omega$ is proved separately: every hereditarily finite set is definable, so the only elementary substructure of $L_\omega$ is $L_\omega$ itself. The combined theorem covers every limit ordinal.
+The condensation argument imported from MacIver assumes $\omega<\lambda$. The case $\lambda=\omega$ is proved separately, and the combined theorem covers every limit ordinal.
 
-The Berkeley derivation follows the preprint's architecture and records the steps that remain hypotheses. $N$ is presented as the explicit union $\bigcup_\eta L(C_\eta)[F_\eta]$. The identification of this union with the smallest closed inner model is not proved. Clubs are generated by finitary algebras with countable outputs. The cut in the last step of Theorem~3.11 is stated for a later extendible of the outer model, and that cut is an open obligation.
+The Berkeley theorem is conditional on the six fields of \texttt{TBD}. The paper ends by cutting the outer model at a supercompact cardinal. In the countable-model reading used here, that outer model is already a counter-model, and the cut is not a separate step.
 
 \subsection{Sources, software and AI assistance}
 
-The Lean library, the vendored and pinned dependencies, and the source notes in \texttt{PROVENANCE.md} were already present in the repository. This report was written by Grok Build cloud agents, launched by Grok Bot. The mathematical expositions of the Lean modules, the source quotations, and the dependency diagrams are part of that writing. No other AI system is named in \texttt{PROVENANCE.md}. Lars Warren Ericson directed the formalization and takes responsibility for the report.
+The original Lean in this repository was written with Grok Bot and Grok Build cloud agents, under the direction of Lars Warren Ericson. This report was written the same way. \texttt{PROVENANCE.md} records that MacIver's vendored files keep the upstream notes that they were written by Gemini or Claude under his direction. That attribution belongs to the upstream work.
 
-The listing style follows \texttt{lstlean.tex}, by Jeremy Avigad, Assia Mahboubi, and Olivier Verdier, distributed under the Apache License, Version~2.0. The licence text is included as \texttt{LICENSE-lstlean.txt}.
+The listing style follows \texttt{lstlean.tex}, by Jeremy Avigad, Assia Mahboubi, and Olivier Verdier, under the Apache License, Version~2.0. The licence text is included as \texttt{LICENSE-lstlean.txt}.

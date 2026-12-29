@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the ImOdLc writeup: diagrams, listings, and arxiv.tex."""
+"""Assemble the ImOdLc writeup: diagrams, Unicode listings, and arxiv.tex."""
 from __future__ import annotations
 
 import re
@@ -13,172 +13,67 @@ from catalog import CHAPTERS, MODULES  # noqa: E402
 
 GITHUB = "https://github.com/catskillsresearch/im_od_lc/blob/main/"
 FIG = ROOT / "figures"
-LIST = ROOT / "lean-listings"
-
-# Unicode that the leanbox literate table does not cover is rewritten.
-FALLBACK = {
-    "¬": r"\ensuremath{\neg}",
-    "·": r"\ensuremath{\cdot}",
-    "×": r"\ensuremath{\times}",
-    "é": r"\'{e}",
-    "ó": r"\'{o}",
-    "ö": r'\"{o}',
-    "ü": r'\"{u}',
-    "Ł": r"\L{}",
-    "ő": r"\H{o}",
-    "ś": r"\'{s}",
-    "ǎ": r"\v{a}",
-    "̂": "",
-    "̄": "",
-    "ᶜ": r"\ensuremath{^{c}}",
-    "ᶠ": r"\ensuremath{^{f}}",
-    "Ḣ": r"\ensuremath{\dot{H}}",
-    "Ṡ": r"\ensuremath{\dot{S}}",
-    "–": "-",
-    "‖": r"\ensuremath{\Vert}",
-    "…": "...",
-    "‹": "<",
-    "›": ">",
-    "⁺": r"\ensuremath{^{+}}",
-    "⁻": r"\ensuremath{^{-}}",
-    "₀": r"\ensuremath{_0}",
-    "₁": r"\ensuremath{_1}",
-    "₂": r"\ensuremath{_2}",
-    "ₙ": r"\ensuremath{_n}",
-    "⃗": r"\ensuremath{^{\rightarrow}}",
-    "ℕ": r"\ensuremath{\mathbb{N}}",
-    "ℝ": r"\ensuremath{\mathbb{R}}",
-    "ℤ": r"\ensuremath{\mathbb{Z}}",
-    "ℳ": r"\ensuremath{\mathcal{M}}",
-    "ℵ": r"\ensuremath{\aleph}",
-    "←": r"\ensuremath{\leftarrow}",
-    "→": r"\ensuremath{\rightarrow}",
-    "↓": r"\ensuremath{\downarrow}",
-    "↔": r"\ensuremath{\leftrightarrow}",
-    "↥": r"\ensuremath{\Uparrow}",
-    "↦": r"\ensuremath{\mapsto}",
-    "↪": r"\ensuremath{\hookrightarrow}",
-    "↾": r"\ensuremath{\upharpoonright}",
-    "⇒": r"\ensuremath{\Rightarrow}",
-    "∀": r"\ensuremath{\forall}",
-    "∃": r"\ensuremath{\exists}",
-    "∅": r"\ensuremath{\emptyset}",
-    "∈": r"\ensuremath{\in}",
-    "∉": r"\ensuremath{\notin}",
-    "∖": r"\ensuremath{\setminus}",
-    "∘": r"\ensuremath{\circ}",
-    "∞": r"\ensuremath{\infty}",
-    "∧": r"\ensuremath{\wedge}",
-    "∨": r"\ensuremath{\vee}",
-    "∩": r"\ensuremath{\cap}",
-    "∪": r"\ensuremath{\cup}",
-    "≃": r"\ensuremath{\simeq}",
-    "≠": r"\ensuremath{\neq}",
-    "≤": r"\ensuremath{\leq}",
-    "≥": r"\ensuremath{\geq}",
-    "≺": r"\ensuremath{\prec}",
-    "⊂": r"\ensuremath{\subset}",
-    "⊆": r"\ensuremath{\subseteq}",
-    "⊇": r"\ensuremath{\supseteq}",
-    "⊓": r"\ensuremath{\sqcap}",
-    "⊔": r"\ensuremath{\sqcup}",
-    "⊕": r"\ensuremath{\oplus}",
-    "⊗": r"\ensuremath{\otimes}",
-    "⊢": r"\ensuremath{\vdash}",
-    "⊤": r"\ensuremath{\top}",
-    "⊥": r"\ensuremath{\perp}",
-    "⊩": r"\ensuremath{\Vdash}",
-    "⋂": r"\ensuremath{\bigcap}",
-    "⋃": r"\ensuremath{\bigcup}",
-    "□": r"\ensuremath{\square}",
-    "▸": r"\ensuremath{\blacktriangleright}",
-    "◁": r"\ensuremath{\triangleleft}",
-    "⟦": r"\ensuremath{[\![}",
-    "⟧": r"\ensuremath{]\!]}",
-    "⟨": r"\ensuremath{\langle}",
-    "⟩": r"\ensuremath{\rangle}",
-    "⦃": r"\{",
-    "⦄": r"\}",
-    "⨆": r"\ensuremath{\bigsqcup}",
-    "𝒞": r"\ensuremath{\mathcal{C}}",
-    "𝒳": r"\ensuremath{\mathcal{X}}",
-    "𝔠": r"\ensuremath{\mathfrak{c}}",
-    "α": r"\ensuremath{\alpha}",
-    "β": r"\ensuremath{\beta}",
-    "γ": r"\ensuremath{\gamma}",
-    "δ": r"\ensuremath{\delta}",
-    "ε": r"\ensuremath{\varepsilon}",
-    "ζ": r"\ensuremath{\zeta}",
-    "η": r"\ensuremath{\eta}",
-    "θ": r"\ensuremath{\theta}",
-    "ι": r"\ensuremath{\iota}",
-    "κ": r"\ensuremath{\kappa}",
-    "λ": r"\ensuremath{\lambda}",
-    "μ": r"\ensuremath{\mu}",
-    "ν": r"\ensuremath{\nu}",
-    "ξ": r"\ensuremath{\xi}",
-    "π": r"\ensuremath{\pi}",
-    "ρ": r"\ensuremath{\rho}",
-    "σ": r"\ensuremath{\sigma}",
-    "τ": r"\ensuremath{\tau}",
-    "φ": r"\ensuremath{\varphi}",
-    "χ": r"\ensuremath{\chi}",
-    "ψ": r"\ensuremath{\psi}",
-    "ω": r"\ensuremath{\omega}",
-    "Γ": r"\ensuremath{\Gamma}",
-    "Δ": r"\ensuremath{\Delta}",
-    "Θ": r"\ensuremath{\Theta}",
-    "Π": r"\ensuremath{\Pi}",
-    "Σ": r"\ensuremath{\Sigma}",
-    "Φ": r"\ensuremath{\Phi}",
-    "Ψ": r"\ensuremath{\Psi}",
-    "§": r"\S{}",
-}
+PREAMBLE = ROOT / "scripts" / "tex_preamble.tex"
+LITERATE_RE = re.compile(r"\{([^}]+)\}\{\{")
 
 
-def sanitize_listing(text: str) -> str:
-    # pdfLaTeX listings is unreliable on raw UTF-8, so non-ASCII is
-    # rewritten to an ASCII spelling before the listing is printed.
-    out = []
-    for ch in text:
-        if ord(ch) < 128:
-            out.append(ch)
-        elif ch in "\u0302\u0304":
-            continue
-        else:
-            repl = _ascii(ch)
-            if repl == "?":
-                raise SystemExit(f"unmapped listing character U+{ord(ch):04X} {ch!r}")
-            out.append(repl)
-    return "".join(out)
+def literate_chars() -> set[str]:
+    text = PREAMBLE.read_text(encoding="utf-8")
+    start = text.find("\\lstdefinestyle{leanbox}")
+    end = text.find("\n}", start)
+    block = text[start:end]
+    chars: set[str] = set()
+    for key in LITERATE_RE.findall(block):
+        chars.update(key)
+    return chars
 
 
-def _ascii(ch: str) -> str:
-    table = {
-        "¬": "not ", "·": "*", "×": "x", "é": "e", "ó": "o", "ö": "o", "ü": "u",
-        "Ł": "L", "ő": "o", "ś": "s", "ǎ": "a", "̂": "", "̄": "",
-        "ᶜ": "^c", "ᶠ": "^f", "Ḣ": "H", "Ṡ": "S", "–": "-", "‖": "||",
-        "…": "...", "‹": "<", "›": ">", "⁺": "^+", "⁻": "^-",
-        "₀": "_0", "₁": "_1", "₂": "_2", "ₙ": "_n", "⃗": "", "¹": "^1", "ι": "i",
-        "ℕ": "Nat", "ℝ": "Real", "ℤ": "Int", "ℳ": "M", "ℵ": "aleph",
-        "←": "<-", "→": "->", "↓": "", "↔": "<->", "↥": "", "↦": "|->",
-        "↪": ">->", "↾": "|", "⇒": "=>", "∀": "forall ", "∃": "exists ",
-        "∅": "{}", "∈": " in ", "∉": " notin ", "∖": " \\ ", "∘": " o ",
-        "∞": "inf", "∧": " /\\ ", "∨": " \\/ ", "∩": " cap ", "∪": " cup ",
-        "≃": "~", "≠": "!=", "≤": "<=", "≥": ">=", "≺": "<",
-        "⊂": " sub ", "⊆": " subeq ", "⊇": " supeq ", "⊓": " cap ", "⊔": " cup ",
-        "⊕": "+", "⊗": "x", "⊢": "|-", "⊤": "top", "⊥": "bot", "⊩": "|-",
-        "⋂": "Cap", "⋃": "Cup", "□": "[]", "▸": "|>", "◁": "<|",
-        "⟦": "[[", "⟧": "]]", "⟨": "<", "⟩": ">", "⦃": "{", "⦄": "}",
-        "⨆": "Sup", "𝒞": "C", "𝒳": "X", "𝔠": "c",
-        "α": "a", "β": "b", "γ": "g", "δ": "d", "ε": "e", "ζ": "z",
-        "η": "eta", "θ": "th", "ι": "i", "κ": "k", "λ": "fun ", "μ": "m",
-        "ν": "n", "ξ": "xi", "π": "pi", "ρ": "r", "σ": "s", "τ": "t",
-        "φ": "phi", "χ": "chi", "ψ": "psi", "ω": "w",
-        "Γ": "Gamma", "Δ": "Delta", "Θ": "Theta", "Π": "Pi", "Σ": "Sigma",
-        "Φ": "Phi", "Ψ": "Psi", "§": "S",
-    }
-    return table.get(ch, "?")
+def lean_files() -> set[str]:
+    return {str(p.relative_to(ROOT)) for p in (ROOT / "ImOdLc").rglob("*.lean")}
+
+
+def check_catalog() -> None:
+    catalog = {m["file"] for m in MODULES}
+    # UltimateLResults is printed once; the catalog still lists it.
+    actual = lean_files()
+    if catalog != actual:
+        missing = sorted(actual - catalog)
+        extra = sorted(catalog - actual)
+        raise SystemExit(
+            "catalog and Lean files disagree\n"
+            f"  missing from catalog: {missing}\n"
+            f"  extra in catalog: {extra}"
+        )
+    chapters = {c["id"] for c in CHAPTERS}
+    if chapters != set(range(1, 24)):
+        raise SystemExit(f"chapters must be 1..23, got {sorted(chapters)}")
+    for m in MODULES:
+        for field in ("title", "expo"):
+            text = m[field]
+            if any(ord(ch) < 32 and ch not in "\n\t" for ch in text):
+                raise SystemExit(f"control character in {m['file']} {field}")
+        quote = m.get("quote")
+        if quote and any(ord(ch) < 32 and ch not in "\n\t" for ch in quote["text"]):
+            raise SystemExit(f"control character in quote of {m['file']}")
+
+
+def sanitize_listing(text: str, source: str) -> str:
+    allowed = literate_chars()
+    missing: list[str] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for ch in line:
+            if ord(ch) < 32 and ch not in "\t":
+                raise SystemExit(f"{source}:{lineno}: control character U+{ord(ch):04X}")
+            if ord(ch) >= 128 and ch not in allowed:
+                missing.append(f"  {source}:{lineno}: U+{ord(ch):04X} {ch!r}")
+    if missing:
+        raise SystemExit(
+            "Unmapped Lean characters; refusing to transliterate them.\n"
+            + "\n".join(missing[:30])
+        )
+    if "\\end{lstlisting}" in text:
+        raise SystemExit(f"{source} contains \\end{{lstlisting}}")
+    return text
 
 
 def imports_of(path: Path) -> list[str]:
@@ -192,13 +87,23 @@ def imports_of(path: Path) -> list[str]:
 
 
 def mod_to_file(mod: str) -> str:
-    if mod == "ImOdLc":
-        return "ImOdLc.lean"
-    return mod.replace(".", "/") + ".lean"
+    return "ImOdLc.lean" if mod == "ImOdLc" else mod.replace(".", "/") + ".lean"
 
 
-def wrap_label(text: str, width: int = 24) -> str:
-    text = text.replace("$", "").replace("\\", "")
+def wrap_label(text: str, width: int = 26) -> str:
+    repl = {
+        r"\omega": "ω", r"\kappa": "κ", r"\lambda": "λ", r"\alpha": "α",
+        r"\delta": "δ", r"\neq": "≠", r"\subseteq": "⊆", r"\in": "∈",
+        r"\mathrm{HOD}": "HOD", r"\mathrm{Ultimate}": "Ultimate",
+        r"\text{-}": "-", r"\kappa,\kappa": "κ,κ",
+        r"V=L": "V=L", r"V=\mathrm{HOD}": "V=HOD",
+        r"V\neq L": "V≠L", r"V\neq\mathrm{HOD}": "V≠HOD",
+        r"L_{\kappa,\kappa}": "Lκ,κ", r"V_{\omega+\omega}": "Vω+ω",
+        r"V_\kappa": "Vκ", r"{\L}o\'s": "Łoś", r"\L{}": "Ł",
+    }
+    for src, dst in repl.items():
+        text = text.replace(src, dst)
+    text = text.replace("$", "").replace("{", "").replace("}", "").replace("\\", "")
     words = text.split()
     lines, cur = [], ""
     for word in words:
@@ -217,10 +122,10 @@ def write_dot(name: str, nodes: list[tuple[str, str]], edges: list[tuple[str, st
     FIG.mkdir(exist_ok=True)
     lines = [
         "digraph G {",
-        '  rankdir=TB;',
-        '  graph [fontname="Times", fontsize=10, pad=0.2];',
-        '  node [shape=box, fontname="Times", fontsize=9, margin="0.08,0.04"];',
-        '  edge [arrowsize=0.6];',
+        "  rankdir=TB;",
+        '  graph [fontname="Times", fontsize=11, pad=0.25, dpi=220];',
+        '  node [shape=box, fontname="Times", fontsize=11, margin="0.10,0.05"];',
+        "  edge [arrowsize=0.7];",
     ]
     for key, label in nodes:
         safe = label.replace('"', "'")
@@ -230,38 +135,48 @@ def write_dot(name: str, nodes: list[tuple[str, str]], edges: list[tuple[str, st
     lines.append("}")
     dot = FIG / f"{name}.dot"
     dot.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    svg = FIG / f"{name}.svg"
-    png = FIG / f"{name}.png"
-    subprocess.check_call(["dot", "-Tsvg", str(dot), "-o", str(svg)])
-    subprocess.check_call(["dot", "-Tpng", "-Gdpi=140", str(dot), "-o", str(png)])
+    subprocess.check_call(["dot", "-Tsvg", str(dot), "-o", str(FIG / f"{name}.svg")])
+    subprocess.check_call(["dot", "-Tpng", "-Gdpi=220", str(dot), "-o", str(FIG / f"{name}.png")])
 
 
-def diagrams() -> list[str]:
-    by_file = {m["file"]: m for m in MODULES}
-    # Overview: one node per chapter, edge when a file of A imports a file of B.
+def diagrams() -> None:
+    if FIG.exists():
+        for old in FIG.iterdir():
+            if old.suffix in {".png", ".svg", ".dot"}:
+                old.unlink()
     file_chapter = {m["file"]: m["chapter"] for m in MODULES}
-    def chapter_nodes(lo, hi):
-        return [(str(c["id"]), wrap_label(f"{c['id']}. {c['title']}", 28)) for c in CHAPTERS if lo <= c["id"] <= hi]
-
     edges = set()
     for m in MODULES:
-        src = ROOT / m["file"]
-        for imp in imports_of(src):
+        for imp in imports_of(ROOT / m["file"]):
             dest = mod_to_file(imp)
             if dest in file_chapter and file_chapter[dest] != m["chapter"]:
-                edges.add((str(m["chapter"]), str(file_chapter[dest])))
-    write_dot("overview-early", chapter_nodes(1, 12),
-              sorted(e for e in edges if int(e[0]) <= 12 and int(e[1]) <= 12))
-    late_edges = sorted(e for e in edges if int(e[0]) >= 13 or int(e[1]) >= 13)
-    late_ids = {int(a) for a, b in late_edges} | {int(b) for a, b in late_edges} | set(range(13, 24))
-    late_nodes = [(str(c["id"]), wrap_label(f"{c['id']}. {c['title']}", 28)) for c in CHAPTERS if c["id"] in late_ids]
-    write_dot("overview-late", late_nodes, late_edges)
-    names = ["overview-early", "overview-late"]
+                edges.add((m["chapter"], file_chapter[dest]))
+
+    def nodes_for(ids: set[int]) -> list[tuple[str, str]]:
+        return [
+            (str(c["id"]), wrap_label(f"{c['id']}. {c['title']}", 30))
+            for c in CHAPTERS
+            if c["id"] in ids
+        ]
+
+    early = {(a, b) for a, b in edges if a <= 12 and b <= 12}
+    write_dot(
+        "early-results-dependencies",
+        nodes_for(set(range(1, 13))),
+        sorted((str(a), str(b)) for a, b in early),
+    )
+    late = {(a, b) for a, b in edges if a >= 13 or b >= 13}
+    late_ids = {a for a, b in late} | {b for a, b in late} | set(range(13, 24))
+    write_dot(
+        "later-results-dependencies",
+        nodes_for(late_ids),
+        sorted((str(a), str(b)) for a, b in late),
+    )
     for c in CHAPTERS:
-        mods = [m for m in MODULES if m["chapter"] == c["id"]]
-        if len(mods) < 2:
-            continue
+        mods = [m for m in MODULES if m["chapter"] == c["id"] and m.get("listing", True)]
         files = {m["file"] for m in mods}
+        if len(files) < 2:
+            continue
         ns = [(m["file"], wrap_label(m["title"])) for m in mods]
         es = []
         for m in mods:
@@ -269,76 +184,69 @@ def diagrams() -> list[str]:
                 dest = mod_to_file(imp)
                 if dest in files:
                     es.append((m["file"], dest))
-        name = f"chapter{c['id']}"
-        write_dot(name, ns, es)
-        names.append(name)
-    return names
+        write_dot(c["figure"], ns, es)
 
 
 def listing_block(rel: str) -> str:
-    src = (ROOT / rel).read_text(encoding="utf-8")
-    body = sanitize_listing(src)
-    if r"\end{lstlisting}" in body:
-        raise SystemExit(f"{rel} contains end listing")
+    body = sanitize_listing((ROOT / rel).read_text(encoding="utf-8"), rel)
     return "\\begin{lstlisting}[style=leanbox]\n" + body + "\n\\end{lstlisting}\n"
 
 
 def quote_box(q: dict | None) -> str:
     if not q:
         return ""
+    return "\\begin{sourcequote}{" + q["cite"] + "}\n" + q["text"] + "\n\\end{sourcequote}\n"
+
+
+def figure(name: str, caption: str) -> str:
     return (
-        "\\begin{sourcequote}{" + q["cite"] + "}\n"
-        + q["text"] + "\n"
-        + "\\end{sourcequote}\n"
+        "\\begin{figure}[H]\\centering\n"
+        f"\\includegraphics[width=\\textwidth,height=0.72\\textheight,keepaspectratio]{{figures/{name}.png}}\n"
+        f"\\caption{{{caption}}}\n"
+        "\\end{figure}\n"
     )
 
 
 def build_tex() -> None:
+    check_catalog()
     diagrams()
     front = (ROOT / "Writeup" / "front.tex").read_text(encoding="utf-8")
     parts = [front]
-    parts.append("\\section{Library root}\n")
+    parts.append("\\section*{Library root}\n\\addcontentsline{toc}{section}{Library root}\n")
     parts.append(
-        "The file \\texttt{ImOdLc.lean} imports every module of the library. "
+        "The file \\texttt{ImOdLc.lean} imports the modules of the library. "
         "It declares no mathematical content of its own.\n"
     )
-    parts.append(
-        "\\textbf{\\href{" + GITHUB + "ImOdLc.lean}{ImOdLc.lean}}\n"
-    )
+    parts.append("\\textbf{\\href{" + GITHUB + "ImOdLc.lean}{ImOdLc.lean}}\n")
     parts.append(listing_block("ImOdLc.lean"))
+    parts.append("\\setcounter{section}{0}\n")
 
-    current = None
-    fig_done = set()
-    for m in MODULES:
-        if m["chapter"] != current:
-            current = m["chapter"]
-            ch = next(c for c in CHAPTERS if c["id"] == current)
-            parts.append(f"\\section{{{ch['id']}. {ch['title']}}}\n")
-            parts.append(ch["blurb"] + "\n")
-            fig = f"chapter{current}"
-            if (FIG / f"{fig}.png").exists():
+    for ch in CHAPTERS:
+        parts.append(f"\\section{{{ch['title']}}}\n")
+        parts.append(ch["blurb"] + "\n")
+        fig = FIG / f"{ch['figure']}.png"
+        if fig.exists():
+            parts.append(figure(ch["figure"], ch["caption"]))
+        for m in MODULES:
+            if m["chapter"] != ch["id"]:
+                continue
+            parts.append(f"\\subsection{{{m['title']}}}\n")
+            parts.append(quote_box(m.get("quote")))
+            parts.append("\\ai\n")
+            parts.append(m["expo"] + "\n")
+            if m.get("listing", True):
                 parts.append(
-                    "\\begin{figure}[H]\\centering\n"
-                    f"\\includegraphics[width=\\textwidth,height=0.82\\textheight,keepaspectratio]{{figures/{fig}.png}}\n"
-                    f"\\caption{{Import graph for {ch['short']}. An arrow from $A$ to $B$ means that $A$ imports $B$.}}\n"
-                    "\\end{figure}\n"
+                    "\\textbf{\\href{" + GITHUB + m["file"] + "}{" + m["file"].replace("_", "\\_") + "}}\n"
                 )
-                fig_done.add(fig)
-        parts.append(f"\\subsection{{{m['title']}}}\n")
-        parts.append(quote_box(m.get("quote")))
-        parts.append("\\ai\n")
-        parts.append(m["expo"] + "\n")
-        parts.append(
-            "\\textbf{\\href{" + GITHUB + m["file"] + "}{" + m["file"].replace("_", "\\_") + "}}\n"
-        )
-        parts.append(listing_block(m["file"]))
+                parts.append(listing_block(m["file"]))
+            elif m.get("listing_ref"):
+                parts.append(m["listing_ref"] + "\n")
 
-    parts.append("\\section{References}\n")
-    parts.append("\\nocite{*}\n\\bibliographystyle{plainnat}\n\\bibliography{references}\n")
+    parts.append("\\section*{References}\n\\addcontentsline{toc}{section}{References}\n")
+    parts.append("\\bibliographystyle{plainnat}\n\\bibliography{references}\n")
     parts.append("\\end{document}\n")
 
-    preamble = (ROOT / "scripts" / "tex_preamble.tex").read_text(encoding="utf-8")
-    # Inline lstlean so the Hexagon package needs no subdirectory.
+    preamble = PREAMBLE.read_text(encoding="utf-8")
     lst = (ROOT / "scripts" / "lstlean.tex").read_text(encoding="utf-8")
     preamble = preamble.replace("\\input{lstlean}", lst)
     title = r"""
