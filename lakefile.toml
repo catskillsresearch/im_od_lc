@@ -1,6 +1,6 @@
 name = "im_od_lc"
 version = "0.1.0"
-defaultTargets = ["ImOdLc"]
+defaultTargets = ["ImOdLc", "BerkeleyCanonical"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -59,3 +59,11 @@ leanOptions = { linter.all = false }
 [[lean_lib]]
 name = "ImOdLc"
 globs = ["ImOdLc", "ImOdLc.+"]
+
+# December 28, 2026 Berkeley development, in Vu-Le's set-model framework.
+# Sources live under berkeley/; the temporary isolated lakefile has been dropped
+# now that the root project is on Lean v4.37.0-rc1 with the same library pins.
+[[lean_lib]]
+name = "BerkeleyCanonical"
+srcDir = "berkeley"
+globs = ["BerkeleyCanonical", "BerkeleyCanonical.+"]

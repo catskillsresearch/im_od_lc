@@ -1,9 +1,10 @@
 # Status of the December 28, 2026 formalization
 
-This directory is an isolated Lean 4.37.0-rc1 project. It follows the December 28, 2026 text of
-the Berkeley Inner Model Theory Group, *A canonical model of set theory*. The December 27 copy
-in `sources/berkeley2026_canonical_model.pdf` is retained because the older `ImOdLc/Berkeley`
-skeleton still follows that numbering.
+This directory is part of the root Lean 4.37.0-rc1 build, as the library `BerkeleyCanonical`.
+It follows the December 28, 2026 text of the Berkeley Inner Model Theory Group, *A canonical
+model of set theory*. The December 27 copy in `sources/berkeley2026_canonical_model.pdf` is
+retained because the older `ImOdLc/Berkeley` skeleton still follows that numbering. The root
+upgrade that pins Vu-Le's libraries has landed, so the temporary isolated lakefile was dropped.
 
 Libraries of The-Anh Vu-Le, Apache-2.0:
 
@@ -30,7 +31,7 @@ labelled as conditional.
 | Def. 2.1, sets | `KCanon`, `Canon`, `C` | defined |
 | Def. 2.2 | `N`, `NPart`, `Fset`, `Fvec` | defined, equivalent form `⋃_η L(C_η)[F_η]` |
 | Def. 2.12 | not yet | remaining |
-| Club filter on `P_{ω₁}(X)` | `Club`, `ClubOn`, `exists_closed_countable` | proved, once `Clubs.lean` compiles |
+| Club filter on `P_{ω₁}(X)` | `Club`, `ClubOn`, `exists_closed_countable` | proved |
 | `∅` is `κ`-canonical | `kcanon_empty` | proved |
 | `∅ ∈ C_η` if a supercompact exists | `empty_mem_C` | proved |
 | every ordinal belongs to `N` | `N.ord` | proved |

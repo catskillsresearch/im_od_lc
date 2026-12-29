@@ -7,6 +7,8 @@ public import BerkeleyCanonical.Covering
 public import BerkeleyCanonical.Hypotheses
 public import BerkeleyCanonical.Endgame
 
+@[expose] public section
+
 /-!
 # A canonical model of set theory, December 28, 2026
 

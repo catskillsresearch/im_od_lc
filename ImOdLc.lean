@@ -69,5 +69,6 @@ public import ImOdLc.Berkeley.GH
 public import ImOdLc.Berkeley.ZFTools
 public import ImOdLc.Berkeley.MeasureOrder
 public import ImOdLc.Berkeley.Main
+public import BerkeleyCanonical
 
 @[expose] public section
