@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Repository checks run by CI.
 
-  check.py sources      module format and placement of `sorry` in tracked Lean files
-  check.py log FILE     fail on Lean warnings in a build log, except `sorry` in ImOdLc/Stubs/
+  check.py sources      module format and absence of `sorry` in tracked Lean files
+  check.py log FILE     fail on Lean warnings in a build log
 """
 import re
 import subprocess
 import sys
 
-STUBS = "ImOdLc/Stubs/"
 ROOT = "ImOdLc.lean"
 # Frozen vendored Lean (see vendor/FROZEN.txt). Keep the module-format
 # exception scoped to this tree; still reject `sorry` there.
@@ -69,8 +68,8 @@ def sources():
                 continue
             if line.strip() and line.strip() != "module":
                 body.append(line)
-            if not f.startswith(STUBS) and SORRY.search(line):
-                errs.append(f"{f}:{k}: `sorry` is only allowed in {STUBS}")
+            if SORRY.search(line):
+                errs.append(f"{f}:{k}: `sorry` is not allowed")
         if not vendored and not any(re.search(r"(^|\s)public\s+section\b", l) for l in lines):
             if not (f == ROOT and not body):
                 errs.append(f"{f}: missing `public section`")
@@ -84,8 +83,6 @@ def log(path):
         if not m:
             continue
         msg = m.group(1)
-        if re.match(r"(?:\./)?" + re.escape(STUBS) + r"[^:]*:\d+:\d+: declaration uses ['`]sorry['`]", msg):
-            continue
         # Frozen vendor sources keep upstream warning behaviour; linters are
         # silenced on the TopologyByExample lean_lib (lakefile.toml).
         if re.search(r"(?:\./)?" + re.escape(VENDOR), msg):
