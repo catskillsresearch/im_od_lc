@@ -1,6 +1,7 @@
 module
 
 public import ImOdLc.Condensation
+public import ImOdLc.OmegaCondensation
 public import Mathlib.Data.List.GetD
 public import Mathlib.Data.List.OfFn
 public import TopologyByExample.Forcing.Constructible.Condensation
@@ -10,6 +11,8 @@ public import TopologyByExample.Forcing.Constructible.Condensation
 
 The vendored hierarchy `lStage` is identified with `Lstage`. The Mostowski collapse of a nonempty
 elementary substructure of a limit stage `L_λ` with `ω < λ` is then some `L_β` with `β ≤ λ`.
+The case `λ = ω` is proved separately in `ImOdLc.OmegaCondensation`, and the two cases together
+give condensation at every limit ordinal.
 -/
 
 @[expose] public section
@@ -537,7 +540,12 @@ theorem satisfies_iff_of_elementary {X M : ZFSet.{u}}
 /-! ## General condensation -/
 
 /-- **General condensation.** For every limit ordinal `λ > ω` and every nonempty elementary
-substructure `X` of `L_λ`, the Mostowski collapse of `X` is `L_β` for some `β ≤ λ`. -/
+substructure `X` of `L_λ`, the Mostowski collapse of `X` is `L_β` for some `β ≤ λ`.
+
+The hypothesis `ω < λ` is the one used by the vendored argument: it puts `ω` into `L_λ`, and
+with it the finite codes of formulas that first appear at stages `ω + 2` and `ω + 3`. Those
+sets make it possible to describe the construction of `L` from inside the stage. The case
+`λ = ω` does not need that description; see `condensation_of_limit`. -/
 theorem condensation_limit {lam : Ordinal.{u}} (hlim : IsLimitOrd lam)
     (hω : Ordinal.omega0.{u} < lam) {X : ZFSet.{u}}
     (hX : IsElementarySubstructure X (Lstage lam)) (hne : ∃ x, x ∈ X) :
@@ -576,5 +584,27 @@ theorem condensation_limit {lam : Ordinal.{u}} (hlim : IsLimitOrd lam)
     rw [mostowski_eq_mostowskiCollapse, hy.2]
   rw [hyz] at r1
   exact r1.trans_lt (mem_V_iff.1 (Lstage_subset_V lam (hX.1 hy.1)))
+
+/--
+**Condensation at every limit ordinal.** For every limit ordinal `λ` and every nonempty
+elementary substructure `X` of `L_λ`, the Mostowski collapse of `X` is `L_β` for some `β ≤ λ`.
+
+The only limit ordinal at or below `ω` is `ω` itself, and condensation holds there
+trivially. `L_ω` is the set of hereditarily finite sets. Each of them can be pinned down
+by its own formula, so the only elementary substructure of `L_ω` is all of `L_ω`, and
+collapsing it just gives `L_ω` back. The restriction `λ > ω` in the general argument is a
+convenience: above `ω` the stage contains `ω` as an element, and with it the finite codes
+of formulas that first appear a few stages later, which makes it easier to describe the
+construction of `L` from inside the stage.
+-/
+theorem condensation_of_limit {lam : Ordinal.{u}} (hlim : IsLimitOrd lam)
+    {X : ZFSet.{u}} (hX : IsElementarySubstructure X (Lstage lam)) (hne : ∃ x, x ∈ X) :
+    ∃ β ≤ lam, collapseOf X = Lstage β := by
+  have hωle : Ordinal.omega0.{u} ≤ lam :=
+    Ordinal.omega0_le_of_isSuccLimit ((isLimitOrd_iff_isSuccLimit lam).1 hlim)
+  rcases hωle.eq_or_lt with hω | hω
+  · subst hω
+    exact ⟨Ordinal.omega0, le_rfl, collapseOf_elementary_Lstage_omega hX hne⟩
+  · exact condensation_limit hlim hω hX hne
 
 end ImOdLc
