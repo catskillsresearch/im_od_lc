@@ -47,7 +47,7 @@ theorem theorem_3_9 (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) {W : 
     (ap : Approx W δ.ord) (lt' : δ < c) (hc : IsExtendible c) : ExtIn W c.ord := by
   refine ⟨hz.1.ordinals _, by simpa using Cardinal.ord_lt_ord.2 hc.aleph0_lt, fun α _ hα => ?_⟩
   obtain ⟨lam, lam', i1, i2, hl, i, cp, _, γ, e, hγ⟩ := H.ext_inacc c hc α hα
-  obtain ⟨j, ej, agree⟩ := O.restricts W δ hδ hz cv ap lam lam' c i1 i2 lt' i cp
+  obtain ⟨j, ej, agree⟩ := O.restricts W δ hδ hz cv ap (H.uniqueness δ hδ) lam lam' c i1 i2 lt' i cp
   obtain ⟨m, _⟩ := ej.2.1
   obtain ⟨m', e'⟩ := agree ⟨_, m⟩
   obtain ⟨β, k, ek, hk⟩ := H.ext_restrict W _ _ _ α γ j hz ej hα hl hγ ⟨m, e'.trans e⟩
@@ -161,6 +161,7 @@ theorem thm28_of (hsc : ClassOfSC.{u}) : Stmt28.{u} :=
 theorem thm37_of (hsc : ClassOfSC.{u}) {δ : Cardinal.{u}} (hd : IsExtendible δ) :
     WeakExt N δ ∧ Cover N δ.ord ∧ Approx N δ.ord :=
   have w := O.thm37 hsc δ hd (prop24_of O hsc) fun κ _ hk => O.thm33 hsc κ hk (thm27_of O hsc)
+    (fun η _ => proposition_3_1 (thm27_of O hsc) (Stubs.martin_woodin hsc (thm27_of O hsc) η))
     (O.prop32 hsc) (O.thm23_1 hsc κ hk) (theorem_2_3_2 O hsc hk) (sealing_of O hsc hk).1 (sealing_of O hsc hk).2
   ⟨w, theorem_3_6 H (O.zf hsc) (H.ext_sc δ hd) w⟩
 

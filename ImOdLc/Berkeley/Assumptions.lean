@@ -38,9 +38,7 @@ structure ExternalHypotheses : Prop where
   approx_of_weakExt : ∀ (W : ZFClass.{u}) (δ : Cardinal.{u}), ZFInner W → IsSupercompact δ →
     WeakExt W δ → Approx W δ.ord
   /-- Theorem 3.8, in the class form of Woodin 2026, Theorem 8.15 (cf. Usuba, Lemma 8). -/
-  uniqueness : ∀ (δ : Cardinal.{u}) (W₀ W₁ : ZFClass.{u}), IsStronglyInaccessible δ →
-    ZFInner W₀ → ZFInner W₁ → Cover W₀ δ.ord → Approx W₀ δ.ord → Cover W₁ δ.ord → Approx W₁ δ.ord →
-    (∀ x, Hsucc δ x → (x ∈ W₀ ↔ x ∈ W₁)) → W₀ = W₁
+  uniqueness : ∀ δ : Cardinal.{u}, IsStronglyInaccessible δ → Uniqueness δ
   /-- The HOD Dichotomy Theorem (Woodin 2017, Theorem 3.39) inside a transitive model. -/
   dichotomy : ∀ W : ZFClass.{u+1}, ModelsZFCClass W → ∀ κ, ExtIn W κ → DichotomyIn W κ
   /-- Standard (Kanamori §23): extendible cardinals are supercompact. -/
@@ -100,14 +98,15 @@ structure OpenObligations : Prop where
   /-- Proposition 3.2. -/
   prop32 : ClassOfSC.{u} → ∀ η : Ordinal.{u}, Stmt32 η
   /-- Theorem 3.3. -/
-  thm33 : ClassOfSC.{u} → ∀ κ : Cardinal.{u}, IsSupercompact κ → Stmt27.{u} → (∀ η : Ordinal.{u}, Stmt32 η) →
+  thm33 : ClassOfSC.{u} → ∀ κ : Cardinal.{u}, IsSupercompact κ → Stmt27.{u} →
+    (∀ (η : Ordinal.{u}) U, NMeasure N η U → U ∈ (N : ZFClass.{u})) → (∀ η : Ordinal.{u}, Stmt32 η) →
     Stmt23_1 κ → Stmt23_2 κ → Stmt229 κ → Stmt23_4 κ → Stmt33 κ
   /-- Theorem 3.7, first sentence. -/
   thm37 : ClassOfSC.{u} → ∀ δ : Cardinal.{u}, IsExtendible δ → Stmt24.{u} →
     (∀ κ < δ, IsSupercompact κ → Stmt33 κ) → WeakExt N δ
   /-- The transfer argument in the proof of Theorem 3.9. -/
   restricts : ∀ (W : ZFClass.{u}) (δ : Cardinal.{u}), IsStronglyInaccessible δ → ZFInner W →
-    Cover W δ.ord → Approx W δ.ord → Restricts W δ
+    Cover W δ.ord → Approx W δ.ord → Uniqueness δ → Restricts W δ
   /-- Proposition 3.12: pushing forward under the sup function. -/
   prop312 : ClassOfSC.{u} → Stmt28.{u} → ∀ κ : Cardinal.{u}, ℵ₀ < κ → κ.ord.cof = κ →
     OmegaClubMeasIn N κ.ord ∧ MeasIn N κ.ord

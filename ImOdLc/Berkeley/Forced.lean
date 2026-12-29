@@ -25,9 +25,6 @@ open Classical
 /-- A name for a set of ordinals. -/
 abbrev OName (P : Poset.{u}) := Ordinal.{u} → P.Val
 
-/-- The check name of a set of ordinals. -/
-def chk {P : Poset.{u}} (S : OSet.{u}) : OName P := fun α => ofProp (α ∈ S)
-
 /-- Equality of names for sets of ordinals. -/
 def oeq {P : Poset.{u}} (S T : OName P) : P.Val := all fun α => iffV (S α) (T α)
 
@@ -100,11 +97,6 @@ the size of `P`; by Lévy–Solovay and Corollary 2.14 these determine canonicit
 def bC {P : Poset.{u}} (η : Ordinal.{u}) (S : OName P) : P.Val :=
   conj (ofProp (∀ α, Reg (S α))) (conj (all fun α => imp (S α) (ofProp (α < η)))
     (ex fun κ : {κ : Cardinal.{u} // IsSupercompact κ ∧ #P.C < κ} => bkcanon κ.1.ord S))
-
-/-- The check name of a ground function supported on an ordinal. -/
-def chkFn (P : Poset.{u}) (θ : Ordinal.{u}) (f : ZFSet.{u} → Ordinal.{u}) (s : CName P) (α : Ordinal.{u}) : P.Val :=
-  ex fun a : {a : ZFSet.{u} // Ctbl θ.toZFSet a} =>
-    conj (ofProp (f a.1 = α)) (all fun β : Set.Iio θ => iffV (cin s β.1) (ofProp (β.1.toZFSet ∈ a.1)))
 
 /-! ## The generic ultrapower -/
 

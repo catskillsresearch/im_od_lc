@@ -111,6 +111,11 @@ def Restricts (W : ZFClass.{u}) (δ : Cardinal.{u}) : Prop :=
 def SingLimExt (lam : Cardinal.{u}) : Prop :=
   ℵ₀ < lam ∧ lam.ord.cof < lam ∧ ∀ α < lam, ∃ δ, α < δ ∧ δ < lam ∧ IsExtendible δ
 
+/-- Theorem 3.8 at `δ`, in class form. -/
+def Uniqueness (δ : Cardinal.{u}) : Prop :=
+  ∀ W₀ W₁ : ZFClass.{u}, ZFInner W₀ → ZFInner W₁ → Cover W₀ δ.ord → Approx W₀ δ.ord →
+    Cover W₁ δ.ord → Approx W₁ δ.ord → (∀ x, Hsucc δ x → (x ∈ W₀ ↔ x ∈ W₁)) → W₀ = W₁
+
 end
 
 end ImOdLc.Berkeley

@@ -83,8 +83,9 @@ structure UltraOn (W : ZFClass.{u}) (κ : Ordinal.{u}) (U : ZFSet.{u}) : Prop wh
 
 /-- `U` is closed under intersections of sequences in `W` of length less than `θ`. -/
 def CompleteIn (W : ZFClass.{u}) (θ : Ordinal.{u}) (U : ZFSet.{u}) : Prop :=
-  ∀ α < θ, ∀ g ∈ W, (∀ γ < α, ∃ A ∈ U, Rel g γ.toZFSet A) →
-    ∀ B ∈ W, (∀ x, (∀ γ < α, ∀ A ∈ U, Rel g γ.toZFSet A → x ∈ A) → x ∈ B) → B ∈ U
+  ∀ α < θ, ∀ g ∈ W, (∀ x y y', Rel g x y → Rel g x y' → y = y') →
+    (∀ γ < α, ∃ A ∈ U, Rel g γ.toZFSet A) →
+    ∀ B ∈ W, (∀ x, (∀ γ < α, ∀ A, Rel g γ.toZFSet A → x ∈ A) → x ∈ B) → B ∈ U
 
 /-- `κ` is measurable in `W`. -/
 def MeasIn (W : ZFClass.{u}) (κ : Ordinal.{u}) : Prop :=
