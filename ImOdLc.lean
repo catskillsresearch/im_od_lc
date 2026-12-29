@@ -23,5 +23,7 @@ public import ImOdLc.CodeOrder
 public import ImOdLc.OrdinalNames
 public import ImOdLc.HODModel
 public import ImOdLc.ConstructibleOrder
+public import ImOdLc.PartialEmbeddings
+public import ImOdLc.Kunen
 
 @[expose] public section
