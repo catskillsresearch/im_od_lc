@@ -442,4 +442,91 @@ theorem IsInnerModel.orderComputed {C : ZFClass.{u}} (hC : IsInnerModel C) (α :
       (fun hl => hC.1.prevUnion (hC.2 β) _ hg (mem_lOrderAt_limit hl)))
   exact ⟨hs.certified g, v⟩
 
+
+/-! ## Consequences -/
+
+theorem univ_innerModel : IsInnerModel (Set.univ : ZFClass.{u}) :=
+  ⟨{ transitive := fun _ _ _ _ => trivial
+     extensionality := fun _ _ _ _ h => ZFSet.ext fun z => h z trivial
+     empty := trivial
+     pairing := fun _ _ _ _ => trivial
+     union := fun _ _ => trivial
+     powerset := fun x _ => ⟨ZFSet.powerset x, trivial, fun _ => ZFSet.mem_powerset.trans
+       (and_iff_right trivial).symm⟩
+     infinity := ⟨ZFSet.omega, trivial, ZFSet.omega_zero, fun _ => ZFSet.omega_succ⟩
+     foundation := classFoundation fun _ _ _ _ => trivial
+     separation := fun _ _ _ _ _ => trivial
+     replacement := fun _ _ _ x _ hR => (exists_image_set x _ hR).imp fun _ h => ⟨trivial,
+       fun w => (h w).trans ⟨fun ⟨z, hz, _, r⟩ => ⟨trivial, z, hz, r⟩,
+         fun ⟨_, z, hz, r⟩ => ⟨z, hz, trivial, r⟩⟩⟩ },
+    fun _ => trivial⟩
+
+theorem L_innerModel : IsInnerModel (L : ZFClass.{u}) := ⟨L_modelsZF, ordinal_mem_L⟩
+
+theorem IsInnerModel.orderCert_iff {C : ZFClass.{u}} (hC : IsInnerModel C) (α : Ordinal.{u})
+    (W : ZFSet.{u}) : OrderCert C α.toZFSet W ↔ W = lOrderAt α :=
+  ⟨(orderSpec hC).certified_at, fun e => e ▸ (hC.orderComputed α).1⟩
+
+/-- x is the γ-th constructible set in the ordering of L_b. -/
+def LNth (D : ZFClass.{u}) (b γ x : ZFSet.{u}) : Prop :=
+  ∃ M ∈ D, StageCert D b M ∧ ∃ R ∈ D, OrderCert D b R ∧ NthIn D (GraphMem R) M γ x
+
+theorem UniformDef.lNth {𝒞 : ZFClass.{u} → Prop} [TransitiveCollection 𝒞] {α : Type}
+    (b γ x : α) : UniformDef 𝒞 (fun D (a : α → ZFSet.{u}) => LNth D (a b) (a γ) (a x)) := by
+  unfold LNth NthIn IsEnum; definability
+
+/-- Every constructible set is ordinal definable. -/
+theorem L_subset_OD : (L : ZFClass.{u}) ⊆ OD := by
+  rintro x ⟨α, hx⟩
+  have wo := (lOrderAt_good α).1.wo
+  have U := univ_innerModel.{u}
+  obtain ⟨i, hi⟩ := exists_nthIn wo hx
+  refine (isGloballyOD_of (P := fun D v => LNth D (v (some 0)) (v (some 1)) (v none))
+    (UniformDef.lNth _ _ _) ![α, i] fun y => ⟨?_, ?_⟩).mem_OD
+  · rintro ⟨_, _, st, _, _, o, n⟩
+    rw [st.sound_at, (U.orderCert_iff α _).1 o] at n
+    exact nthIn_unique wo n hi
+  · rintro rfl
+    exact ⟨_, trivial, (stageComputed_univ α).cert, _, trivial, (U.orderComputed α).1, hi⟩
+
+/-- L is contained in HOD. -/
+theorem L_subset_HOD : (L : ZFClass.{u}) ⊆ HOD := L_subset_HOD_of_subset_OD L_subset_OD
+
+
+/-- The ordering of each stage of L is a well-ordering and is itself a set in L. -/
+theorem lOrderAt_mem_L (α : Ordinal.{u}) :
+    lOrderAt α ∈ (L : ZFClass.{u}) ∧ WellOrders (· ∈ (Lstage α : ZFSet.{u})) (GraphMem (lOrderAt α)) :=
+  ⟨(L_innerModel.orderComputed α).2, (lOrderAt_good α).1.wo⟩
+
+/-- Choice holds in L, witnessed by a choice function inside L. -/
+theorem L_choice {x : ZFSet.{u}} (hx : x ∈ L) : ∃ f ∈ (L : ZFClass.{u}), IsChoiceFunction x f := by
+  have hxL := hx
+  obtain ⟨α, hα⟩ := hx
+  obtain ⟨hR, wo⟩ := lOrderAt_mem_L α
+  have hT := Lstage_transitive α
+  have hK : ∀ y ∈ x, ∀ z ∈ y, z ∈ (Lstage α : ZFSet.{u}) := fun y hy z hz => hT y (hT x hα hy) hz
+  have ch := wo.leastChoice hK
+  refine ⟨_, ?_, ch⟩
+  refine L_modelsZF.sepEq _ (par2 (C := L) hxL hR) (L_modelsZF.prod hxL (L_union hxL))
+    (fun v => LeastPair (GraphMem (v (some 1))) (v (some 0)) (v none))
+    (by unfold LeastPair IsLeastIn; definability) (fun _ _ => mem_leastChoice.symm) fun p hp => ?_
+  obtain ⟨y, hy, z, hz, rfl⟩ := ch.1 p hp
+  exact mem_prod_pair hy (ZFSet.mem_sUnion.2 ⟨y, hy, hz⟩)
+
+/-- L satisfies all axioms of ZFC. -/
+theorem L_modelsZFC : ModelsZFCClass (L : ZFClass.{u}) := ⟨L_modelsZF, fun _ => L_choice⟩
+
+/-- If V = L, every set has a choice function that is itself a set, selecting least elements
+in the constructible order. -/
+theorem VEqualsL_internal_choice (h : VEqualsL.{u}) (x : ZFSet.{u}) :
+    ∃ (α : Ordinal.{u}) (f : ZFSet.{u}), x ∈ Lstage α ∧ IsChoiceFunction x f ∧
+      ∀ y z, ZFSet.pair y z ∈ f → ∀ w ∈ y, ¬ GraphMem (lOrderAt α) w z := by
+  obtain ⟨α, hα⟩ := h x
+  have hT := Lstage_transitive α
+  refine ⟨α, _, hα, (lOrderAt_good α).1.wo.leastChoice fun y hy z hz => hT y (hT x hα hy) hz,
+    fun y z g => ?_⟩
+  obtain ⟨_, _, _, _, e, l⟩ := mem_leastChoice.1 g
+  obtain ⟨rfl, rfl⟩ := ZFSet.pair_inj.1 e
+  exact l.2
+
 end ImOdLc
