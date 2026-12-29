@@ -984,11 +984,6 @@ theorem succ_graph {F : Ordinal.{u} → ZFSet.{u}} (α : Ordinal.{u}) :
     · exact ⟨⟨z, inSucc_iff.1 (Or.inl hz)⟩, rfl⟩
     · exact ⟨⟨_, self_mem_succ α⟩, by simp⟩
 
-namespace ModelsZFClass
-variable {C : ZFClass.{u}} (hC : ModelsZFClass C)
-include hC
-
-end ModelsZFClass
 
 
 

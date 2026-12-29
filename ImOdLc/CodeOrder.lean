@@ -31,9 +31,6 @@ structure WellOrders (K : ZFSet.{u} → Prop) (r : ZFSet.{u} → ZFSet.{u} → P
 namespace WellOrders
 variable {K : ZFSet.{u} → Prop} {r : ZFSet.{u} → ZFSet.{u} → Prop}
 
-theorem trans' (h : WellOrders K r) {x y z : ZFSet.{u}} (hx : K x) (hy : K y) (hz : K z)
-    (a : x = y ∨ r x y) (b : r y z) : r x z := a.elim (fun e => e ▸ b) (fun a => h.trans hx hy hz a b)
-
 /-- The empty class is well-ordered. -/
 theorem empty (h : ∀ x, ¬ K x) : WellOrders K r :=
   ⟨fun hx => (h _ hx).elim, fun hx => (h _ hx).elim, fun hx => (h _ hx).elim,

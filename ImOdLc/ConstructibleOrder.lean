@@ -262,14 +262,14 @@ theorem lOrderAt_good (α : Ordinal.{u}) :
 
 
 /-- Inner models: class models of ZF containing all ordinals. -/
-def IsInnerModel (C : ZFClass.{u}) : Prop := ModelsZFClass C ∧ ∀ α : Ordinal.{u}, α.toZFSet ∈ C
+def InnerModel (C : ZFClass.{u}) : Prop := ModelsZFClass C ∧ ∀ α : Ordinal.{u}, α.toZFSet ∈ C
 
-instance : TransitiveCollection (IsInnerModel.{u}) := ⟨fun h => h.1.transitive⟩
+instance : TransitiveCollection (InnerModel.{u}) := ⟨fun h => h.1.transitive⟩
 
-theorem stageCert_inner {C : ZFClass.{u}} (hC : IsInnerModel C) (α : Ordinal.{u}) :
+theorem stageCert_inner {C : ZFClass.{u}} (hC : InnerModel C) (α : Ordinal.{u}) :
     StageCert C α.toZFSet (Lstage α) := (hC.1.stageComputed hC.2 α).1.cert
 
-theorem omega_inner {C : ZFClass.{u}} (hC : IsInnerModel C) : (ZFSet.omega : ZFSet.{u}) ∈ C :=
+theorem omega_inner {C : ZFClass.{u}} (hC : InnerModel C) : (ZFSet.omega : ZFSet.{u}) ∈ C :=
   toZFSet_omega0 ▸ hC.2 Ordinal.omega0
 
 /-- Evaluating the successor clause inside D. -/
@@ -308,10 +308,10 @@ theorem succOrderIn_iff {C : ZFClass.{u}} {M R W : ZFSet.{u}} (live : CodesLive 
       ⟨x, hx, y, hy, e, (succIn_iff live hx hy).2 g⟩,
       fun x hx y hy g => graphMem_pairSep.2 ⟨hx, hy, (succIn_iff live hx hy).1 g⟩⟩
 
-theorem IsInnerModel.live {C : ZFClass.{u}} (hC : IsInnerModel C) {M : ZFSet.{u}} (hM : M ∈ C) :
+theorem InnerModel.live {C : ZFClass.{u}} (hC : InnerModel C) {M : ZFSet.{u}} (hM : M ∈ C) :
     CodesLive C M M := hC.1.codesLive (omega_inner hC) hM (hC.1.seqComputed (omega_inner hC) hM).2
 
-theorem orderSucc_iff {C : ZFClass.{u}} (hC : IsInnerModel C) {M R W : ZFSet.{u}} (hM : M ∈ C) :
+theorem orderSucc_iff {C : ZFClass.{u}} (hC : InnerModel C) {M R W : ZFSet.{u}} (hM : M ∈ C) :
     OrderSucc C M R W ↔ W = succOrder M R := by
   have ho := omega_inner hC
   obtain ⟨⟨_, hA, _, g, _⟩, hN⟩ := hC.1.defComputed ho hM
@@ -344,7 +344,7 @@ theorem prevUnion_iff {β : Ordinal.{u}} {f w : ZFSet.{u}} (hl : IsLimitOrd β)
     obtain ⟨γ, hγ, rfl⟩ := Ordinal.mem_toZFSet_iff.1 hb
     rw [(ih γ hγ v).1 g] at hz; exact ⟨γ, hγ, hz⟩
 
-theorem orderSpec {C : ZFClass.{u}} (hC : IsInnerModel C) : RecSpec lOrderAt (OrderStep C) where
+theorem orderSpec {C : ZFClass.{u}} (hC : InnerModel C) : RecSpec lOrderAt (OrderStep C) where
   sound f β w ih hr := by
     rcases hr with ⟨hc, rfl⟩ | ⟨b, hb, hc, v, g, M, hM, st, o⟩ | ⟨hl, hu⟩
     · rw [Ordinal.toZFSet_injective (hc.trans Ordinal.toZFSet_zero.symm), lOrderAt_zero]
@@ -411,13 +411,13 @@ theorem UniformDef.succPairIn {𝒞 : ZFClass.{u} → Prop} [TransitiveCollectio
       SuccPairIn D (a w) (a I) (a A) (a M) (a N) (a R) (a p)) := by
   unfold SuccPairIn; definability
 
-theorem IsInnerModel.succOrder_mem {C : ZFClass.{u}} (hC : IsInnerModel C) {M R : ZFSet.{u}}
+theorem InnerModel.succOrder_mem {C : ZFClass.{u}} (hC : InnerModel C) {M R : ZFSet.{u}}
     (hM : M ∈ C) (hR : R ∈ C) : succOrder M R ∈ C := by
   have ho := omega_inner hC
   have hA := (hC.1.seqComputed ho hM).2
   have hN := (hC.1.defComputed ho hM).2
   refine hC.1.sepEq _ (par6 ho (hC.1.instrSet_mem ho) hA hM hN hR) (hC.1.prod hN hN) _
-    ((UniformDef.succPairIn (𝒞 := IsInnerModel) (α := Option (Fin 6)) (some 0) (some 1) (some 2)
+    ((UniformDef.succPairIn (𝒞 := InnerModel) (α := Option (Fin 6)) (some 0) (some 1) (some 2)
       (some 3) (some 4) (some 5) none).toOnly hC)
     (fun z _ => ?_) (fun z hz => ?_)
   · rw [succOrder, ZFSet.mem_pairSep]
@@ -427,13 +427,13 @@ theorem IsInnerModel.succOrder_mem {C : ZFClass.{u}} (hC : IsInnerModel C) {M R 
     exact mem_prod_pair hx hy
 
 
-theorem IsInnerModel.orderComputed {C : ZFClass.{u}} (hC : IsInnerModel C) (α : Ordinal.{u}) :
+theorem InnerModel.orderComputed {C : ZFClass.{u}} (hC : InnerModel C) (α : Ordinal.{u}) :
     OrderCert C α.toZFSet (lOrderAt α) ∧ lOrderAt α ∈ C := by
   have hs := orderSpec hC
   obtain ⟨g, v⟩ := hC.1.recursionTo (F := lOrderAt) α (fun β _ => hC.2 β)
     (Fin.elim0 : Fin 0 → ZFSet.{u}) (fun i => i.elim0)
     (fun D w => OrderCert D (w none) (w (some 0))) (UniformDef.orderCert none (some 0) |>.mono
-      (𝒞 := IsInnerModel) fun _ (e : _ = C) => e ▸ hC)
+      (𝒞 := InnerModel) fun _ (e : _ = C) => e ▸ hC)
     (fun _ _ _ h => hs.certified_at h) (fun _ _ h _ => hs.certified h)
     (fun β _ hg ih => hier_cases (F := lOrderAt) (Q := (· ∈ C)) hC.1.empty lOrderAt_zero
       (fun γ e => by
@@ -445,7 +445,7 @@ theorem IsInnerModel.orderComputed {C : ZFClass.{u}} (hC : IsInnerModel C) (α :
 
 /-! ## Consequences -/
 
-theorem univ_innerModel : IsInnerModel (Set.univ : ZFClass.{u}) :=
+theorem univ_innerModel : InnerModel (Set.univ : ZFClass.{u}) :=
   ⟨{ transitive := fun _ _ _ _ => trivial
      extensionality := fun _ _ _ _ h => ZFSet.ext fun z => h z trivial
      empty := trivial
@@ -461,9 +461,9 @@ theorem univ_innerModel : IsInnerModel (Set.univ : ZFClass.{u}) :=
          fun ⟨_, z, hz, r⟩ => ⟨z, hz, trivial, r⟩⟩⟩ },
     fun _ => trivial⟩
 
-theorem L_innerModel : IsInnerModel (L : ZFClass.{u}) := ⟨L_modelsZF, ordinal_mem_L⟩
+theorem L_innerModel : InnerModel (L : ZFClass.{u}) := ⟨L_modelsZF, ordinal_mem_L⟩
 
-theorem IsInnerModel.orderCert_iff {C : ZFClass.{u}} (hC : IsInnerModel C) (α : Ordinal.{u})
+theorem InnerModel.orderCert_iff {C : ZFClass.{u}} (hC : InnerModel C) (α : Ordinal.{u})
     (W : ZFSet.{u}) : OrderCert C α.toZFSet W ↔ W = lOrderAt α :=
   ⟨(orderSpec hC).certified_at, fun e => e ▸ (hC.orderComputed α).1⟩
 

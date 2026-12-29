@@ -18,17 +18,17 @@ open FirstOrder FirstOrder.Language Order Cardinal
 namespace ImOdLc
 
 /-- HOD membership expressed internally. -/
-def HODIn (D : ZFClass.{u}) (x : ZFSet.{u}) : Prop :=
-  ODIn D x ∧ ∃ T ∈ D, T.IsTransitive ∧ x ⊆ T ∧ ∀ y ∈ T, ODIn D y
+def HODDef (D : ZFClass.{u}) (x : ZFSet.{u}) : Prop :=
+  ODDef D x ∧ ∃ T ∈ D, T.IsTransitive ∧ x ⊆ T ∧ ∀ y ∈ T, ODDef D y
 
-theorem hodIn_iff {x : ZFSet.{u}} : HODIn (Set.univ : ZFClass.{u}) x ↔ x ∈ HOD :=
+theorem hodIn_iff {x : ZFSet.{u}} : HODDef (Set.univ : ZFClass.{u}) x ↔ x ∈ HOD :=
   ⟨fun ⟨h, _, _, hT, hs, ho⟩ => ⟨odIn_iff.1 h, fun y hy => odIn_iff.1 (ho y (transClosure_subset hT hs hy))⟩,
     fun h => ⟨odIn_iff.2 h.1, _, trivial, transClosure_transitive x, subset_transClosure x,
       fun y hy => odIn_iff.2 (h.2 y hy)⟩⟩
 
 theorem UniformDef.hodIn {α : Type} (x : α) : UniformDef (InV.{u}) (fun D (a : α → ZFSet.{u}) =>
-    HODIn D (a x)) := by
-  unfold HODIn; definability
+    HODDef D (a x)) := by
+  unfold HODDef; definability
 
 
 

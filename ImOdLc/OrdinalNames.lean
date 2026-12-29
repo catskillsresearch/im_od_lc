@@ -103,7 +103,7 @@ def GLT (D : ZFClass.{u}) (g g' : ZFSet.{u}) : Prop :=
 def GODLT (D : ZFClass.{u}) (x y : ZFSet.{u}) : Prop :=
   ∃ g ∈ D, GNames D g x ∧ ∀ g' ∈ D, GNames D g' y → GLT D g g'
 
-def ODIn (D : ZFClass.{u}) (x : ZFSet.{u}) : Prop := ∃ g ∈ D, GNames D g x
+def ODDef (D : ZFClass.{u}) (x : ZFSet.{u}) : Prop := ∃ g ∈ D, GNames D g x
 
 /-! External counterparts. -/
 
@@ -265,8 +265,8 @@ theorem gODLT (x y : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
 
 set_option maxHeartbeats 2000000 in
 theorem odIn (x : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
-    ODIn D (a' x)) := by
-  unfold ODIn; definability
+    ODDef D (a' x)) := by
+  unfold ODDef; definability
 
 
 
@@ -479,7 +479,7 @@ theorem GNamesE.globally {g x : ZFSet.{u}} (h : GNamesE g x) : IsGloballyOD x :=
 theorem isGloballyOD_of_mem_OD {x : ZFSet.{u}} (hx : x ∈ OD) : IsGloballyOD x :=
   (exists_gName hx).choose_spec.globally
 
-theorem odIn_iff {x : ZFSet.{u}} : ODIn (Set.univ : ZFClass.{u}) x ↔ x ∈ OD :=
+theorem odIn_iff {x : ZFSet.{u}} : ODDef (Set.univ : ZFClass.{u}) x ↔ x ∈ OD :=
   ⟨fun ⟨_, _, n⟩ => (gNames_iff.1 n).globally.mem_OD,
     fun h => (exists_gName h).imp fun _ n => ⟨trivial, gNames_iff.2 n⟩⟩
 
