@@ -5,8 +5,7 @@ public import ImOdLc.Poveda.TwoLevel
 # The induced filter and the decision kit
 
 Concrete realization of the transfer of values: the filter `G` of Lemma 2.15 of Poveda
-(2026) inside the poset of models, the pullback of values of the lower poset along the
-projection of Lemma 2.6, and the operations putting into every submodel the predense sets that
+(2026) inside the poset of models, and the operations putting into every submodel the predense sets that
 decide the gates it can name.
 -/
 

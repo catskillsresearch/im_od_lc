@@ -5,8 +5,8 @@ public import ImOdLc.Poveda.Pullback
 # The factor map on representatives
 
 Claim 2.17.2 of Poveda (2026) for the two-level poset: the map `k_G(r) = r(𝒳)` carries the
-relations of the induced ultrapower to those of `V`. Surjectivity is isolated as a property
-of the environment and verified for the full tower.
+relations of the induced ultrapower to those of `V`. We also check that `G` reads the same
+in the lower and the upper poset.
 -/
 
 @[expose] public section

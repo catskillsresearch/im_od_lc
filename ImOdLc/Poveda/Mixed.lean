@@ -9,8 +9,9 @@ of the generic ultrapower `M`. Instead of building a name for the transitive col
 `[f]`, which would need the well-foundedness of the ultrapower, we evaluate Δ0 formulas in
 the mixed world of all forcing names together with representatives of ultrapower elements.
 Equality between a name and a representative is defined by recursion on the name, and
-equality between representatives by Łoś's theorem. Whenever the collapse exists, this agrees
-with evaluating the formula at the collapsed element, by absoluteness of Δ0 formulas.
+equality between representatives by Łoś's theorem. Informally, whenever the collapse exists, this agrees
+with evaluating the formula at the collapsed element, by absoluteness of Δ0 formulas. That
+agreement is not proved here.
 -/
 
 @[expose] public section

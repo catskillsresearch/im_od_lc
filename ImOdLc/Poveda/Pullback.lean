@@ -5,9 +5,9 @@ public import ImOdLc.Poveda.Kit
 # Names along a projection
 
 Values and names of the lower poset of Poveda's Lemma 2.6 are pulled back along the
-projection `Π` to the upper poset. Pullback preserves the forcing semantics. The same
-construction transfers names of the tower to the lower poset along `G`, which is the content
-of Claim 2.17.4.
+projection `Π` to the upper poset. Pullback preserves the forcing semantics. The
+translation of names `trN` is intended for transferring names of the tower to the lower
+poset along `G` (Claim 2.17.4); this instance is not carried out here.
 -/
 
 @[expose] public section

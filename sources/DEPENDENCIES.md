@@ -105,6 +105,19 @@ Done:
   the full tower (`Cov.kG_surj_full`).
 - `Poveda/Algebra.lean`: a concrete algebra discharging every closure requirement of `Setup`, `Cov` and the
   lemmas above (`concrete`, `concrete_directed`, `concrete_surj`, `exists_concrete`).
+- Infrastructure for Claims 2.17.1–2.17.4 and Theorem 2.1. None of 2.17.1, 2.17.3, 2.17.4 or 2.1 is proved.
+  - `Poveda/Bounded.lean`, `Poveda/NameWorld.lean`: Δ0 and Π2 formulas, their evaluation over all names and over
+    abstract worlds, and invariance under correspondences (`Link.ev`).
+  - `Poveda/Mixed.lean`, `Poveda/Reps.lean`: a semantics mixing forcing names with representatives of ultrapower
+    elements, and a target statement `ForcesU` for Theorem 2.1.
+  - `Poveda/Bridge.lean`, `Poveda/Cells.lean`, `Poveda/Kit.lean`: transfer of forcing values along a filter
+    described inside another poset, operations that put the deciding dense sets into submodels, and the proof
+    that this supports transfer for any sound system of such sets (`Env.ksupp`).
+  - `Poveda/TwoLevel.lean`, `Poveda/Pullback.lean`, `Poveda/Factor.lean`: the pair of posets of Lemma 2.6 with a
+    parameter-free lower poset, preservation of the semantics along its projection, agreement of `G` in both
+    posets, and the forward direction of Claim 2.17.2 there.
+  - `Poveda/Atoms.lean`: the backward direction of Claim 2.17.2 (`Env.intro_atm`), given that the submodel
+    contains the relevant condition and club function.
 
 Deviations:
 - The algebras of Notation 2.3 are given by countably many Skolem operations. Submodels are the sets closed under
@@ -123,9 +136,14 @@ Deviations:
 - In Claim 2.17.2 the relation set is read on the fixed support of the meet, and the enumeration of the covering
   set is canonical. The long sequence of ordinals needed for the order-type coding is built explicitly.
 
+- `Pi2.Box` restates □_κ over an ad hoc Δ0 syntax and is not connected to `Forcing.Box`. In `ForcesU` the
+  parameters live in a mixed semantics instead of being collapsed, and representatives take values in a fixed
+  set. Agreement with the collapsed reading is not proved.
+
 No `sorry` stubs and no hypothesis structures for unproved results have been added. The structures `Setup` and
 `Cov` and the closure parameters of individual lemmas describe the chosen algebra and are discharged in
-`Poveda/Algebra.lean`.
+`Poveda/Algebra.lean`. The requirements of `Env.intro_atm` and `Env.ksupp` are inputs that a concrete
+instantiation still has to supply.
 
 Remaining, in order:
 1. Claim 2.17.2 surjectivity for Q_<δ and Subclaim 2.17.2.1 (measurable cardinals unbounded below δ, splitting
@@ -135,6 +153,13 @@ Remaining, in order:
 3. Claims 2.17.1, 2.17.3, 2.17.4 (the equality (Υ)) inside the forcing relation: simulate the tower extension
    over the induced filter, recover the small generic H from the range of j, and compare with the names of the
    closed poset. This is the main obstacle and is part of Poveda's own argument, so it was not assumed.
+   Intended route: fix a counterexample name, translate it to the lower poset along `G`, collect a set of
+   lower-poset witnesses, simulate them by tower names whose edges read a recovered `H` off the range of the
+   generic embedding, and encode equality, membership, recovery and formula evaluation as gates. This needs the
+   gate system with proofs that it matches both semantics, its transfer by induction on rank, surjectivity of
+   k_G inside one index set with operations securing `Env.Ready`, and an initial model capturing the condition.
+   Rough estimate: 2,000–3,000 further lines for the full tower. Reading `H` off the range of j matches σ
+   directly only for the full tower.
 4. Theorem 2.1, following §2.1.
 5. Lemma 3.3 and the tree characterization of Theorem 3.2; absoluteness of well-foundedness is easy.
 6. Theorems 3.4, 3.7, Corollary 3.8.
