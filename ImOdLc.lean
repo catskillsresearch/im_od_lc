@@ -29,5 +29,6 @@ public import ImOdLc.Relativization
 public import ImOdLc.ParamOD
 public import ImOdLc.InternalEmbeddings
 public import ImOdLc.CriticalSequence
+public import ImOdLc.ExactingLifting
 
 @[expose] public section
