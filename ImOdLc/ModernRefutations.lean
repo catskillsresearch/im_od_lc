@@ -134,7 +134,10 @@ theorem exactingImpliesNotL_of_subset (h : ExactingImpliesNotHOD.{u})
 
 /-- κ is η-A-strong as witnessed by elementary embeddings of arbitrarily large rank stages
 into transitive sets: the critical point is κ, j(κ) > η, V_η is contained in the target,
-and A and j(A) agree on V_η. -/
+and A and j(A) agree on V_η. This is a rank-embedding variant of the extender formulation
+recalled in the proof of Woodin 2017, Theorem 3.28, which quantifies only over η with
+|V_η| = η and asks `j(A ∩ V_κ) ∩ V_η = A ∩ V_η`. The two should agree for a proper class of
+Woodin cardinals, but that equivalence is not proved here. -/
 def IsRankStrongFor (κ : Cardinal.{u}) (η : Ordinal.{u}) (A : ZFSet.{u}) : Prop :=
   ∀ θ₀ : Ordinal.{u}, ∃ θ : Ordinal.{u}, θ₀ < θ ∧ η < θ ∧
     ∃ (N : ZFSet.{u}) (j : ElemEmbedding (V θ) N),
@@ -266,18 +269,20 @@ def VEqualsUltimateL : Prop :=
 noncomputable def gammaInfinitySet : ZFSet.{u} :=
   ZFSet.range (fun A : ULift.{u} ↥(GammaInfinity.{u}) => encodeRealSet A.down.1)
 
-/-- The conclusion of Tower Sealing: the universally Baire sets are exactly the sets of reals
-in L(Γ∞, ℝ). -/
-def TowerSealing : Prop :=
+/-- `Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ)`: the conclusion of Poveda's Theorem 3.7, related to Woodin's
+Sealing theorems (Woodin 2019, Theorems 4.3 and 4.9(2)). This is not Tower Sealing, which
+asserts that the stationary tower forces `j(Γ∞) = Γ∞^J` (Poveda Theorem 3.4; Woodin 2019,
+Definition 4.12) and needs a generic ultrapower to be stated. -/
+def GammaInfinityExhausts : Prop :=
   ∀ A : Set BaireReal,
     IsUniversallyBaire.{u} A ↔
       encodeRealSet.{u} A ∈ LWith (insert gammaInfinitySet.{u} allReals)
 
-/-- Poveda's main theorem: a supercompact cardinal and a proper class of Woodin cardinals
-imply Tower Sealing. -/
-def PovedaTowerSealing : Prop :=
+/-- Poveda, Theorem 3.7: a supercompact cardinal and a proper class of Woodin cardinals
+imply `Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ)`. -/
+def PovedaGammaInfinityExhausts : Prop :=
   (∃ δ : Cardinal.{u}, IsSupercompact δ) →
-    IsProperClassOfCardinals (IsWoodin : Cardinal.{u} → Prop) → TowerSealing.{u}
+    IsProperClassOfCardinals (IsWoodin : Cardinal.{u} → Prop) → GammaInfinityExhausts.{u}
 
 /-- Poveda, Corollary 3.8: a supercompact cardinal is incompatible with V = Ultimate-L. -/
 def PovedaRefutation : Prop :=

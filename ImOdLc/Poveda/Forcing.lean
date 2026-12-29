@@ -9,8 +9,8 @@ public import ImOdLc.Tower.Measure
 Notation 2.3, Definition 2.4 and Lemmas 2.6, 2.7 and 2.12 of Poveda (2026). The structures of
 Notation 2.3 are presented through Skolem functions (`Str`); every argument of the paper
 that a certain function "is definable in `A*` from `x⃗`" is realized by an explicit
-operation of the expanded structure. Conditions may also be reused for the Berkeley
-paper (§2.4), which takes countable models of such a structure.
+operation of the expanded structure. The same construction is meant to serve the
+Berkeley paper ("Poveda generic" forcings, Theorem 2.16 there).
 -/
 
 @[expose] public section

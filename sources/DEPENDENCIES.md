@@ -71,6 +71,71 @@ Source: `poveda2026_ultimate_l_false.pdf`.
 Also used without citation: agreement of reals and uB sets between the countable tower extension V[J] and a
 collapse extension V[H] (proof of Thm. 3.7); Łoś's theorem for generic ultrapowers; Σ_2 reflection.
 
+### Semantics for forcing over V
+
+No nontrivial generic filter over the actual universe V exists as a `ZFSet`. Statements such as
+"every generic extension satisfies φ" or "1 ⊩ φ" are therefore read through the internal weak forcing relation over
+V (`ImOdLc/Forcing/`). This is Poveda's own unpacking of □_κ ("1 ⊩_P φ(ǎ)"), and Remark 2.2 stresses that his
+argument reasons about the tower without forcing with it. Boolean values are regular predicates on conditions
+(`Poset.Val`, `Poset.Reg`), "`1 ⊩` means that every condition forces, and `PovedaRefutation` (Corollary 3.8) stays a
+statement about the actual V. Forcing only over countable transitive models would have moved the conclusion away from V.
+
+`forcing_theorem` (`Forcing/Truth.lean`) is the generic-filter form, relative to a family D of names and a filter
+meeting the decisions and witnesses that D requires. It is not derived from a concrete countable ground model.
+
+The intended treatment of later lemmas about `X* ∪ K` is the same: "for generic K" becomes density and forcing
+statements in `Str.poset`. `Tower.Measure` replaces supercompactness embeddings by Łoś-style measure arguments.
+
+### Status of the Poveda formalization
+
+Done:
+- Forcing basics: posets, κ-directed closure, density, weak forcing calculus, names, check names, □_κ (`Box`),
+  maximum principle, forcing theorem.
+- Generalized stationarity, Fodor, Skolem terms, the towers P_<δ and Q_<δ with projections and meets, and fine
+  normal measures on P_δ(X).
+- Definition 2.4 and δ_X (`Str`, `dlt`, `EndExt`), Lemma 2.6 with Claims 2.6.1 and 2.6.2 (`Pair.projection`,
+  `Pair.claim_2_6_1`, `Pair.std`), Lemma 2.7 (`Str.directedClosed`), Lemma 2.12 (`covering_open`,
+  `covering_dense`).
+
+Deviations:
+- The algebras of Notation 2.3 are given by countably many Skolem operations. Submodels are the sets closed under
+  them (each is elementary in `(V_θ, ∈)`). The "definable function g(u) = t(x⃗, u)" is produced by explicit
+  quoting operations stratified by nesting level (`Exp`), and tables are stored as subsets of a stage V_ρ.
+- Conditions of Q_<δ consist of at most countable sets (`P_ω₁` convention).
+- Lemma 2.12 is stated for models of size < δ. The paper's argument uses `|X| < δ` and `P_δ(V_Θ)`; it is not
+  adapted to countable models. The measure argument is run below δ_X directly rather than on all of V_δ.
+
+No `sorry` stubs and no hypothesis structures have been added.
+
+Next steps, in order:
+1. Lemma 2.8 via `Measure` on V_{δ+1} in place of the embedding k (claim 2.8.2 is an instance of `Exp.trace`),
+   Corollary 2.9 and 2.13 as density statements, then Lemmas 2.14–2.15.
+2. Generic ultrapowers in the forcing semantics (Boolean-valued Łoś), two-step iteration and projections.
+3. Lemma 2.17 and Theorem 2.1. These need a localization of the tower and the full model `X̄[G]` inside the
+   forcing relation. Very large.
+4. Lemma 3.3 and the tree characterization of Theorem 3.2; absoluteness of well-foundedness is easy.
+5. Theorems 3.4, 3.7, Corollary 3.8.
+
+External results for later passes (none is assumed anywhere yet):
+| Result | Where | Proof in local sources? |
+| --- | --- | --- |
+| Poveda 3.2 (uB ⇔ complementing trees) | [FMW92]; Woodin 2019 Lemma 2.3 | No. The topological-to-tree direction needs compact Hausdorff spaces or Stone spaces; a candidate for a stub, or for working with the tree definition as Larson 8.11 does. |
+| Reverse inclusion of 3.4 | Steel Corollary 4.6 | Yes, after a long chain (homogeneity systems). Steel states it for Q_<δ only. |
+| Collapse/tower agreement in 3.7 | Uncited; Larson lectures Theorem 6.2 for L(ℝ) | Partial. Check whether uB agreement needs Larson's book §3.1. |
+| Weak Sealing, 4.9(2) | Woodin 2019 Theorem 4.9; cf. Woodin 2026 Theorems 6.18, 10.8 | No proof seen. Woodin 2026 cites Larson's book for 6.18. |
+| Fact used in Corollary 3.8 | Woodin 2019 Remark 4.4, Theorem 2.7 | Stated without proof. Related facts in Woodin 2017 (7.25–7.26) are deferred to an in-preparation manuscript. |
+
+Review of the draft definitions in `ModernRefutations.lean`:
+- `IsUniversallyBaire` matches Poveda 3.1 and Woodin 2019 2.1 (all spaces). Some sources use compact Hausdorff spaces.
+- `VEqualsUltimateL`, `LWith`, `HODIn` match Poveda 3.6 and Woodin 2019 2.5.
+- `IsSigmaTwo` accepts only prenex sentences. An equivalent broader characterization through V_α would be easier to use.
+- `IsWoodin`/`IsRankStrongFor` is a rank-embedding variant of the extender form in Woodin 2017, proof of 3.28.
+  Left in place and documented; equivalence unproved.
+- Former `TowerSealing` is renamed `GammaInfinityExhausts` (conclusion of 3.7). Tower Sealing proper is not stated yet.
+- `UltimateLConjecture` and `PovedaUltimateLConjectureFails` still take arbitrary parameters. Replacing them
+  needs a proof calculus, V = Ultimate-L inside a class, and the δ-genericity property (Woodin 2019, after 5.2 and
+  Definition 6.46).
+
 ## Phase III.3: Berkeley Inner Model Theory Group, Theorem 3.11 (HOD conjecture)
 
 Source: `berkeley2026_canonical_model.pdf`.
