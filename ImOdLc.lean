@@ -44,5 +44,6 @@ public import ImOdLc.Poveda.Genericity
 public import ImOdLc.Tower.Generic
 public import ImOdLc.Poveda.Representation
 public import ImOdLc.Poveda.Algebra
+public import ImOdLc.Poveda.Sealing
 
 @[expose] public section

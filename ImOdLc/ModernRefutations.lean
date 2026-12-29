@@ -8,7 +8,8 @@ public import Mathlib.Topology.Baire.BaireMeasurable
 
 This file states results from Aguilera–Bagaria–Lücke (2024), Poveda (2026), and the
 Berkeley Inner Model Theory Group (2026) as propositions. The exacting-cardinal statements
-are proved in `ImOdLc.ExactingTheorem`; the others are not proved here.
+are proved in `ImOdLc.ExactingTheorem`, and Poveda's Theorem 3.7 and Corollary 3.8 are
+derived in `ImOdLc.Poveda.Sealing`; the others are not proved here.
 -/
 
 @[expose] public section
@@ -176,10 +177,13 @@ noncomputable def encodeRealSet (A : Set BaireReal) : ZFSet.{u} :=
 noncomputable def allReals : ZFSet.{u} :=
   encodeRealSet Set.univ
 
-/-- A set of reals is universally Baire when its continuous preimage in every topological
-space has the Baire property (Poveda, Definition 3.1). -/
+/-- A set of reals is universally Baire when its continuous preimage in every compact
+Hausdorff space has the Baire property. Poveda (Definition 3.1) and Woodin 2019
+(Definition 2.1) say "all topological spaces"; the restriction to compact Hausdorff spaces is
+the form of Feng–Magidor–Woodin recalled by Müller–Sargsyan (before Definition 1.7) and
+Blue–Larson–Sargsyan (Section 1.4). -/
 def IsUniversallyBaire (A : Set BaireReal) : Prop :=
-  ∀ (X : Type u) [TopologicalSpace X] (f : X → BaireReal),
+  ∀ (X : Type u) [TopologicalSpace X] [CompactSpace X] [T2Space X] (f : X → BaireReal),
     Continuous f → BaireMeasurableSet (f ⁻¹' A)
 
 /-- Γ∞, the collection of universally Baire sets of reals. -/
@@ -272,7 +276,7 @@ noncomputable def gammaInfinitySet : ZFSet.{u} :=
 /-- `Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ)`: the conclusion of Poveda's Theorem 3.7, related to Woodin's
 Sealing theorems (Woodin 2019, Theorems 4.3 and 4.9(2)). This is not Tower Sealing, which
 asserts that the stationary tower forces `j(Γ∞) = Γ∞^J` (Poveda Theorem 3.4; Woodin 2019,
-Definition 4.12) and needs a generic ultrapower to be stated. -/
+Definition 4.12); see `ImOdLc.Poveda.TowerSealing`. -/
 def GammaInfinityExhausts : Prop :=
   ∀ A : Set BaireReal,
     IsUniversallyBaire.{u} A ↔

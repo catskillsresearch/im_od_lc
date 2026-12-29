@@ -121,6 +121,13 @@ def fam (c : (tower k δ).C) (F : ZFSet.{u} → Set (Set BaireReal)) : FName (to
   FName.sat fun A => ex fun r : URep k δ RSet => conj (A.eq r.set)
     (r.rel (⟨c, fun z => ⟨F z.get⟩⟩ : URep k δ (ULift (Set (Set BaireReal)))) fun a G => a.down ∈ G.down)
 
+theorem fam_intro {c : (tower k δ).C} {F : ZFSet.{u} → Set (Set BaireReal)} (r : URep k δ RSet)
+    {d : (tower k δ).C} (h : r.rel (⟨c, fun z => ⟨F z.get⟩⟩ : URep k δ (ULift (Set (Set BaireReal))))
+      (fun a G => a.down ∈ G.down) d) : (fam c F).mem r.set d :=
+  fun e m => ⟨e, (tower k δ).refl e, r.set, SName.eq_refl _ e, fun e' m' =>
+    ⟨e', (tower k δ).refl e', fun e'' m'' => ⟨e'', (tower k δ).refl e'', r, SName.eq_refl _ e'',
+      (reg_reg _).mono h ((tower k δ).trans m'' ((tower k δ).trans m' m))⟩⟩⟩
+
 end URep
 
 end
