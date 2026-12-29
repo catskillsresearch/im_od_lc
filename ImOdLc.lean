@@ -19,5 +19,6 @@ public import ImOdLc.AbsoluteConstructibility
 public import ImOdLc.ScottTheorem
 public import ImOdLc.Condensation
 public import ImOdLc.FormulaCodes
+public import ImOdLc.CodeOrder
 
 @[expose] public section
