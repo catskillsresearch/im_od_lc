@@ -109,13 +109,13 @@ def SRep.ap {δ : Cardinal.{u}} (r : SRep δ) (z : ZFSet.{u}) : OSet.{u} := r.va
 
 /-- The collapsed extension of a representative, as a name in `V[G]`. -/
 def SRep.ext {δ : Cardinal.{u}} (r : SRep δ) : OName (Q δ) := fun ξ =>
-  ex fun g => conj (HasVal δ g ξ) (reg fun c => r.X ⊆ supp (Cond.get c) ∧ TForces c fun z => g.tap δ z ∈ r.ap z)
+  ex fun g => conj (HasVal δ g ξ) (reg fun c => r.X ⊆ supp (Cond.get c) ∧ TForces c fun z => g.ap z ∈ r.ap z)
 
 /-- `S ∈ C_η^M`. -/
 def mC (δ : Cardinal.{u}) (η : Ordinal.{u}) (S : OName (Q δ)) : (Q δ).Val :=
   ex fun r : SRep δ => ex fun h : GFn.{u} =>
     conj (HasVal δ h η) (conj (oeq S r.ext) (reg fun c => r.X ⊆ supp (Cond.get c) ∧
-      TForces c fun z => (r.ap z).toZF ∈ C (h.tap δ z) ∧ Bdd (r.ap z)))
+      TForces c fun z => (r.ap z).toZF ∈ C (h.ap z) ∧ Bdd (r.ap z)))
 
 /-- Lift a name along a projection. -/
 def oup {R P : Poset.{u}} (π : Proj R P) (S : OName P) : OName R := fun α => π.up (S α)

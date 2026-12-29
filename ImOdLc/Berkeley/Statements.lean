@@ -93,6 +93,13 @@ def Stmt33 (κ : Cardinal.{u}) : Prop :=
     graphOn E.i (C η) ∈ (N : ZFClass.{u}) ∧
     ((∀ x ∈ (V (E.o η + Ordinal.omega0) : ZFSet.{u}), x ∈ E.P) → graphOn E.i (C η) ∈ E.NP)
 
+/-- The two steps of the proof of Theorem 2.13 that use stationary reflection. -/
+structure LinkCore (κ δ : Cardinal.{u}) : Prop where
+  /-- The Claim in the proof of Theorem 2.13(1). -/
+  claim : ∀ f : GFn.GLt κ, ∃ g : GFn.GLt κ, QCanonFn δ g.1 ∧ GFn.le g.1 f.1 ∧ ¬ GFn.lt g.1 f.1
+  /-- The reduction in the proof of Theorem 2.13(2). -/
+  sets : ∀ S, Bdd S → (QCanon δ S ↔ ∀ f : GFn.{u}, f.Below κ → QCanonFn δ f → DecidesUnder S f)
+
 /-- An inner model of ZF. -/
 def ZFInner (W : ZFClass.{u}) : Prop := IsInnerModel W ∧ ModelsZFClass W
 

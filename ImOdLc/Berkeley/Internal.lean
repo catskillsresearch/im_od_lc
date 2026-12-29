@@ -70,7 +70,8 @@ def succIn (W : ZFClass.{u}) (lam : Ordinal.{u}) : Ordinal.{u} :=
 
 /-- `W` contains an injection from `μ` into `P(λ)`. -/
 def InjPowIn (W : ZFClass.{u}) (μ lam : Ordinal.{u}) : Prop :=
-  ∃ g ∈ W, (∀ α < μ, ∃ x ⊆ lam.toZFSet, Rel g α.toZFSet x) ∧
+  ∃ g ∈ W, (∀ x y y', Rel g x y → Rel g x y' → y = y') ∧
+    (∀ α < μ, ∃ x ⊆ lam.toZFSet, Rel g α.toZFSet x) ∧
     ∀ α < μ, ∀ β < μ, ∀ x, Rel g α.toZFSet x → Rel g β.toZFSet x → α = β
 
 /-- `U` is a `W`-ultrafilter on `κ`. -/
@@ -133,7 +134,8 @@ def OStatIn (W : ZFClass.{u}) (κ : Ordinal.{u}) (S : ZFSet.{u}) : Prop :=
 
 /-- `H` contains a partition of `S_ω^κ` into `δ` many sets stationary in `W`. -/
 def PartitionIn (W H : ZFClass.{u}) (κ δ : Ordinal.{u}) : Prop :=
-  ∃ g ∈ H, (∀ α < δ, ∃ S ⊆ SOmega W κ, Rel g α.toZFSet S ∧ OStatIn W κ S) ∧
+  ∃ g ∈ H, (∀ x y y', Rel g x y → Rel g x y' → y = y') ∧
+    (∀ α < δ, ∃ S ⊆ SOmega W κ, Rel g α.toZFSet S ∧ OStatIn W κ S) ∧
     ∀ x ∈ SOmega W κ, ∃! α, α < δ ∧ ∃ S, Rel g α.toZFSet S ∧ x ∈ S
 
 /-- `(2^δ)^H < κ`. -/
@@ -141,9 +143,10 @@ def PowLtIn (H : ZFClass.{u}) (δ κ : Ordinal.{u}) : Prop :=
   ∃ μ < κ, ∃ g ∈ H, ∀ x ∈ powerIn H δ.toZFSet, ∃ α < μ, Rel g α.toZFSet x ∧
     ∀ y, Rel g α.toZFSet y → y = x
 
-/-- `κ` is `ω`-strongly measurable in `H`, computed in `W` (Woodin 2017, Definition 3.35). -/
+/-- `κ` is `ω`-strongly measurable in `H`, computed in `W` (Woodin 2017, Definition 3.35).
+The witness `δ` is an infinite cardinal: for `δ = 0` no partition exists at all. -/
 def OmegaStrongIn (W H : ZFClass.{u}) (κ : Ordinal.{u}) : Prop :=
-  Ordinal.omega0 < κ ∧ RegIn W κ ∧ ∃ δ < κ, PowLtIn H δ κ ∧ ¬ PartitionIn W H κ δ
+  Ordinal.omega0 < κ ∧ RegIn W κ ∧ ∃ δ < κ, CardIn W δ ∧ PowLtIn H δ κ ∧ ¬ PartitionIn W H κ δ
 
 /-- The HOD Hypothesis holds in `W` (Woodin 2017, Definition 3.42). -/
 def HODHypIn (W : ZFClass.{u}) : Prop :=

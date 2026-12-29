@@ -198,11 +198,12 @@ noncomputable def VIn (M : ZFClass.{u}) (α : Ordinal.{u}) : ZFSet.{u} :=
     (fun _ x => powerIn M x)
     (fun β _ ih => ZFSet.iUnion (fun γ : Set.Iio β => ih γ.1 γ.2))
 
-/-- Ordinal definable sets as computed inside M. -/
+/-- Ordinal definable sets as computed inside M. The stage α must be an ordinal of M;
+otherwise, for a set-sized M, stages above its height would expose definitions over all of M. -/
 def ODIn (M : ZFClass.{u}) : ZFClass.{u} :=
   {x | x ∈ M ∧ ∃ (α : Ordinal.{u}) (n : ℕ) (φ : SetFormula (Option (Fin n)))
       (β : Fin n → Ordinal.{u}) (hβ : ∀ i, (β i).toZFSet ∈ VIn M α),
-    x ∈ VIn M α ∧
+    α.toZFSet ∈ M ∧ x ∈ VIn M α ∧
     ∀ y : ↥(VIn M α),
       Satisfies (VIn M α) φ
         (assign y (fun i => ⟨(β i).toZFSet, hβ i⟩)) ↔ y.1 = x}

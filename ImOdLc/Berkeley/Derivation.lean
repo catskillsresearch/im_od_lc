@@ -1,5 +1,6 @@
 module
 public import ImOdLc.Stubs.Berkeley
+public import ImOdLc.Berkeley.GH
 
 /-!
 # Derivations of the Berkeley results

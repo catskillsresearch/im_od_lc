@@ -1,5 +1,5 @@
 module
-public import ImOdLc.Berkeley.Derivation
+public import ImOdLc.Berkeley.MeasureOrder
 
 /-!
 # Universality of `N` and the refutation of the HOD Conjecture
@@ -90,13 +90,13 @@ theorem short_cof (H : ExternalHypotheses.{u}) {W : ZFClass.{u}} (hz : ZFInner W
 
 /-- **Proposition 3.13**. -/
 theorem proposition_3_13 (H : ExternalHypotheses.{u}) (hsc : ClassOfSC.{u}) (hz : ZFInner (N : ZFClass.{u}))
-    (cv : ∀ δ : Cardinal.{u}, IsExtendible δ → Cover N δ.ord) {lam : Cardinal.{u}} (hl : SingLimExt lam)
+    (cv : ∀ δ : Cardinal.{u}, IsExtendible δ → WeakExt N δ ∧ Cover N δ.ord) {lam : Cardinal.{u}} (hl : SingLimExt lam)
     (he : ∀ α < lam.ord, ∃ ε, α < ε ∧ ε < lam.ord ∧ ExtIn (N : ZFClass.{u}) ε) :
     SingIn N lam.ord ∧ SuccIn N lam.ord (Order.succ lam).ord := by
   obtain ⟨δ, d1, d2, d3⟩ := hl.2.2 _ hl.2.1
-  obtain ⟨θ, t, c⟩ := short_cof H hz he (cv δ d3) (Cardinal.ord_le_ord.2 d2.le) le_rfl d1
+  obtain ⟨θ, t, c⟩ := short_cof H hz he (cv δ d3).2 (Cardinal.ord_le_ord.2 d2.le) le_rfl d1
   refine ⟨⟨θ, t, c⟩, ?_⟩
-  obtain ⟨μ, sm, rg⟩ := Stubs.woodin_227 hsc hl he
+  obtain ⟨μ, sm, rg⟩ := Stubs.woodin_227 hsc hz hl ⟨δ, d2, d3, (cv δ d3).1⟩ he
   suffices μ = (Order.succ lam).ord from this ▸ sm
   by_contra ne
   rcases lt_or_gt_of_ne ne with l | l
@@ -107,7 +107,7 @@ theorem proposition_3_13 (H : ExternalHypotheses.{u}) (hsc : ClassOfSC.{u}) (hz 
       rw [e] at this
       exact hl.2.1.ne this
     obtain ⟨ε, e1, e2, e3⟩ := hl.2.2 μ.cof cf
-    obtain ⟨θ, t, c⟩ := short_cof H hz he (cv ε e3) (Cardinal.ord_le_ord.2 e2.le) sm.1.le e1
+    obtain ⟨θ, t, c⟩ := short_cof H hz he (cv ε e3).2 (Cardinal.ord_le_ord.2 e2.le) sm.1.le e1
     exact rg.2.2 θ (t.trans sm.1) c
   · obtain ⟨g, _, fn, on⟩ := sm.2.2.2 _ (Cardinal.ord_lt_ord.2 (Order.lt_succ lam)) l
     let pick : CardinalType (Order.succ lam) → CardinalType lam := fun b =>
@@ -133,7 +133,9 @@ theorem classOfSC (h : ClassOfExt.{u}) : ClassOfSC.{u} := fun α =>
 include O
 
 theorem link_of (hsc : ClassOfSC.{u}) (κ δ : Cardinal.{u}) (hk : IsSupercompact κ)
-    (hd : IsSupercompact δ) (l : κ ≤ δ) : TowerLink κ δ := O.link κ δ hk hd l (O.thm215 hsc δ hd)
+    (hd : IsSupercompact δ) (l : κ ≤ δ) : TowerLink κ δ :=
+  have L := O.link κ δ hk hd l (O.thm215 hsc δ hd)
+  ⟨gh_tri hd, fun a b hf q => gh_congr hd a b (hf.mono l) q, L.claim, L.sets⟩
 
 /-- **Theorem 2.3(2)**. -/
 theorem theorem_2_3_2 (hsc : ClassOfSC.{u}) {κ : Cardinal.{u}} (hk : IsSupercompact κ) : Stmt23_2 κ :=
@@ -141,40 +143,47 @@ theorem theorem_2_3_2 (hsc : ClassOfSC.{u}) {κ : Cardinal.{u}} (hk : IsSupercom
       (cor_2_14_set (link_of O hsc) hm hk c),
     fun q => ⟨κ, hk, ((link_of O hsc κ κ hk hk le_rfl).set_iff S).2 q⟩⟩
 
+theorem inv_of (hsc : ClassOfSC.{u}) : ∀ κ : Cardinal.{u}, IsSupercompact κ → Stmt23_1 κ ∧ Stmt23_2 κ :=
+  fun κ hk => ⟨O.thm23_1 hsc κ hk, theorem_2_3_2 O hsc hk⟩
+
+theorem zf_of (hsc : ClassOfSC.{u}) : ZFInner (N : ZFClass.{u}) := O.zf hsc (inv_of O hsc)
+
 theorem sealing_of (hsc : ClassOfSC.{u}) {κ : Cardinal.{u}} (hk : IsSupercompact κ) :
     Stmt229 κ ∧ Stmt23_4 κ := O.sealing hsc κ hk (O.thm215 hsc κ hk)
 
 theorem lem26_of (hsc : ClassOfSC.{u}) (κ : Cardinal.{u}) (hk : IsSupercompact κ) : Stmt26 κ :=
-  O.lem26 hsc κ hk (O.thm23_1 hsc κ hk) (theorem_2_3_2 O hsc hk) (sealing_of O hsc hk).1 (sealing_of O hsc hk).2
+  O.lem26 hsc (zf_of O hsc) κ hk (O.thm23_1 hsc κ hk) (theorem_2_3_2 O hsc hk) (sealing_of O hsc hk).1
+    (sealing_of O hsc hk).2
 
-theorem prop24_of (hsc : ClassOfSC.{u}) : Stmt24.{u} :=
-  O.prop24 hsc fun κ hk => ⟨O.thm23_1 hsc κ hk, theorem_2_3_2 O hsc hk⟩
+theorem prop24_of (hsc : ClassOfSC.{u}) : Stmt24.{u} := O.prop24 hsc (zf_of O hsc) (inv_of O hsc)
 
 theorem thm27_of (hsc : ClassOfSC.{u}) : Stmt27.{u} :=
   let ⟨_, _, hk⟩ := hsc 0; theorem_2_7 (theorem_2_3_2 O hsc hk) (lem26_of O hsc _ hk)
 
-include H
-
 theorem thm28_of (hsc : ClassOfSC.{u}) : Stmt28.{u} :=
-  O.thm28 hsc (prop24_of O hsc) (decided_on_C hsc H.clubTower (lem26_of O hsc))
+  O.thm28 hsc (zf_of O hsc) (prop24_of O hsc) (decided_on_C hsc (fun _ => clubTower) (lem26_of O hsc))
+
+include H
 
 theorem thm37_of (hsc : ClassOfSC.{u}) {δ : Cardinal.{u}} (hd : IsExtendible δ) :
     WeakExt N δ ∧ Cover N δ.ord ∧ Approx N δ.ord :=
-  have w := O.thm37 hsc δ hd (prop24_of O hsc) fun κ _ hk => O.thm33 hsc κ hk (thm27_of O hsc)
-    (fun η _ => proposition_3_1 (thm27_of O hsc) (Stubs.martin_woodin hsc (thm27_of O hsc) η))
-    (O.prop32 hsc) (O.thm23_1 hsc κ hk) (theorem_2_3_2 O hsc hk) (sealing_of O hsc hk).1 (sealing_of O hsc hk).2
-  ⟨w, theorem_3_6 H (O.zf hsc) (H.ext_sc δ hd) w⟩
+  have hz := zf_of O hsc
+  have h4 := prop24_of O hsc
+  have h7 := thm27_of O hsc
+  have h8 := thm28_of O hsc
+  have w := O.thm37 hsc hz δ hd (H.ext_sc δ hd) h4 fun κ _ hk => O.thm33 hsc hz κ hk h7
+    (fun η _ => proposition_3_1 h7 (Stubs.martin_woodin hsc hz h4 h7 h8 η))
+    (proposition_3_2 hz h7 h8) (O.thm23_1 hsc κ hk) (theorem_2_3_2 O hsc hk) (sealing_of O hsc hk).1
+    (sealing_of O hsc hk).2
+  ⟨w, theorem_3_6 H hz (H.ext_sc δ hd) w⟩
 
 /-- **Theorem 3.10**, for extendibility. -/
 theorem theorem_3_10 (hsc : ClassOfSC.{u}) {δ c : Cardinal.{u}} (hd : IsExtendible δ) (l : δ < c)
     (hc : IsExtendible c) : ExtIn N c.ord :=
-  theorem_3_9 H O (H.ext_sc δ hd).isMeasurable.isStronglyInaccessible (O.zf hsc)
+  theorem_3_9 H O (H.ext_sc δ hd).isMeasurable.isStronglyInaccessible (zf_of O hsc)
     (thm37_of H O hsc hd).2.1 (thm37_of H O hsc hd).2.2 l hc
 
 end Assembly
-
-theorem down_of_lt {b : Ordinal.{u+1}} (h : b < Ordinal.univ.{u, u+1}) : ∃ α : Ordinal.{u}, upO α = b :=
-  (Ordinal.liftPrincipalSeg.{u, u+1}).mem_range_of_rel_top h
 
 /-- The supremum of an increasing `ω`-sequence chosen from an unbounded class. -/
 theorem exists_omega_limit {P : Ordinal.{u} → Prop} (hP : ∀ α, ∃ δ, α < δ ∧ P δ) (α₀ : Ordinal.{u}) :
@@ -189,18 +198,17 @@ theorem exists_omega_limit {P : Ordinal.{u} → Prop} (hP : ∀ α, ∃ δ, α <
   obtain ⟨⟨n⟩, l⟩ := Ordinal.lt_iSup_add_one_iff.1 hα
   exact ⟨_, l.trans_lt (st n).1, lt' (n+1), (st n).2⟩
 
-/-- The HOD Hypothesis fails in the outer model `W`. -/
-theorem not_hodHyp (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (hsc : ClassOfSC.{u})
-    {W : ZFClass.{u+1}} (hW : OuterModel.{u} W) : ¬ HODHypIn W := by
-  intro hyp
-  obtain ⟨κ, _, _, _, kW⟩ := hW.extendibles 0
-  rcases H.dichotomy W hW.zfc _ kW with far | ⟨_, close⟩
-  · obtain ⟨μ, l, r, n⟩ := hyp _ kW.1
-    exact n (far μ l.le r)
-  let P : Ordinal.{u} → Prop := fun o => ∃ δ : Cardinal.{u}, δ.ord = o ∧ IsExtendible δ ∧
-    ExtIn (N : ZFClass.{u}) o ∧ ExtIn W (upO o)
+/-- By Propositions 3.12 and 3.13, for a proper class of `λ` singular in `N`, `(λ⁺)^N` is
+measurable in `N`. -/
+theorem measSucc_N (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (h : ClassOfExt.{u})
+    (α₀ : Ordinal.{u}) : ∃ lam μ, α₀ < lam ∧ MeasSuccAt (N : ZFClass.{u}) (ExtIn N) lam μ := by
+  have hsc := classOfSC H h
+  obtain ⟨δ₀, _, h₀⟩ := h 0
+  let P : Ordinal.{u} → Prop := fun o => ∃ δ : Cardinal.{u}, δ.ord = o ∧ IsExtendible δ ∧ ExtIn (N : ZFClass.{u}) o
   obtain ⟨o, ho, cf, lim⟩ := exists_omega_limit (P := P) (fun α =>
-    let ⟨δ, l, e⟩ := hW.extendibles α.card; ⟨_, Cardinal.lt_ord.2 l, δ, rfl, e⟩) κ.ord
+    let ⟨δ, l, e⟩ := h (max δ₀ α.card)
+    ⟨_, Cardinal.lt_ord.2 ((le_max_right _ _).trans_lt l), δ, rfl, e,
+      theorem_3_10 H O hsc h₀ ((le_max_left _ _).trans_lt l) e⟩) α₀
   have card_lt_of : ∀ {δ : Cardinal.{u}}, δ.ord < o → δ < o.card := fun {δ} l => by
     obtain ⟨_, l1, l2, ε, rfl, _⟩ := lim _ l
     exact (Cardinal.ord_lt_ord.1 l1).trans_le (Cardinal.ord_le.1 l2.le)
@@ -208,7 +216,7 @@ theorem not_hodHyp (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (hsc :
     obtain ⟨_, l1, l2, δ, rfl, e, _⟩ := lim α.ord ((Cardinal.ord_lt_ord.2 hα).trans_le (Cardinal.ord_card_le o))
     exact ⟨δ, Cardinal.ord_lt_ord.1 l1, card_lt_of l2, e⟩
   have limN : ∀ α < o, ∃ δ, α < δ ∧ δ < o ∧ ExtIn (N : ZFClass.{u}) δ := fun α hα =>
-    let ⟨δ, l1, l2, _, _, _, e, _⟩ := lim α hα; ⟨δ, l1, l2, e⟩
+    let ⟨δ, l1, l2, _, _, _, e⟩ := lim α hα; ⟨δ, l1, l2, e⟩
   have eo : o.card.ord = o := le_antisymm (Cardinal.ord_card_le o) (not_lt.1 fun l => by
     obtain ⟨_, l1, l2, δ, rfl, _⟩ := lim _ l
     exact not_le.2 l1 (Cardinal.ord_le_ord.2 (card_lt_of l2).le))
@@ -216,48 +224,54 @@ theorem not_hodHyp (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (hsc :
     obtain ⟨_, _, l2, δ, rfl, e, _⟩ := lim _ ho
     exact e.aleph0_lt.trans (card_lt_of l2)
   have sl : SingLimExt o.card := ⟨unc, by rw [eo]; exact cf.trans_lt unc, limV⟩
-  obtain ⟨sg, sc⟩ := proposition_3_13 H hsc (O.zf hsc) (fun _ e => (thm37_of H O hsc e).2.1) sl (by rw [eo]; exact limN)
-  have meas := (O.prop312 hsc (thm28_of H O hsc) _ (unc.trans (Order.lt_succ _))
+  have hz := zf_of O hsc
+  obtain ⟨sg, sc⟩ := proposition_3_13 H hsc hz
+    (fun _ e => ⟨(thm37_of H O hsc e).1, (thm37_of H O hsc e).2.1⟩) sl (by rw [eo]; exact limN)
+  have meas := (O.prop312 hsc hz (prop24_of O hsc) (thm28_of O hsc) _ (unc.trans (Order.lt_succ _))
     (Cardinal.isRegular_succ unc.le).cof_ord).2
-  have ni := H.no_inj N _ _ (O.zf hsc) sc meas
-  rw [eo] at sg sc ni
-  have oW : OIn W (upO o) := hW.ext ⟨_, (O.zf hsc).1.ordinals o, up_ord o⟩
-  obtain ⟨cW, μ, sW⟩ := H.lim_card W _ hW.zfc oW (forall_up.2 fun α hα =>
-    let ⟨δ, l1, l2, _, _, _, _, e⟩ := lim α hα; ⟨_, Ordinal.lift_lt.2 l1, Ordinal.lift_lt.2 l2, e⟩)
-  obtain ⟨θ, t, g, hg, cg⟩ := sg
-  obtain ⟨_, sH⟩ := close _ μ (Ordinal.lift_lt.2 ho) cW ⟨_, Ordinal.lift_lt.2 t, _, hW.ext ⟨g, hg, rfl⟩, (cof_up g θ o).2 cg⟩ sW
-  -- `(o⁺)^W ≤ (o⁺)^N`
-  have le' : μ ≤ upO (Order.succ o.card).ord := not_lt.1 fun l => by
-    obtain ⟨g', hg', s'⟩ := sH.2.2.2 _ (Ordinal.lift_lt.2 sc.1) l
-    exact sc.2.2.1 (surjIn_up.1 ⟨g', hW.hod hg', s'⟩)
-  rcases le'.lt_or_eq with l | rfl
-  · obtain ⟨ν, lν, rfl⟩ := Ordinal.lt_lift_iff.1 l
-    obtain ⟨g', hg', s'⟩ := sc.2.2.2 ν (Ordinal.lift_lt.1 sW.1) lν
-    exact sW.2.2.1 ⟨_, hW.ext ⟨g', hg', rfl⟩, (surj_up g' o ν).2 s'⟩
-  · exact ni (injPowIn_down (let ⟨g', hg', i⟩ := H.hod_inj W _ _ hW.zfc cW sH; ⟨g', hW.hod hg', i⟩))
+  have inf : Ordinal.omega0 ≤ o := by rw [← eo, ← Cardinal.ord_aleph0]; exact Cardinal.ord_le_ord.2 unc.le
+  rw [eo] at sg sc
+  exact ⟨o, _, ho, hz.1.ordinals o, inf, ⟨(zero_le).trans_lt ho, limN⟩, sg, sc, meas⟩
+
+/-- The HOD Hypothesis fails in the outer model `W`. -/
+theorem not_hodHyp (H : ExternalHypotheses.{u}) {M W : ZFClass.{u}} (hW : OuterModel M W) :
+    ¬ HODHypIn W := by
+  intro hyp
+  obtain ⟨lam₀, _, _, o₀, _⟩ := hW.measSucc 0 (by simpa [OIn] using hW.zf.empty)
+  obtain ⟨κ, _, kW⟩ := hW.extendibles _ (hW.ext o₀)
+  rcases H.dichotomy W hW.zfc _ kW with far | ⟨_, close⟩
+  · obtain ⟨μ, l, r, n⟩ := hyp _ kW.1
+    exact n (far μ l.le r)
+  obtain ⟨lam, μ, l, oM, _, lim, ⟨θ, t, g, hg, cg⟩, sc, meas⟩ := hW.measSucc κ (hW.height κ kW.1)
+  obtain ⟨cW, ν, sW⟩ := H.lim_card W lam hW.zfc (hW.ext oM) lim
+  obtain ⟨_, sH⟩ := close lam ν l cW ⟨θ, t, g, hW.ext hg, cg⟩ sW
+  rcases lt_trichotomy ν μ with lt' | rfl | gt'
+  · obtain ⟨g', hg', s'⟩ := sc.2.2.2 ν sW.1 lt'
+    exact sW.2.2.1 ⟨g', hW.ext hg', s'⟩
+  · obtain ⟨g', hg', i⟩ := H.hod_inj W _ _ hW.zfc cW sH
+    exact no_inj hW.zf oM sc.1 meas ⟨g', hW.hod hg', i⟩
+  · obtain ⟨g', hg', s'⟩ := sH.2.2.2 μ sc.1 gt'
+    exact sc.2.2.1 ⟨g', hW.hod hg', s'⟩
 
 /-- **Theorem 3.11.** If there is a proper class of extendible cardinals, then there is a
 transitive set model of ZFC with an extendible cardinal in which the HOD Hypothesis fails. -/
 theorem theorem_3_11 (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (h : ClassOfExt.{u}) :
-    ∃ M : ZFSet.{u+1}, IsCountermodel M := by
+    ∃ M : ZFSet.{u}, IsCountermodel M := by
   have hsc := classOfSC H h
   obtain ⟨δ, _, hd⟩ := h 0
   have extN : ClassOfExtIn (N : ZFClass.{u}) := fun α _ =>
     let ⟨c, l, hc⟩ := h (max δ α.card)
     ⟨_, Cardinal.lt_ord.2 ((le_max_right _ _).trans_lt l),
       theorem_3_10 H O hsc hd ((le_max_left _ _).trans_lt l) hc⟩
-  obtain ⟨W, hW⟩ := Stubs.woodin_226 h (O.zf hsc) extN fun _ e => (thm37_of H O hsc e).1
-  have extW : ClassOfExtIn W := fun b hb => by
-    obtain ⟨α, rfl⟩ := down_of_lt (hW.height b hb)
-    obtain ⟨c, l, _, _, e⟩ := hW.extendibles α.card
-    exact ⟨_, Ordinal.lift_lt.2 (Cardinal.lt_ord.2 l), e⟩
-  obtain ⟨_, _, m⟩ := O.cut W hW extW (not_hodHyp H O hsc hW)
+  obtain ⟨M, W, hW⟩ := Stubs.woodin_226 h (zf_of O hsc) extN (fun _ e => (thm37_of H O hsc e).1)
+    (measSucc_N H O h)
+  obtain ⟨_, _, _, _, _, _, m⟩ := O.cut M W hW (H.dichotomy W hW.zfc) (not_hodHyp H hW)
   exact ⟨_, m⟩
 
 /-- The semantic form of the refutation: not every transitive model of ZFC with an
 extendible cardinal satisfies the HOD Hypothesis. -/
 theorem hodConjecture_fails (H : ExternalHypotheses.{u}) (O : OpenObligations.{u}) (h : ClassOfExt.{u}) :
-    ¬ HODConjectureSem.{u+1} := fun c =>
+    ¬ HODConjectureSem.{u} := fun c =>
   let ⟨M, t, z, e, n⟩ := theorem_3_11 H O h; n (c M t z e)
 
 end

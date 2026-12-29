@@ -6,9 +6,12 @@ public import ImOdLc.Berkeley.Clubs
 
 Definitions 2.1 and 2.12 of the Berkeley paper.
 
-The tower semantics uses `Tower.tower .countable δ`. A support of size less than `δ` outside
-`V_δ` is recoded by an ordinal below `δ`. The collapsed value of a representative in the
-generic ultrapower is defined by recursion on ordinals.
+The tower semantics uses `Tower.tower .countable δ`. Supports of functions in `G_<κ` are
+taken inside `V_κ`, so that the tower reads every function on its own support and joint
+comparisons of functions with overlapping supports are preserved. Since every set of size
+less than an inaccessible `κ` is in bijection with an ordinal below `κ` and the notions are
+invariant under such bijections, this loses nothing. The collapsed value of a representative
+in the generic ultrapower is defined by recursion on ordinals.
 -/
 
 @[expose] public section
@@ -42,8 +45,8 @@ theorem ap_inter (f : GFn.{u}) {Y : ZFSet.{u}} (h : f.X ⊆ Y) (a : ZFSet.{u}) :
 
 theorem ap_self (f : GFn.{u}) {a : ZFSet.{u}} (h : a ⊆ f.X) : f.ap a = f.val a := by rw [ap, inter_self' h]
 
-/-- `f ∈ G_<κ`. -/
-def Below (κ : Cardinal.{u}) (f : GFn.{u}) : Prop := f.X.card < κ
+/-- `f ∈ G_<κ`, with the support presented inside `V_κ`. -/
+def Below (κ : Cardinal.{u}) (f : GFn.{u}) : Prop := f.X ∈ (V κ.ord : ZFSet.{u}) ∧ f.X.card < κ
 
 /-- `f ↾ P_{ω₁}(Y)`. -/
 def restr (f : GFn.{u}) (Y : ZFSet.{u}) : GFn.{u} := ⟨Y, f.val⟩
@@ -165,24 +168,9 @@ def C (η : Ordinal.{u}) : ZFSet.{u} := ZFSet.sep (fun x => Canon {α | α.toZFS
 /-- The countable tower `Q_<δ`. -/
 abbrev Q (δ : Cardinal.{u}) : Poset.{u} := tower .countable δ.ord
 
-/-- A recoding of `X` into `V_δ`. -/
-def code (δ : Cardinal.{u}) (X : ZFSet.{u}) : ZFSet.{u} → ZFSet.{u} :=
-  if X ∈ (V δ.ord : ZFSet.{u}) then id else
-    let e : Shrink.{u} X ≃ CardinalType X.card :=
-      Classical.choice (Cardinal.eq.1 (card_cardinalType X.card).symm)
-    fun x => if h : x ∈ X then ((e (equivShrink X ⟨x, h⟩) : Ordinal.{u})).toZFSet else ∅
-
-/-- The recoded support. -/
-def codeX (δ : Cardinal.{u}) (X : ZFSet.{u}) : ZFSet.{u} :=
-  ZFSet.range fun x : X => code δ X x.1
-
-/-- The value of `f` at a point of the tower. -/
-def GFn.tap (δ : Cardinal.{u}) (f : GFn.{u}) (z : ZFSet.{u}) : Ordinal.{u} :=
-  f.val (ZFSet.sep (fun x => code δ f.X x ∈ z) f.X)
-
 /-- `c` covers the support of `f`. -/
 def Covers {δ : Cardinal.{u}} (c : (Q δ).C) (f : GFn.{u}) : Prop :=
-  f.Below δ ∧ codeX δ f.X ⊆ supp (Cond.get c)
+  f.Below δ ∧ f.X ⊆ supp (Cond.get c)
 
 /-- `c` forces `P` of the generic point. -/
 def TForces {δ : Cardinal.{u}} (c : (Q δ).C) (P : ZFSet.{u} → Prop) : Prop :=
@@ -190,13 +178,13 @@ def TForces {δ : Cardinal.{u}} (c : (Q δ).C) (P : ZFSet.{u} → Prop) : Prop :
 
 /-- `c` forces `g < f`. -/
 def TLt {δ : Cardinal.{u}} (c : (Q δ).C) (g f : GFn.{u}) : Prop :=
-  Covers c g ∧ Covers c f ∧ TForces c fun z => g.tap δ z < f.tap δ z
+  Covers c g ∧ Covers c f ∧ TForces c fun z => g.ap z < f.ap z
 
 /-- One step of the recursion computing collapsed values. -/
 def valStep (δ : Cardinal.{u}) (ξ : Ordinal.{u}) (ih : ∀ η < ξ, GFn.{u} → (Q δ).Val)
     (f : GFn.{u}) : (Q δ).Val :=
   conj (reg fun c => Covers c f)
-    (conj (all fun η : Set.Iio ξ => ex fun g => conj (reg fun c => TLt c g f) (ih η.1 η.2 g))
+    (conj (all fun η : Set.Iio ξ => ex fun g => conj (fun c => TLt c g f) (ih η.1 η.2 g))
       (all fun g => imp (fun c => TLt c g f) (ex fun η : Set.Iio ξ => ih η.1 η.2 g)))
 
 /-- The value of "the representative `f` collapses to the ordinal `ξ`". -/
@@ -222,7 +210,7 @@ def JOrd (δ : Cardinal.{u}) (α ξ : Ordinal.{u}) : Prop := Represents δ (GFn.
 
 /-- The value of "`ξ ∈ j(S)`". -/
 def jMem (δ : Cardinal.{u}) (S : OSet.{u}) (ξ : Ordinal.{u}) : (Q δ).Val :=
-  ex fun g => conj (HasVal δ g ξ) (reg fun c => TForces c fun z => g.tap δ z ∈ S)
+  ex fun g => conj (HasVal δ g ξ) (reg fun c => TForces c fun z => g.ap z ∈ S)
 
 /-- Definition 2.12: `T` is the canonical image of `S` at `δ`. -/
 def CanonImage (δ : Cardinal.{u}) (S T : OSet.{u}) : Prop :=
