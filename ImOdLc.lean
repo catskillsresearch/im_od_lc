@@ -34,5 +34,7 @@ public import ImOdLc.ExactingTheorem
 public import ImOdLc.Forcing.Basic
 public import ImOdLc.Forcing.Names
 public import ImOdLc.Forcing.Truth
+public import ImOdLc.Tower.Stationary
+public import ImOdLc.Tower.Basic
 
 @[expose] public section
