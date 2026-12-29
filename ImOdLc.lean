@@ -39,5 +39,6 @@ public import ImOdLc.Tower.Basic
 public import ImOdLc.Tower.Structures
 public import ImOdLc.Tower.Measure
 public import ImOdLc.Poveda.Forcing
+public import ImOdLc.Poveda.Capturing
 
 @[expose] public section
