@@ -20,5 +20,6 @@ public import ImOdLc.ScottTheorem
 public import ImOdLc.Condensation
 public import ImOdLc.FormulaCodes
 public import ImOdLc.CodeOrder
+public import ImOdLc.OrdinalNames
 
 @[expose] public section
