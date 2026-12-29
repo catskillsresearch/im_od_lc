@@ -28,5 +28,6 @@ public import ImOdLc.Kunen
 public import ImOdLc.Relativization
 public import ImOdLc.ParamOD
 public import ImOdLc.InternalEmbeddings
+public import ImOdLc.CriticalSequence
 
 @[expose] public section
