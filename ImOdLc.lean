@@ -30,5 +30,6 @@ public import ImOdLc.ParamOD
 public import ImOdLc.InternalEmbeddings
 public import ImOdLc.CriticalSequence
 public import ImOdLc.ExactingLifting
+public import ImOdLc.ExactingTheorem
 
 @[expose] public section
