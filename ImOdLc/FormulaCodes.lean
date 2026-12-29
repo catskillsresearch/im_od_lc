@@ -39,17 +39,17 @@ theorem Instr.enc_injective : Function.Injective (Instr.enc : Instr → ZFSet.{u
 
 /-- c is the code of some instruction. -/
 def IsInstrCode (w c : ZFSet.{u}) : Prop :=
-  ∃ o ∈ w, ∃ a ∈ w, ∃ b ∈ w, ∃ r, r = ZFSet.pair a b ∧ c = ZFSet.pair o r
+  ∃ o ∈ w, ∃ a ∈ w, ∃ b ∈ w, c = ZFSet.pair o (ZFSet.pair a b)
 
 theorem isInstrCode_iff {c : ZFSet.{u}} : IsInstrCode ZFSet.omega c ↔ ∃ t : Instr, c = t.enc := by
   constructor
-  · rintro ⟨o, ho, a, ha, b, hb, r, rfl, rfl⟩
+  · rintro ⟨o, ho, a, ha, b, hb, rfl⟩
     obtain ⟨o, rfl⟩ := mem_omega_iff.1 ho
     obtain ⟨a, rfl⟩ := mem_omega_iff.1 ha
     obtain ⟨b, rfl⟩ := mem_omega_iff.1 hb
     exact ⟨⟨o, a, b⟩, rfl⟩
   · rintro ⟨t, rfl⟩
-    exact ⟨_, natSet_mem_omega _, _, natSet_mem_omega _, _, natSet_mem_omega _, _, rfl, rfl⟩
+    exact ⟨_, natSet_mem_omega _, _, natSet_mem_omega _, _, natSet_mem_omega _, rfl⟩
 
 noncomputable def Instr.dec (c : ZFSet.{u}) : Instr :=
   open Classical in if h : ∃ t : Instr, c = t.enc then h.choose else ⟨4, 0, 0⟩
@@ -95,7 +95,8 @@ theorem Instr.sem_subset {A M : ZFSet.{u}} {arg : ℕ → ZFSet.{u}} (t : Instr)
 /-- The extension at position k of the evaluation of program P. -/
 noncomputable def evalFn (A M P : ZFSet.{u}) (k : ℕ) (prev : ℕ → ZFSet.{u}) : ZFSet.{u} :=
   open Classical in
-  if ∃ t : Instr, funcValue P (natSet k) = t.enc ∧ GraphMem P (natSet k) t.enc then
+  if (∀ c c', GraphMem P (natSet k) c → GraphMem P (natSet k) c' → c = c') ∧
+      ∃ t : Instr, funcValue P (natSet k) = t.enc ∧ GraphMem P (natSet k) t.enc then
     (Instr.dec (funcValue P (natSet k))).sem A M (fun n => if n < k then prev n else ∅) else ∅
 
 theorem evalFn_congr (A M P : ZFSet.{u}) (k : ℕ) (f g : ℕ → ZFSet.{u})
@@ -127,7 +128,7 @@ theorem evalAt_prog {A M : ZFSet.{u}} (r tl : Prog) (t : Instr) :
   have : funcValue (Prog.enc (r ++ t :: tl) : ZFSet.{u}) (natSet r.length) = t.enc := by
     show funcValue (funcGraph _ _) _ = _
     unfold natSet; rw [funcValue_funcGraph _ ((toZFSet_mem_iff _ _).2 h)]; simp
-  rw [evalAt_eq, evalFn, this, Instr.dec_enc, ite_eq_left ⟨t, rfl, by
+  rw [evalAt_eq, evalFn, this, Instr.dec_enc, ite_eq_left ⟨(funcGraph_isFunctionOn _ _).2.2.2 _, t, rfl, by
     rw [← this]; exact graphMem_value ((graphMem_ordGraph_at h _).2 rfl)⟩]
 
 theorem evalFn_ind {A M P : ZFSet.{u}} {k : ℕ} {g : ℕ → ZFSet.{u}} (Q : ZFSet.{u} → Prop)
@@ -189,7 +190,7 @@ theorem sub (h : Compilable A M S) : S ⊆ A := by
 end Compilable
 
 namespace Compilable
-variable {M S T : ZFSet.{u}}
+variable {M : ZFSet.{u}}
 
 /-- S represents the predicate Φ on eventually constant assignments. -/
 def Rep (M : ZFSet.{u}) (Φ : (ℕ → ZFSet.{u}) → Prop) : Prop :=
@@ -585,20 +586,36 @@ theorem project_mem_Def {M d q S : ZFSet.{u}} (hq : IsParams M d q) (hS : Lifted
 /-! ## Internal evaluation -/
 
 /-- c encodes the instruction (o, a, b). -/
-def CodeIs (c o a b : ZFSet.{u}) : Prop := ∃ r, r = ZFSet.pair a b ∧ c = ZFSet.pair o r
+def CodeIs (c o a b : ZFSet.{u}) : Prop :=
+  ∃ r ∈ c, ∃ s ∈ r, s = ZFSet.pair a b ∧ c = ZFSet.pair o s
+
+theorem snd_in_pair (x y : ZFSet.{u}) : ∃ r ∈ ZFSet.pair x y, y ∈ r :=
+  ⟨{x, y}, by simp [ZFSet.pair], by simp⟩
+
+theorem fst_in_pair (x y : ZFSet.{u}) : ∃ r ∈ ZFSet.pair x y, x ∈ r :=
+  ⟨{x, y}, by simp [ZFSet.pair], by simp⟩
 
 theorem codeIs_iff {c o a b : ZFSet.{u}} :
-    CodeIs c o a b ↔ c = ZFSet.pair o (ZFSet.pair a b) :=
-  ⟨fun ⟨_, e, h⟩ => e ▸ h, fun h => ⟨_, rfl, h⟩⟩
+    CodeIs c o a b ↔ c = ZFSet.pair o (ZFSet.pair a b) := by
+  refine ⟨fun ⟨_, _, _, _, e, h⟩ => e ▸ h, ?_⟩
+  rintro rfl
+  obtain ⟨r, hr, hs⟩ := snd_in_pair o (ZFSet.pair a b)
+  exact ⟨r, hr, _, hs, rfl, rfl⟩
+
+/-- The instruction at position k of P is (o, a, b), and P is functional there. -/
+def InstrAt (D : ZFClass.{u}) (w P k o a b : ZFSet.{u}) : Prop :=
+  o ∈ w ∧ a ∈ w ∧ b ∈ w ∧ (∃ c ∈ D, GraphMem P k c ∧ CodeIs c o a b) ∧
+    ∀ c ∈ D, ∀ c' ∈ D, GraphMem P k c → GraphMem P k c' → c = c'
+
+def HasInstr (D : ZFClass.{u}) (w P k : ZFSet.{u}) : Prop :=
+  ∃ o ∈ w, ∃ a ∈ w, ∃ b ∈ w, InstrAt D w P k o a b
 
 /-- s lies in the earlier value of f at a. -/
-def InArg (f k a s : ZFSet.{u}) : Prop := a ∈ k ∧ ∃ v, GraphMem f a v ∧ s ∈ v
+def InArg (D : ZFClass.{u}) (f k a s : ZFSet.{u}) : Prop :=
+  a ∈ k ∧ ∃ v ∈ D, GraphMem f a v ∧ s ∈ v
 
-def NandDef (A f k a b U : ZFSet.{u}) : Prop :=
-  HasMem U fun s => s ∈ A ∧ ¬ (InArg f k a s ∧ InArg f k b s)
-
-def ExDef (w A f k a b U : ZFSet.{u}) : Prop :=
-  HasMem U fun s => s ∈ A ∧ b ∈ k ∧ ∃ v, GraphMem f b v ∧ ∃ t ∈ v, AgreeOn w s t a
+def GenArg (D : ZFClass.{u}) (w f k a b s : ZFSet.{u}) : Prop :=
+  b ∈ k ∧ ∃ v ∈ D, GraphMem f b v ∧ ∃ t ∈ v, AgreeOn w s t a
 
 /-- c is the numeral n. -/
 def Num (n : ℕ) (c : ZFSet.{u}) : Prop := c = natSet n
@@ -611,20 +628,310 @@ theorem num_succ {n : ℕ} {c : ZFSet.{u}} : Num (n + 1) c ↔ ∃ d ∈ c, Num 
 
 @[simp] theorem num_nat (m n : ℕ) : Num m (natSet n : ZFSet.{u}) ↔ n = m := natSet_inj
 
-def SemDef (w A M f k o a b U : ZFSet.{u}) : Prop :=
-  (o = ∅ ∧ AtomMem A M a b U) ∨ (Num 1 o ∧ AtomEq A M a b U) ∨
-  (Num 2 o ∧ NandDef A f k a b U) ∨ (Num 3 o ∧ ExDef w A f k a b U) ∨
-  (¬ o = ∅ ∧ ¬ Num 1 o ∧ ¬ Num 2 o ∧ ¬ Num 3 o ∧ U = ∅)
+def SemDef (D : ZFClass.{u}) (w A M f k o a b U : ZFSet.{u}) : Prop :=
+  (Num 0 o ∧ AtomMem A M a b U) ∨ (Num 1 o ∧ AtomEq A M a b U) ∨
+  (Num 2 o ∧ HasMem U fun s => s ∈ A ∧ ¬ (InArg D f k a s ∧ InArg D f k b s)) ∨
+  (Num 3 o ∧ HasMem U fun s => s ∈ A ∧ GenArg D w f k a b s) ∨
+  (¬ Num 0 o ∧ ¬ Num 1 o ∧ ¬ Num 2 o ∧ ¬ Num 3 o ∧ U = ∅)
 
-def InstrAt (w P k o a b : ZFSet.{u}) : Prop :=
-  o ∈ w ∧ a ∈ w ∧ b ∈ w ∧ ∃ c, GraphMem P k c ∧ CodeIs c o a b
+def EvalStep (D : ZFClass.{u}) (w A M P f k U : ZFSet.{u}) : Prop :=
+  (∃ o ∈ w, ∃ a ∈ w, ∃ b ∈ w, InstrAt D w P k o a b ∧ SemDef D w A M f k o a b U) ∨
+    (¬ HasInstr D w P k ∧ U = ∅)
 
-def EvalStep (w A M P f k U : ZFSet.{u}) : Prop :=
-  ∀ o ∈ w, ∀ a ∈ w, ∀ b ∈ w, InstrAt w P k o a b → SemDef w A M f k o a b U
+def EvalCert (D : ZFClass.{u}) (w A M P k U : ZFSet.{u}) : Prop :=
+  Certified D (EvalStep D w A M P) k U
 
-/-- P is a nonempty program with domain insert k k. Every position carries an instruction. -/
-def IsProg (w P k l : ZFSet.{u}) : Prop :=
-  k ∈ l ∧ l = insert k k ∧ l ∈ w ∧ IsFunctionOn P l ∧
-    ∀ i ∈ l, ∃ o ∈ w, ∃ a ∈ w, ∃ b ∈ w, InstrAt w P i o a b
+
+/-- The evaluation of P as a function on ordinals. -/
+noncomputable def evalOrd (A M P : ZFSet.{u}) (β : Ordinal.{u}) : ZFSet.{u} :=
+  open Classical in if β < Ordinal.omega0 then evalAt A M P β.card.toNat else ∅
+
+theorem evalOrd_nat (A M P : ZFSet.{u}) (n : ℕ) : evalOrd A M P n = evalAt A M P n := by
+  rw [evalOrd, ite_eq_left (Ordinal.natCast_lt_omega0 n), toNat_natCast]
+
+/-- The unique instruction at a position. -/
+def ValidAt (P k : ZFSet.{u}) (t : Instr) : Prop :=
+  GraphMem P k t.enc ∧ ∀ c c', GraphMem P k c → GraphMem P k c' → c = c'
+
+theorem evalFn_valid {A M P : ZFSet.{u}} {k : ℕ} {g : ℕ → ZFSet.{u}} {t : Instr}
+    (h : ValidAt P (natSet k) t) :
+    evalFn A M P k g = t.sem A M (fun n => if n < k then g n else ∅) := by
+  have e : funcValue P (natSet k) = t.enc := h.2 _ _ (graphMem_value h.1) h.1
+  rw [evalFn, e, Instr.dec_enc, ite_eq_left ⟨h.2, t, rfl, h.1⟩]
+
+theorem evalFn_invalid {A M P : ZFSet.{u}} {k : ℕ} {g : ℕ → ZFSet.{u}}
+    (h : ¬ ∃ t, ValidAt P (natSet k) t) : evalFn A M P k g = ∅ := by
+  rw [evalFn, ite_eq_right]
+  rintro ⟨hu, t, _, ht⟩; exact h ⟨t, ht, hu⟩
+
+theorem instrAt_iff {D : ZFClass.{u}} (hD : ClassTransitive D) {P k o a b : ZFSet.{u}}
+    (hP : P ∈ D) : InstrAt D ZFSet.omega P k o a b ↔
+      ∃ t : Instr, ValidAt P k t ∧ o = natSet t.op ∧ a = natSet t.a ∧ b = natSet t.b := by
+  constructor
+  · rintro ⟨ho, ha, hb, ⟨c, _, g, e⟩, hu⟩
+    obtain ⟨o, rfl⟩ := mem_omega_iff.1 ho
+    obtain ⟨a, rfl⟩ := mem_omega_iff.1 ha
+    obtain ⟨b, rfl⟩ := mem_omega_iff.1 hb
+    rw [codeIs_iff.1 e] at g
+    exact ⟨⟨o, a, b⟩, ⟨g, fun c c' g1 g2 => hu c (pair_components_mem hD hP g1).2 c'
+      (pair_components_mem hD hP g2).2 g1 g2⟩, rfl, rfl, rfl⟩
+  · rintro ⟨t, ⟨g, hu⟩, rfl, rfl, rfl⟩
+    exact ⟨natSet_mem_omega _, natSet_mem_omega _, natSet_mem_omega _,
+      ⟨_, (pair_components_mem hD hP g).2, g, codeIs_iff.2 rfl⟩, fun c _ c' _ => hu c c'⟩
+
+/-- Matches earlier entries of a computation graph with earlier evaluation values. -/
+def Agrees (A M P f : ZFSet.{u}) (k : ℕ) : Prop :=
+  ∀ n < k, ∀ v, GraphMem f (natSet n) v ↔ v = evalAt A M P n
+
+theorem mem_arg (A M P : ZFSet.{u}) (k n : ℕ) (s : ZFSet.{u}) :
+    s ∈ (if n < k then evalAt A M P n else ∅) ↔ n < k ∧ s ∈ evalAt A M P n := by
+  split_ifs <;> simp [*]
+
+theorem inArg_iff {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P f : ZFSet.{u}} {k : ℕ}
+    (hf : f ∈ D) (ag : Agrees A M P f k) (n : ℕ) (s : ZFSet.{u}) :
+    InArg D f (natSet k) (natSet n) s ↔ s ∈ (if n < k then evalAt A M P n else ∅) := by
+  rw [mem_arg, InArg, natSet_mem]
+  refine and_congr_right fun hn => ⟨?_, fun h => ?_⟩
+  · rintro ⟨v, _, g, h⟩; rwa [(ag n hn v).1 g] at h
+  · have g := (ag n hn _).2 rfl
+    exact ⟨_, (pair_components_mem hD hf g).2, g, h⟩
+
+theorem genArg_iff {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P f : ZFSet.{u}} {k : ℕ}
+    (hf : f ∈ D) (ag : Agrees A M P f k) (a b : ℕ) (s : ZFSet.{u}) :
+    GenArg D ZFSet.omega f (natSet k) (natSet a) (natSet b) s ↔
+      ∃ t ∈ (if b < k then evalAt A M P b else ∅), AgreeExcept s t (natSet a) := by
+  simp only [GenArg, natSet_mem, mem_arg]
+  constructor
+  · rintro ⟨hn, v, _, g, t, ht, h⟩; exact ⟨t, ⟨hn, by rwa [(ag b hn v).1 g] at ht⟩, h⟩
+  · rintro ⟨t, ⟨hn, ht⟩, h⟩
+    have g := (ag b hn _).2 rfl
+    exact ⟨hn, _, (pair_components_mem hD hf g).2, g, t, ht, h⟩
+
+theorem semDef_iff {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P f : ZFSet.{u}} {k : ℕ}
+    (hf : f ∈ D) (ag : Agrees A M P f k) (t : Instr) (U : ZFSet.{u}) :
+    SemDef D ZFSet.omega A M f (natSet k) (natSet t.op) (natSet t.a) (natSet t.b) U ↔
+      U = t.sem A M (fun n => if n < k then evalAt A M P n else ∅) := by
+  obtain ⟨o, a, b⟩ := t
+  simp only [SemDef, num_nat, inArg_iff hD hf ag, genArg_iff hD hf ag, AtomMem, AtomEq, HasMem,
+    ext_iff (g := ZFSet.sep _ A) (fun _ => ZFSet.mem_sep)]
+  match o with
+  | 0 => simp [Instr.sem]
+  | 1 => simp [Instr.sem]
+  | 2 => simp [Instr.sem]
+  | 3 => simp [Instr.sem, quantOn]
+  | _ + 4 => simp [Instr.sem]
+
+theorem agrees_of {A M P f : ZFSet.{u}} {k : ℕ}
+    (ih : ∀ γ < (k : Ordinal.{u}), ∀ v, GraphMem f γ.toZFSet v ↔ v = evalOrd A M P γ) :
+    Agrees A M P f k := fun n hn v => by
+  rw [← evalOrd_nat]; exact ih n (Nat.cast_lt.2 hn) v
+
+theorem evalStep_iff {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P f : ZFSet.{u}} {k : ℕ}
+    (hP : P ∈ D) (hf : f ∈ D) (ag : Agrees A M P f k) (U : ZFSet.{u}) :
+    EvalStep D ZFSet.omega A M P f (natSet k) U ↔ U = evalAt A M P k := by
+  rw [evalAt_eq]
+  simp only [EvalStep, HasInstr, instrAt_iff hD hP]
+  by_cases hv : ∃ t, ValidAt P (natSet k) t
+  · obtain ⟨t, ht⟩ := hv
+    rw [evalFn_valid ht, ← semDef_iff hD hf ag]
+    constructor
+    · rintro (⟨_, _, _, _, _, _, ⟨t', ht', rfl, rfl, rfl⟩, hs⟩ | ⟨hn, _⟩)
+      · obtain rfl : t' = t := Instr.enc_injective (ht.2 _ _ ht'.1 ht.1)
+        exact hs
+      · exact (hn ⟨_, natSet_mem_omega _, _, natSet_mem_omega _, _, natSet_mem_omega _,
+          t, ht, rfl, rfl, rfl⟩).elim
+    · exact fun hs => Or.inl ⟨_, natSet_mem_omega _, _, natSet_mem_omega _, _,
+        natSet_mem_omega _, ⟨t, ht, rfl, rfl, rfl⟩, hs⟩
+  · rw [evalFn_invalid hv]
+    constructor
+    · rintro (⟨_, _, _, _, _, _, ⟨t, ht, _⟩, _⟩ | ⟨_, h⟩)
+      · exact (hv ⟨t, ht⟩).elim
+      · exact h
+    · refine fun h => Or.inr ⟨?_, h⟩
+      rintro ⟨_, _, _, _, _, _, t, ht, _⟩; exact hv ⟨t, ht⟩
+
+/-- Soundness of certified evaluations. -/
+theorem EvalCert.sound {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P U : ZFSet.{u}}
+    {k : ℕ} (hP : P ∈ D) (h : EvalCert D ZFSet.omega A M P (natSet k) U) :
+    U = evalAt A M P k := by
+  obtain ⟨f, hf, ⟨_, _, hdom, huniq, hstep⟩, h⟩ := h
+  have below : ∀ j : ℕ, InSucc (natSet k) (natSet j) → j ≤ k := fun j hj =>
+    hj.elim (fun h => (natSet_mem.1 h).le) (fun e => (natSet_inj.1 e).le)
+  have key : ∀ j : ℕ, ∀ v, GraphMem f (natSet j) v → v = evalAt A M P j := by
+    intro j
+    induction j using Nat.strong_induction_on with
+    | _ j ih =>
+      intro v hv
+      obtain ⟨v', hv', hr⟩ := hstep _ (hdom _ _ hv)
+      rw [huniq _ _ _ hv hv']
+      refine (evalStep_iff hD hP hf (fun n hn u => ⟨ih n hn u, ?_⟩) v').1 hr
+      rintro rfl
+      obtain ⟨u, hu, _⟩ := hstep (natSet n) (Or.inl (natSet_mem.2 (hn.trans_le (below j (hdom _ _ hv)))))
+      rwa [← ih n hn u hu]
+  exact key k U h
+
+theorem EvalCert.mk' {D : ZFClass.{u}} (hD : ClassTransitive D) {A M P : ZFSet.{u}}
+    {k : ℕ} (hP : P ∈ D) (h : ordGraph (evalOrd A M P) (k + 1) ∈ D) :
+    EvalCert D ZFSet.omega A M P (natSet k) (evalAt A M P k) := by
+  obtain ⟨h1, _, h3, h4⟩ := funcGraph_isFunctionOn ((k : Ordinal.{u}) + 1).toZFSet
+    (ordFun (evalOrd A M P))
+  refine ⟨_, h, ⟨ZFSet.isOrdinal_toZFSet _, h1, fun c w g => inSucc_iff.2 (h3 c w g), h4,
+    fun c hc => ?_⟩, ?_⟩
+  · obtain ⟨j, hj, rfl⟩ : ∃ j ≤ k, c = natSet j := by
+      rcases hc with hc | rfl
+      · obtain ⟨j, hj, e⟩ := mem_natSet hc; exact ⟨j, hj.le, e⟩
+      · exact ⟨k, le_rfl, rfl⟩
+    have lt : (j : Ordinal.{u}) < k + 1 := Order.lt_add_one_iff.2 (Nat.cast_le.2 hj)
+    have g := (graphMem_ordGraph_at (F := evalOrd A M P) lt _).2 rfl
+    rw [evalOrd_nat] at g
+    exact ⟨_, g, (evalStep_iff hD hP h (agrees_of fun γ hγ => graphMem_ordGraph_at
+      (hγ.trans lt)) _).2 rfl⟩
+  · rw [← evalOrd_nat]; exact (graphMem_ordGraph_at (lt_add_one _) _).2 rfl
+
+/-- Fitting assignments, with an explicit range M for parameter values. -/
+def FitsIn (w M d q x s : ZFSet.{u}) : Prop :=
+  ∀ i ∈ w, (i ∈ d ∧ ¬ i = ∅ ∧ ∃ y ∈ M, GraphMem q i y ∧ GraphMem s i y) ∨
+    (¬ (i ∈ d ∧ ¬ i = ∅) ∧ GraphMem s i x)
+
+/-- y is cut out from M by S using the parameters q. -/
+def ProjWith (w M d q S y : ZFSet.{u}) : Prop :=
+  HasMem y fun x => x ∈ M ∧ ∃ s ∈ S, FitsIn w M d q x s
+
+theorem projWith_iff {M d q S y : ZFSet.{u}} (hq : IsParams M d q) :
+    ProjWith ZFSet.omega M d q S y ↔ y = project M d q S := by
+  have k : ∀ x s, FitsIn ZFSet.omega M d q x s ↔ Fits ZFSet.omega ∅ d q x s := by
+    intro x s
+    refine forall₂_congr fun i _ => or_congr_left (and_congr_right fun hi =>
+      and_congr_right fun _ => ⟨?_, fun h => ⟨_, funcValue_mem hq.2 hi, funcValue_graph hq.2 hi,
+        h _ (funcValue_graph hq.2 hi)⟩⟩)
+    rintro ⟨y, _, g, g'⟩ y' g2
+    rwa [(funcValue_eq hq.2 g2).symm.trans (funcValue_eq hq.2 g)]
+  simp only [ProjWith, HasMem, k, project]
+  exact ext_iff fun _ => ZFSet.mem_sep
+
+/-- A class-dependent version of separation descriptions. -/
+theorem UniformDef.sepIsD {𝒞 : ZFClass.{u} → Prop} [TransitiveCollection 𝒞] {α : Type}
+    (w A : α) (P : ZFClass.{u} → (α → ZFSet.{u}) → ZFSet.{u} → Prop)
+    (h : UniformDef 𝒞 (fun D (v : α ⊕ Unit → ZFSet.{u}) =>
+      P D (fun i => v (Sum.inl i)) (v (Sum.inr ())))) :
+    UniformDef 𝒞 (fun D a => HasMem (a w) fun s => s ∈ a A ∧ P D a s) := by
+  apply UniformDef.congr (P := fun D a => (∀ s ∈ a w, s ∈ a A ∧ P D a s) ∧
+    ∀ s ∈ a A, P D a s → s ∈ a w)
+  · definabilityWith h
+  · intro D _ a _
+    exact ⟨fun ⟨h1, h2⟩ s => ⟨h1 s, fun g => h2 s g.1 g.2⟩,
+      fun h => ⟨fun s => (h s).1, fun s h1 h2 => (h s).2 ⟨h1, h2⟩⟩⟩
+
+namespace UniformDef
+variable {𝒞 : ZFClass.{u} → Prop} [TransitiveCollection 𝒞] {α : Type}
+
+theorem num (n : ℕ) (c : α) : UniformDef 𝒞 (fun _ (a : α → ZFSet.{u}) => Num n (a c)) := by
+  induction n generalizing α with
+  | zero => exact (empty c).congr fun _ _ _ _ => by rw [Num, natSet_zero]
+  | succ n ih =>
+    refine congr (P := fun _ a => ∃ d ∈ a c, Num n d ∧ a c = insert d d) ?_
+      fun _ _ _ _ => num_succ.symm
+    definabilityWith (ih _)
+
+theorem codeIs (c o a b : α) : UniformDef 𝒞 (fun _ (a' : α → ZFSet.{u}) =>
+    CodeIs (a' c) (a' o) (a' a) (a' b)) := by
+  unfold CodeIs; definability
+
+theorem instrAt (w P k o a b : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
+    InstrAt D (a' w) (a' P) (a' k) (a' o) (a' a) (a' b)) := by
+  unfold InstrAt; definability
+
+theorem hasInstr (w P k : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
+    HasInstr D (a' w) (a' P) (a' k)) := by
+  unfold HasInstr; definability
+
+theorem inArg (f k a s : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
+    InArg D (a' f) (a' k) (a' a) (a' s)) := by
+  unfold InArg; definability
+
+theorem genArg (w f k a b s : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
+    GenArg D (a' w) (a' f) (a' k) (a' a) (a' b) (a' s)) := by
+  unfold GenArg; definability
+
+theorem fitsIn (w M d q x s : α) : UniformDef 𝒞 (fun _ (a' : α → ZFSet.{u}) =>
+    FitsIn (a' w) (a' M) (a' d) (a' q) (a' x) (a' s)) := by
+  unfold FitsIn; definability
+
+
+theorem projWith (w M d q S y : α) : UniformDef 𝒞 (fun _ (a : α → ZFSet.{u}) =>
+    ProjWith (a w) (a M) (a d) (a q) (a S) (a y)) :=
+  sepIs y M (fun a x => ∃ s ∈ a S, FitsIn (a w) (a M) (a d) (a q) x s) (by definability)
+
+theorem semDef (w A M f k o a b U : α) : UniformDef 𝒞 (fun D (e : α → ZFSet.{u}) =>
+    SemDef D (e w) (e A) (e M) (e f) (e k) (e o) (e a) (e b) (e U)) := by
+  unfold SemDef
+  refine or (by definability) (or (by definability) (or (and (by definability) ?_)
+    (or (and (by definability) ?_) (by definability))))
+  · exact sepIsD U A (fun D e s => ¬ (InArg D (e f) (e k) (e a) s ∧ InArg D (e f) (e k) (e b) s))
+      (by definability)
+  · exact sepIsD U A (fun D e s => GenArg D (e w) (e f) (e k) (e a) (e b) s) (by definability)
+
+theorem evalStep (w A M P f k U : α) : UniformDef 𝒞 (fun D (a' : α → ZFSet.{u}) =>
+    EvalStep D (a' w) (a' A) (a' M) (a' P) (a' f) (a' k) (a' U)) := by
+  unfold EvalStep; definability
+
+
+theorem evalCert (w A M P k U : α) : UniformDef 𝒞 (fun D (e : α → ZFSet.{u}) =>
+    EvalCert D (e w) (e A) (e M) (e P) (e k) (e U)) :=
+  certified (R := fun D e => EvalStep D (e w) (e A) (e M) (e P)) k U
+    (evalStep (Sum.inl (Sum.inl (Sum.inl w))) (Sum.inl (Sum.inl (Sum.inl A)))
+      (Sum.inl (Sum.inl (Sum.inl M))) (Sum.inl (Sum.inl (Sum.inl P))) _ _ _)
+
+end UniformDef
+
+
+/-- Natural numbers below a given one. -/
+theorem nat_of_le {β : Ordinal.{u}} {k : ℕ} (h : β ≤ k) : ∃ j : ℕ, β = j :=
+  Ordinal.lt_omega0.1 (h.trans_lt (Ordinal.natCast_lt_omega0 k))
+
+theorem Instr.sem_mem {C : ZFClass.{u}} (hC : ModelsZFClass C) (ho : (ZFSet.omega : ZFSet.{u}) ∈ C)
+    {A M : ZFSet.{u}} (hA : A ∈ C) (hM : M ∈ C) {g : ℕ → ZFSet.{u}} (hg : ∀ n, g n ∈ C)
+    (t : Instr) : t.sem A M g ∈ C := by
+  have o := fun n => hC.transitive _ ho _ (natSet_mem_omega n)
+  obtain ⟨m, a, b⟩ := t
+  match m with
+  | 0 => exact hC.satElem ho hA hM hC.empty (Or.inr (Or.inl ⟨_, natSet_mem_omega a, _,
+          natSet_mem_omega b, rfl⟩))
+  | 1 => exact hC.satElem ho hA hM hC.empty (Or.inr (Or.inr (Or.inl ⟨_, natSet_mem_omega a, _,
+          natSet_mem_omega b, rfl⟩)))
+  | 2 =>
+    have := hC.transitiveCollection
+    exact hC.classSep _ (par2 (hg a) (hg b)) hA
+      (fun v => ¬ (v none ∈ v (some 0) ∧ v none ∈ v (some 1))) (by definability)
+  | 3 => exact hC.satElem (U := quantOn A (g b) (natSet a)) ho hA hM
+          (hC.pairing _ (hg b) _ (hg b)) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, ZFSet.mem_pair.2 (Or.inl rfl), _, natSet_mem_omega a, rfl⟩))))))
+  | _ + 4 => exact hC.empty
+
+/-- Programs are evaluated inside every class model of ZF. -/
+theorem ModelsZFClass.evalComputed {C : ZFClass.{u}} (hC : ModelsZFClass C)
+    (ho : (ZFSet.omega : ZFSet.{u}) ∈ C) {A M P : ZFSet.{u}} (hA : A ∈ C) (hM : M ∈ C)
+    (hP : P ∈ C) (k : ℕ) :
+    EvalCert C ZFSet.omega A M P (natSet k) (evalAt A M P k) ∧ evalAt A M P k ∈ C := by
+  have := hC.transitiveCollection
+  obtain ⟨g, v⟩ := hC.recursionTo (F := evalOrd A M P) k
+    (fun α hα => omega_ord_mem hC ho α (hα.trans (Ordinal.natCast_lt_omega0 k).le))
+    _ (par4 ho hA hM hP)
+    (fun D v => EvalCert D (v (some 1)) (v (some 2)) (v (some 3)) (v (some 4)) (v none) (v (some 0)))
+    (UniformDef.evalCert _ _ _ _ _ _)
+    (fun γ hγ w h => by
+      obtain ⟨j, rfl⟩ := nat_of_le hγ.le
+      rw [evalOrd_nat]; exact EvalCert.sound hC.transitive hP h)
+    (fun γ hγ g _ => by
+      obtain ⟨j, rfl⟩ := nat_of_le hγ.le
+      rw [evalOrd_nat]; exact EvalCert.mk' hC.transitive hP g)
+    (fun γ hγ _ ih => by
+      obtain ⟨j, rfl⟩ := nat_of_le hγ
+      rw [evalOrd_nat, evalAt_eq]
+      refine evalFn_ind (· ∈ C) hC.empty fun t => t.sem_mem hC ho hA hM (fun n => ?_)
+      split_ifs with hn
+      · rw [← evalOrd_nat]; exact ih n (Nat.cast_lt.2 hn)
+      · exact hC.empty)
+  rw [evalOrd_nat] at v
+  exact ⟨EvalCert.mk' hC.transitive hP g, v⟩
 
 end ImOdLc
