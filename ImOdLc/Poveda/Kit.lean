@@ -131,14 +131,16 @@ namespace Gates
 variable {T : Poset.{u}} {I : Type u} (Γ : Gates T (Key I) I)
 
 /-- Conditions deciding `q`. -/
-def decides (q : Key I) (b : T.C) : Prop := (∃ i, Γ.alt q i b) ∨ neg (Γ.val q) b
+def decides (q : Key I) (b : T.C) : Prop := (∃ i, Γ.cln q i b) ∨ neg (Γ.val q) b
 
 theorem decides_dense (S : Γ.Sound) (q : Key I) : T.Dense (Γ.decides q) := fun b => by
   rcases decide_dense _ (S.rval q) b with ⟨c, l, h | h⟩
-  · obtain ⟨d, m, i, x⟩ := Reg.exists_of_ex ((S.eq q c).1 h); exact ⟨d, T.trans m l, Or.inl ⟨i, x⟩⟩
+  · obtain ⟨d, m, i, x, y⟩ := Reg.exists_of_ex ((S.eq q c).1 h)
+    obtain ⟨e, n, z⟩ := x d (T.refl d)
+    exact ⟨e, T.trans n (T.trans m l), Or.inl ⟨i, z, (S.rlits q i).mono y n⟩⟩
   · exact ⟨c, l, Or.inr h⟩
 
-def sel (d : I) (q : Key I) (b : T.C) : I := if h : ∃ i, Γ.alt q i b then h.choose else d
+def sel (d : I) (q : Key I) (b : T.C) : I := if h : ∃ i, Γ.cln q i b then h.choose else d
 
 /-- Dependencies mention no new indices. -/
 def Scoped : Prop := ∀ q i, ∀ j ∈ (Γ.lhs q i).2.2 ++ (Γ.rhs q i).2.2, j ∈ q.2 ∨ j = i
@@ -185,7 +187,7 @@ theorem kargs {q : Key I} {p : N.Kp.C} (h : N.avail q p) : ∀ y ∈ kcode q, y 
 variable {Γ}
 
 /-- The kit supports the gates. `hc` embeds the kit into the operations of `N`. -/
-theorem supp (S : Γ.Sound) (sc : Γ.Scoped) (hγ : (#I).ord ≤ N.Θ)
+theorem ksupp (S : Γ.Sound) (sc : Γ.Scoped) (hγ : (#I).ord ≤ N.Θ)
     (hc : ∀ n l, N.c (2 * n) l = kitOps Γ i0 c0 n l) : Γ.Supp N.br N.pres N.avail := by
   have go : ∀ {q : Key I} {p : N.Kp.C} {w : N.Kp.Val}, N.avail q p → Reg w →
       (∀ r, N.Kp.le r p → ∀ b, Γ.decides q b → N.g b r → w r) → w p := fun {q p w} a hw f => by
@@ -198,24 +200,24 @@ theorem supp (S : Γ.Sound) (sc : Γ.Scoped) (hγ : (#I).ord ≤ N.Θ)
   have dep : ∀ {q : Key I} {i j p}, N.avail q p → N.pres i p →
       j ∈ (Γ.lhs q i).2.2 ++ (Γ.rhs q i).2.2 → N.pres j p := fun a h mj =>
     (sc _ _ _ mj).elim (a _) fun e => e ▸ h
-  refine ⟨fun _ _ _ a m i mi => N.up_st m (a i mi), fun a h j mj => dep a h (List.mem_append_left _ mj),
+  refine ⟨fun _ _ _ a m i mi => N.up_st m (a i mi), fun _ _ _ a m => N.up_st m a, fun a h j mj => dep a h (List.mem_append_left _ mj),
     fun a h j mj => dep a h (List.mem_append_right _ mj), fun {q p} a => ?_, fun {q p} a => ?_⟩
   · refine go a (reg_reg _) fun r _ b d gb => d.elim (fun ⟨i, x⟩ => ?_) fun x =>
       disj_right (reg_reg _) (N.L_g gb x)
-    exact disj_left (reg_reg _) (N.L_g gb ((S.eq q b).2 (ex_intro (S.ralt q) i x)))
+    exact disj_left (reg_reg _) (N.L_g gb (S.cln_val (pt_mk (S.oat q i) x.1) x.2))
   · intro p' m' hv
     refine go (fun i mi => N.up_st m' (a i mi)) (reg_reg _) fun r m b d gb => ?_
     rcases d with x | x
-    · have xs : Γ.alt q (Γ.sel i0 q b) b := by
+    · have xs : Γ.cln q (Γ.sel i0 q b) b := by
         unfold Gates.sel; rw [dite_eq_left x]; exact x.choose_spec
-      refine fun s o => ⟨s, N.Kp.refl s, Γ.sel i0 q b, N.up_st o ?_, (reg_reg _).mono (N.L_g gb xs) o⟩
+      refine fun s o => ⟨s, N.Kp.refl s, Γ.sel i0 q b, N.up_st o ?_, (reg_reg _).mono (N.L_g (v := Γ.cln q _) gb xs) o⟩
       refine up_c (Str.isMod r) (2 * (2 * q.1.down + 1)) (Cond.get b :: kcode q) ?_ ?_
         (V_mono (hγ.trans (lt_top _).le) (mem_V_of_code le_rfl _))
       · intro y my
         rcases List.mem_cons.1 my with rfl | my
         exacts [gb.1, N.up_st (N.Kp.trans m m') (N.kargs a y my)]
       · rw [hc]; simp [kitOps, kdec_code, ofC_get, show (2 * q.1.down + 1) / 2 = q.1.down by omega]
-    · exact (L_absurd (v := Γ.val q) (S.rval q) (L_mono (fun b => (S.eq q b).2) ((reg_reg _).mono hv m)) (N.L_g gb x)).elim
+    · exact (L_absurd (v := Γ.val q) (S.rval q) ((reg_reg _).mono hv m) (N.L_g gb x)).elim
 
 end Env
 end
