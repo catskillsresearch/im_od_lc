@@ -157,7 +157,7 @@ theorem inG_mk {c} {b : ZFSet.{u}} (h : b ∈ Str.val c) (hc : Cond k δ.ord b) 
 
 /-- Claim 2.15.2, directedness: two captured conditions have their meet captured. -/
 theorem claim_2_15_2_dir (rc : ∀ X, P.S.IsMod X → ∀ a ∈ X, ∀ b ∈ X, Cond k δ.ord a → Cond k δ.ord b →
-      ∀ l, (∀ y ∈ l, y ∈ X) → OpOn (supp a ∪ supp b) (avoid (supp a ∪ supp b) (meet k a b)) →
+      ∀ l, (∀ y ∈ l, y ∈ X ∧ y ∈ supp a ∪ supp b) → OpOn (supp a ∪ supp b) (avoid (supp a ∪ supp b) (meet k a b)) →
         avoid (supp a ∪ supp b) (meet k a b) l ∈ X)
     (mcl : ∀ X, P.S.IsMod X → ∀ a ∈ X, ∀ b ∈ X, Cond k δ.ord (meet k a b) → meet k a b ∈ X)
     {c} {a b : ZFSet.{u}} (ha : InG k P.S a c) (hb : InG k P.S b c) :
@@ -174,7 +174,7 @@ theorem claim_2_15_2_dir (rc : ∀ X, P.S.IsMod X → ∀ a ∈ X, ∀ b ∈ X, 
     obtain ⟨g1, g2⟩ := avoid_spec ZFSet.sep_subset n
     refine g2 ⟨z, hz, fun l hl => ?_⟩
     exact ZFSet.mem_inter.2 ⟨rc _ (Str.isMod c) a ha.1 b hb.1 ca cb l
-      (fun y m => (ZFSet.mem_inter.1 (hl y m)).1) g1, g1 l fun y m => (ZFSet.mem_inter.1 (hl y m)).2⟩
+      (fun y m => ZFSet.mem_inter.1 (hl y m)) g1, g1 l fun y m => (ZFSet.mem_inter.1 (hl y m)).2⟩
   obtain ⟨cm, la, lb⟩ := meet_cond P.inacc ca cb hs
   obtain ⟨x, hx⟩ := nonempty_of_supp ca.2.1.1
   obtain ⟨_, e⟩ := hs.stat ⟨x, ZFSet.mem_union.2 (Or.inl hx)⟩
@@ -199,14 +199,16 @@ end Setup
 namespace Cov
 variable {δ : Cardinal.{u}}
 
-/-- Lemma 2.14 for the full tower: `δ ⊆ 𝒳`, hence `δ̄ = δ`. This uses that submodels
-include all members of the small sets they contain. -/
-theorem lemma_2_14_full (P : Cov .full δ)
-    (inc : ∀ X, P.S.IsMod X → ∀ y ∈ X, y ∈ small δ (V P.Θ) → y ⊆ X) {x : ZFSet.{u}}
-    (hx : x ∈ V δ.ord) : P.S.poset.Dense (InX P.S x) := fun a => by
-  obtain ⟨c, hc, y, y1, y2, y3⟩ := P.cover (V_mono P.above.le hx) a
-  exact ⟨c, hc, inc _ (Str.isMod c) y y1 y2 y3⟩
-
+/-- Lemma 2.14 for the full tower: for every family of fewer than `δ` many ordinals below
+`δ`, densely the model has an ordinal above each of them. Together with Corollary 2.13 and
+the regularity of `δ`, this is the content of `δ̄ = δ`. -/
+theorem lemma_2_14_full (P : Cov .full δ) {ι : Type u} (hι : #ι < δ) (α : ι → Ordinal.{u})
+    (hα : ∀ i, α i < δ.ord) :
+    P.S.poset.Dense fun c => ∀ i, ∃ β, α i ≤ β ∧ β < δ.ord ∧ β.toZFSet ∈ Str.val c :=
+  have hdc : P.S.poset.DirectedClosed δ := by
+    have := P.S.directedClosed; rwa [show P.S.μ = δ from P.hSμ] at this
+  hdc.inter_dense hι _
+    (fun i => P.unbounded (hα i)) fun _ _ _ ⟨β, h1, h2, h3⟩ l => ⟨β, h1, h2, P.mem_stays l h3⟩
 /-- Lemma 2.14 for the countable tower: every proper initial segment of `𝒳 ∩ δ` is
 countable and already determined by one condition, while `𝒳 ∩ δ` is unbounded in `δ`. -/
 theorem lemma_2_14_countable (P : Cov .countable δ) {α : Ordinal.{u}} (hα : α < δ.ord) :

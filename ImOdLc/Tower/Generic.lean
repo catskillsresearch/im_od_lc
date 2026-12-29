@@ -70,17 +70,6 @@ theorem part_split {a : ZFSet.{u}} (ha : Stationary a) (Q : ZFSet.{u} → Prop) 
   · exact a2 ⟨z, ZFSet.mem_sep.2 ⟨hz, q⟩, hc 0⟩
   · exact b2 ⟨z, ZFSet.mem_sep.2 ⟨hz, q⟩, hc 1⟩
 
-/-- A representative of an element of the generic ultrapower. -/
-structure Rep where
-  dom : ZFSet.{u}
-  f : ZFSet.{u} → ZFSet.{u}
-
-/-- Value of a representative at a point over a stronger condition. -/
-def Rep.at (r : Rep.{u}) (z : ZFSet.{u}) : ZFSet.{u} := r.f (z ∩ supp r.dom)
-
-/-- Constant representative. -/
-def Rep.const (a x : ZFSet.{u}) : Rep.{u} := ⟨a, fun _ => x⟩
-
 theorem tle {a b : (tower k δ).C} : (tower k δ).le a b ↔ Le (Cond.get a) (Cond.get b) := Iff.rfl
 theorem tcond (a : (tower k δ).C) : Cond k δ (Cond.get a) := a.2
 
@@ -132,7 +121,6 @@ theorem holds_iff {s : ZFSet.{u}} {Q : ZFSet.{u} → Prop} (h : Det s Q) {c : (t
       exact ⟨f, lf, fun z hz => (ZFSet.mem_sep.1 (show z ∈ res (Cond.get d) Q from e ▸ hz)).2⟩
     · exfalso; apply n
       have hsd : s ⊆ supp (Cond.get d) := fun _ m => (tle.1 l).1 (hs m)
-      obtain ⟨cd, ld⟩ := hp.cond (tcond d)
       obtain ⟨st, es⟩ := StationaryIn.stat hp (nonempty_of_supp (tcond d).2.1.1)
       refine (st.proj (X := supp (Cond.get c)) (by show _ ⊆ ZFSet.sUnion _; rw [es]; exact (tle.1 l).1)).mono (fun w hw => ?_)
         res_sub
@@ -171,7 +159,7 @@ theorem holds_imp {c : (tower k δ).C} (Q R : ZFSet.{u} → Prop) (hQ : Det (sup
   constructor
   · intro h
     refine (holds_iff hI incl_refl).2 fun hp => ?_
-    obtain ⟨d, l, hd, m⟩ := select (Q := fun z => ¬ (Q z → R z)) (fun z => not_congr (hI z)) hp
+    obtain ⟨d, l, _, m⟩ := select (Q := fun z => ¬ (Q z → R z)) (fun z => not_congr (hI z)) hp
     have hq : holds k δ Q d := holds_intro hQ (le_supp l) fun z hz =>
       (not_imp.1 (m z hz).2).1
     obtain ⟨z, hz, r⟩ := not_both_parts (hR.up (le_supp l)) (h d l hq)
