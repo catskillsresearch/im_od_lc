@@ -5,6 +5,8 @@ public import ImOdLc.Cardinals
 public import ImOdLc.CumulativeHierarchy
 public import ImOdLc.FirstOrder
 public import ImOdLc.LargeCardinals
+public import ImOdLc.InfinitaryLogic
+public import ImOdLc.StronglyCompactLogic
 public import ImOdLc.Mostowski
 public import ImOdLc.Ultrapower
 public import ImOdLc.Constructible

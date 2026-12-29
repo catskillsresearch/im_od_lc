@@ -22,6 +22,8 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
 - [ImOdLc/CumulativeHierarchy.lean](ImOdLc/CumulativeHierarchy.lean): the cumulative hierarchy and models of Zermelo set theory with choice, including V_(ω + ω).
 - [ImOdLc/FirstOrder.lean](ImOdLc/FirstOrder.lean): first-order set theory, satisfaction, elementary embeddings, and definable subsets.
 - [ImOdLc/LargeCardinals.lean](ImOdLc/LargeCardinals.lean): strongly inaccessible, Mahlo, measurable, strongly compact, supercompact, extendible, and exacting cardinals. If κ is strongly inaccessible, then V_κ models ZFC.
+- [ImOdLc/InfinitaryLogic.lean](ImOdLc/InfinitaryLogic.lean): syntax and semantics of the infinitary logic `L_{κ,κ}`, and Łoś's theorem for ultraproducts by κ-complete ultrafilters.
+- [ImOdLc/StronglyCompactLogic.lean](ImOdLc/StronglyCompactLogic.lean): an uncountable cardinal is strongly compact if and only if every κ-satisfiable theory of `L_{κ,κ}` sentences is satisfiable (`isStronglyCompact_iff_lkkCompact`). Strongly compact cardinals are regular.
 - [ImOdLc/Mostowski.lean](ImOdLc/Mostowski.lean): the Mostowski collapse lemma.
 - [ImOdLc/Ultrapower.lean](ImOdLc/Ultrapower.lean): set-sized ultrapowers, Łoś's theorem, well-foundedness and extensionality, and the elementary embedding into the Mostowski collapse with critical point a measurable cardinal.
 - [ImOdLc/Constructible.lean](ImOdLc/Constructible.lean): the definable power set, Gödel's constructible hierarchy, closure properties of L, reflection for continuous hierarchies, and an external canonical well-ordering of L.
