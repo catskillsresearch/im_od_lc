@@ -1,6 +1,6 @@
 # Dependency pins
 
-topology-by-example (condensation import closure)
+topology-by-example (GCH import closure)
   path:   vendor/topology-by-example (built as root lean_lib TopologyByExample, srcDir; not a path require)
   url:    https://github.com/DRMacIver/topology-by-example.git
   commit: ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
@@ -10,10 +10,10 @@ topology-by-example (condensation import closure)
   toolchain here:     leanprover/lean4:v4.36.0-rc2
   note: >-
     Sparse copy of the transitive import closure of
-    lean/TopologyByExample/Forcing/Constructible/Condensation.lean
-    (33 Lean files). GCH, Diamond, CondensationHull and the rest of the
-    upstream tree are not included. Module paths are unchanged so imports
-    remain TopologyByExample.Forcing.*.
+    lean/TopologyByExample/Forcing/Constructible/GCH.lean
+    (55 Lean files). Diamond, DiamondStar and the rest of the upstream
+    tree are not included. Module paths are unchanged so imports remain
+    TopologyByExample.Forcing.*.
 
 mathlib
   url:    https://github.com/leanprover-community/mathlib4
