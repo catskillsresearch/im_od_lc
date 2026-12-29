@@ -1,0 +1,42 @@
+name = "BerkeleyCanonical"
+version = "0.1.0"
+keywords = ["math", "set theory", "inner models", "HOD"]
+defaultTargets = ["BerkeleyCanonical"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+# Isolated build on Lean/Mathlib v4.37.0-rc1, requiring The-Anh Vu-Le's
+# libraries at the commits named in the task. Drop this file if the root
+# upgrade vendors the same libraries.
+[[require]]
+name = "UltimateL"
+git = "https://github.com/vltanh/lean4-ultimate-l"
+rev = "5140b5652aa268713be5d0e2404a833078ec1046"
+
+[[require]]
+name = "SetModel"
+git = "https://github.com/vltanh/lean4-set-model"
+rev = "4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30"
+
+[[require]]
+name = "DerivedModel"
+git = "https://github.com/vltanh/lean4-steel2009"
+rev = "ccfb972cc40da8130a08e8a6a4b03bd5ccec3346"
+
+[[require]]
+name = "Woodin2019"
+git = "https://github.com/vltanh/lean4-woodin2019"
+rev = "baa334b3f5783eadd9afcbadf64618d513ec0785"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "BerkeleyCanonical"
+globs = ["BerkeleyCanonical", "BerkeleyCanonical.+"]
