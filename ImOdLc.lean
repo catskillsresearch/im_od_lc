@@ -27,5 +27,6 @@ public import ImOdLc.PartialEmbeddings
 public import ImOdLc.Kunen
 public import ImOdLc.Relativization
 public import ImOdLc.ParamOD
+public import ImOdLc.InternalEmbeddings
 
 @[expose] public section
