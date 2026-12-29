@@ -36,6 +36,7 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
 - [ImOdLc/AbsoluteConstructibility.lean](ImOdLc/AbsoluteConstructibility.lean): first-order definitions of `Def` and of `L_α`, which are absolute for class models of ZF, and the minimality of L (`L_minimal`).
 - [ImOdLc/ScottTheorem.lean](ImOdLc/ScottTheorem.lean): **Scott's theorem** (`scott_1961`): if a measurable cardinal exists, then V ≠ L. The domain of the ultrapower is a stage V_θ in which L is computed internally.
 - [ImOdLc/Condensation.lean](ImOdLc/Condensation.lean): absoluteness of basic set operations and of the computation of L for stages L_α, and the Condensation lemma (`condensation`) for stages that compute their own initial segments, which occur arbitrarily high in L.
+- [ImOdLc/MacIverCondensation.lean](ImOdLc/MacIverCondensation.lean): identification of this repository's hierarchy with David R. MacIver's `lStage`, and the general condensation theorem (`condensation_limit`) that the Mostowski collapse of a nonempty elementary substructure of a limit stage `L_λ` with `ω < λ` is some `L_β` with `β ≤ λ`. The imported development is vendored under [`vendor/topology-by-example/`](vendor/topology-by-example/) from [DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example). GCH is not included.
 - [ImOdLc/FormulaCodes.lean](ImOdLc/FormulaCodes.lean): formulas coded as finite programs that are themselves sets, with an evaluator that runs inside any class model of ZF.
 - [ImOdLc/CodeOrder.lean](ImOdLc/CodeOrder.lean): a lexicographic well-ordering of coded descriptions and the induced well-ordering of the sets they describe.
 - [ImOdLc/OrdinalNames.lean](ImOdLc/OrdinalNames.lean): first-order definability of ordinal definability, a definable well-ordering of OD by (stage, parameters, formula code), and an enumeration of OD by pairs of ordinals.
@@ -64,6 +65,8 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
 - [ImOdLc/Stubs/](ImOdLc/Stubs/): `sorry` placeholders for Lemma 2.17 and for cited results without an available proof.
 
 The internal well-orderings used for choice in L and HOD follow the standard scheme of comparing ranks and then the least defining parameters and formula codes. They are distinct from the external orderings `LOrder` and `ODOrder`. GCH in L is not formalized.
+
+David R. MacIver's condensation development is used with thanks. The vendored Lean files keep his copyright and the notes that they were written by Gemini or Claude under his direction. See [`NOTICE`](NOTICE), [`PROVENANCE.md`](PROVENANCE.md) and [`vendor/`](vendor/).
 
 In the exacting-cardinal development, stages in C^(n) are replaced by stages that reflect the specific formulas used, and embeddings have domain and codomain in the same stage. Of Proposition 2.2 only the second claim, about countable sequences in λ, is formalized.
 

@@ -10,6 +10,9 @@ import sys
 
 STUBS = "ImOdLc/Stubs/"
 ROOT = "ImOdLc.lean"
+# Frozen vendored Lean (see vendor/FROZEN.txt). Keep the module-format
+# exception scoped to this tree; still reject `sorry` there.
+VENDOR = "vendor/"
 
 
 def strip(src):
@@ -53,21 +56,22 @@ def sources():
                            capture_output=True, text=True).stdout.split()
     for f in files:
         src = open(f, encoding="utf-8").read()
-        if not re.match(r"module\b", src):
+        vendored = f.startswith(VENDOR)
+        if not vendored and not re.match(r"module\b", src):
             errs.append(f"{f}: file must start with `module`")
         lines = strip(src).splitlines()
         body = []
         for k, line in enumerate(lines, 1):
             m = IMPORT.match(line)
             if m:
-                if "public" not in m.group(1).split():
+                if not vendored and "public" not in m.group(1).split():
                     errs.append(f"{f}:{k}: imports must be `public import`")
                 continue
             if line.strip() and line.strip() != "module":
                 body.append(line)
             if not f.startswith(STUBS) and SORRY.search(line):
                 errs.append(f"{f}:{k}: `sorry` is only allowed in {STUBS}")
-        if not any(re.search(r"(^|\s)public\s+section\b", l) for l in lines):
+        if not vendored and not any(re.search(r"(^|\s)public\s+section\b", l) for l in lines):
             if not (f == ROOT and not body):
                 errs.append(f"{f}: missing `public section`")
     return errs
@@ -81,6 +85,10 @@ def log(path):
             continue
         msg = m.group(1)
         if re.match(r"(?:\./)?" + re.escape(STUBS) + r"[^:]*:\d+:\d+: declaration uses ['`]sorry['`]", msg):
+            continue
+        # Frozen vendor sources keep upstream warning behaviour; linters are
+        # silenced on the TopologyByExample lean_lib (lakefile.toml).
+        if re.search(r"(?:\./)?" + re.escape(VENDOR), msg):
             continue
         errs.append(line.rstrip())
     return errs
