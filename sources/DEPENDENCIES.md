@@ -83,7 +83,7 @@ statement about the actual V. Forcing only over countable transitive models woul
 `forcing_theorem` (`Forcing/Truth.lean`) is the generic-filter form, relative to a family D of names and a filter
 meeting the decisions and witnesses that D requires. It is not derived from a concrete countable ground model.
 
-The intended treatment of later lemmas about `X* ∪ K` is the same: "for generic K" becomes density and forcing
+Statements about the generic structure of self-generic models are treated the same way, as density and forcing
 statements in `Str.poset`. `Tower.Measure` replaces supercompactness embeddings by Łoś-style measure arguments.
 
 ### Status of the Poveda formalization
@@ -95,26 +95,49 @@ Done:
   normal measures on P_δ(X).
 - Definition 2.4 and δ_X (`Str`, `dlt`, `EndExt`), Lemma 2.6 with Claims 2.6.1 and 2.6.2 (`Pair.projection`,
   `Pair.claim_2_6_1`, `Pair.std`), Lemma 2.7 (`Str.directedClosed`), Lemma 2.12 (`covering_open`,
-  `covering_dense`).
+  `covering_dense`, and `covering_gen` for both towers).
+- `Poveda/Capturing.lean`: Lemma 2.8 (`Setup.capturing`) with Claims 2.8.1 and 2.8.2, Corollary 2.9
+  (`Setup.selfGeneric`), for both towers.
+- `Poveda/Genericity.lean`: Corollary 2.13 (`Cov.unbounded`); the content of the computation of δ̄ in Lemma 2.14
+  (`Cov.lemma_2_14_full`, `Cov.lemma_2_14_countable`); Claims 2.15.2 and 2.15.3.
+- `Tower/Generic.lean`: Boolean-valued Łoś theorem for generic ultrapowers `Ult(D, G)` (`ulos`).
+- `Poveda/Representation.lean`: Claim 2.17.2, preservation of ∈_G and =_G by k_G (`kG_rel`) and surjectivity for
+  the full tower (`Cov.kG_surj_full`).
+- `Poveda/Algebra.lean`: a concrete algebra discharging every closure requirement of `Setup`, `Cov` and the
+  lemmas above (`concrete`, `concrete_directed`, `concrete_surj`, `exists_concrete`).
 
 Deviations:
 - The algebras of Notation 2.3 are given by countably many Skolem operations. Submodels are the sets closed under
   them (each is elementary in `(V_θ, ∈)`). The "definable function g(u) = t(x⃗, u)" is produced by explicit
   quoting operations stratified by nesting level (`Exp`), and tables are stored as subsets of a stage V_ρ.
 - Conditions of Q_<δ consist of at most countable sets (`P_ω₁` convention).
-- Lemma 2.12 is stated for models of size < δ. The paper's argument uses `|X| < δ` and `P_δ(V_Θ)`; it is not
-  adapted to countable models. The measure argument is run below δ_X directly rather than on all of V_δ.
+- The measure argument of Lemma 2.12 is run below δ_X directly rather than on all of V_δ.
+- Claim 2.8.1 is the same supercompactness argument, run pointwise over the measure instead of with a collapsed
+  embedding k. Inner models are sets closed under table application and tupling rather than elementary
+  submodels of V_{δ+1}. Lemma 2.8 holds for predense sets. For the full tower the witness N in goodness is not
+  size-bounded, and a witness of size < δ is cut out below an ordinal above b.rank and δ_X.
+- `G` and the representatives of Lemma 2.17 are handled in uncollapsed coordinates. Claim 2.15.1 and the clause
+  of Lemma 2.14 about the collapsed X_* have no counterpart there. In place of δ̄ = δ, arbitrarily long (below δ)
+  families of lower bounds are met by one condition; in place of δ̄ = ω₁, initial segments of 𝒳 ∩ δ are countable
+  and fixed by one condition while 𝒳 ∩ δ is unbounded.
+- In Claim 2.17.2 the relation set is read on the fixed support of the meet, and the enumeration of the covering
+  set is canonical. The long sequence of ordinals needed for the order-type coding is built explicitly.
 
-No `sorry` stubs and no hypothesis structures have been added.
+No `sorry` stubs and no hypothesis structures for unproved results have been added. The structures `Setup` and
+`Cov` and the closure parameters of individual lemmas describe the chosen algebra and are discharged in
+`Poveda/Algebra.lean`.
 
-Next steps, in order:
-1. Lemma 2.8 via `Measure` on V_{δ+1} in place of the embedding k (claim 2.8.2 is an instance of `Exp.trace`),
-   Corollary 2.9 and 2.13 as density statements, then Lemmas 2.14–2.15.
-2. Generic ultrapowers in the forcing semantics (Boolean-valued Łoś), two-step iteration and projections.
-3. Lemma 2.17 and Theorem 2.1. These need a localization of the tower and the full model `X̄[G]` inside the
-   forcing relation. Very large.
-4. Lemma 3.3 and the tree characterization of Theorem 3.2; absoluteness of well-foundedness is easy.
-5. Theorems 3.4, 3.7, Corollary 3.8.
+Remaining, in order:
+1. Claim 2.17.2 surjectivity for Q_<δ and Subclaim 2.17.2.1 (measurable cardinals unbounded below δ, splitting
+   into disjoint stationary sets, the chain of models of length μ).
+2. A canonical bounded family of names for V_ρ in an extension, and a Π2 characterization in those terms that
+   matches `Box`. A two-step iteration or projections beyond Lemma 2.6 only as required.
+3. Claims 2.17.1, 2.17.3, 2.17.4 (the equality (Υ)) inside the forcing relation: simulate the tower extension
+   over the induced filter, recover the small generic H from the range of j, and compare with the names of the
+   closed poset. This is the main obstacle and is part of Poveda's own argument, so it was not assumed.
+4. Theorem 2.1, following §2.1.
+5. Lemma 3.3 and the tree characterization of Theorem 3.2; absoluteness of well-foundedness is easy.
+6. Theorems 3.4, 3.7, Corollary 3.8.
 
 External results for later passes (none is assumed anywhere yet):
 | Result | Where | Proof in local sources? |
