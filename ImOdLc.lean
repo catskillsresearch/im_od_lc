@@ -41,5 +41,6 @@ public import ImOdLc.Tower.Measure
 public import ImOdLc.Poveda.Forcing
 public import ImOdLc.Poveda.Capturing
 public import ImOdLc.Poveda.Genericity
+public import ImOdLc.Tower.Generic
 
 @[expose] public section
