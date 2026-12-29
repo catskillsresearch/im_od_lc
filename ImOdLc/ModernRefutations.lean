@@ -7,7 +7,8 @@ public import Mathlib.Topology.Baire.BaireMeasurable
 # Statements of recent results on inner models and large cardinals
 
 This file states results from Aguilera–Bagaria–Lücke (2024), Poveda (2026), and the
-Berkeley Inner Model Theory Group (2026) as propositions. These statements are not proved here.
+Berkeley Inner Model Theory Group (2026) as propositions. The exacting-cardinal statements
+are proved in `ImOdLc.ExactingTheorem`; the others are not proved here.
 -/
 
 @[expose] public section
@@ -84,7 +85,8 @@ def ODWith (Γ : ZFClass.{u}) : ZFClass.{u} :=
     x ∈ (V α : ZFSet.{u}) ∧
     ∀ y : ↥(V α : ZFSet.{u}), Satisfies (V α) φ (assign y a) ↔ y.1 = x}
 
-/-- Hereditarily ordinal definable sets with parameters in Γ. -/
+/-- Hereditarily ordinal definable sets with parameters in Γ. `ODWith` and `HODWith` are the
+classes OD_Γ and HOD_Γ of Section 2.4 of Aguilera–Bagaria–Lücke. -/
 def HODWith (Γ : ZFClass.{u}) : ZFClass.{u} :=
   {x | ZFSet.Hereditarily (fun y => y ∈ ODWith Γ) x}
 

@@ -22,17 +22,20 @@ arXiv:2411.11568 (ABL) and arXiv:2612.36019 (Poveda), confirmed on arxiv.org.
 
 Kunen's inconsistency theorem (used by ABL Theorem 2.10): K. Kunen, *Elementary embeddings and infinitary
 combinatorics*, JSL 36 (1971), 407–413, is closed access. A free proof is in `zapletal1996_kunen_inconsistency.pdf`
-(J. Zapletal, *A new proof of Kunen's inconsistency*, Proc. AMS 124 (1996)).
+(J. Zapletal, *A new proof of Kunen's inconsistency*, Proc. AMS 124 (1996)). Zapletal's proof uses a fact of
+Shelah on scales cited without proof, so `kunen_inconsistency` in `ImOdLc/Kunen.lean` instead follows Kunen's
+ω-Jónsson argument in the self-contained Galvin–Prikry subalgebra form.
 
 ## Phase III.1: Aguilera–Bagaria–Lücke, Theorem 2.10 (exacting cardinal ⇒ V ≠ HOD)
 
-Source: `aguilera_bagaria_lucke2024_exacting.pdf`.
+Source: `aguilera_bagaria_lucke2024_exacting.pdf`. Proved in `ImOdLc/ExactingTheorem.lean` as
+`exactingRegularInHODWith` and `exactingImpliesNotHOD`, with no `sorry` and no additional hypotheses.
 
 | Where | Key | Cited result | Local file |
 | --- | --- | --- | --- |
-| Before Prop. 2.2; proof of Lemma 2.3; after Def. 2.4; proof of Thm. 2.10 | (none; "Kunen's inconsistency theorem") | No nontrivial elementary j : V → V; critical sequence of j : X → V_ζ with V_λ ⊆ X has supremum λ | Original (Kunen 1971) not free; proof in `zapletal1996_kunen_inconsistency.pdf` |
-| Proof of Thm. 2.10 | (none) | Critical sequence, C^(n) (Σ_n-correct cardinals), HOD_{V_λ}, HOD_{x}: defined or standard in the paper; no external citation | — |
-| Proof of Thm. 2.10 | (none) | Σ_2-definable canonical well-ordering of HOD_{x}: used without citation (standard; cf. Myhill–Scott) | Myhill–Scott 1971 not free; formalized in `OrdinalNames.lean`/`HODModel.lean` |
+| Before Prop. 2.2; proof of Lemma 2.3; after Def. 2.4; proof of Thm. 2.10 | (none; "Kunen's inconsistency theorem") | No nontrivial elementary j : V → V; critical sequence of j : X → V_ζ with V_λ ⊆ X has supremum λ | Original (Kunen 1971) not free; alternative proof in `zapletal1996_kunen_inconsistency.pdf`. Formalized as `kunen_inconsistency` and `ExactEmb.critSup_eq` |
+| Proof of Thm. 2.10 | (none) | Critical sequence, C^(n) (Σ_n-correct cardinals), HOD_{V_λ}, HOD_{x}: defined or standard in the paper; no external citation | — (formalized in `CriticalSequence.lean`, `PartialEmbeddings.lean`, `ParamOD.lean`; reflection of specific formulas replaces C^(n)) |
+| Proof of Thm. 2.10 | (none) | Σ_2-definable canonical well-ordering of HOD_{x}: used without citation (standard; cf. Myhill–Scott) | Myhill–Scott 1971 not free; formalized as `hodWithOrder` in `ParamOD.lean`, building on `OrdinalNames.lean`/`HODModel.lean` |
 | §2 opening | [30] | Kanamori, background | Book, not downloaded |
 | Def. 2.1 | [8] | Definition of n-exact embeddings (Bagaria–Lücke, *Huge reflection*) | Not needed: definition is restated in the paper |
 | §2.1 | [29] | Rank-Berkeley cardinals (Goldberg–Schlutzenberg), motivational | Not needed for Thm. 2.10 |
@@ -40,6 +43,12 @@ Source: `aguilera_bagaria_lucke2024_exacting.pdf`.
 Internal prerequisites: Prop. 2.2, Lemma 2.3, Def. 2.4, Cor. 2.5. V ≠ HOD follows from Thm. 2.10 because
 exacting λ has countable cofinality in V (after Def. 2.4) but is regular in HOD_{V_λ}, and V = HOD implies
 HOD_{V_λ} = V.
+
+Status: Lemma 2.3 (`lemma_two_three`), Def. 2.4 and the countable cofinality remark (`IsExacting`,
+`IsExacting.cofinality`), Cor. 2.5 (`corollary_two_five`) and the restriction to an embedding V_λ → V_λ
+(`ExactEmb.exists_rankEmb`) are formalized. For Prop. 2.2 only the claim that X omits some countable sequence
+from λ is formalized (`ExactEmb.not_seqs_subset`); the claim λ⁺ ⊈ X, proved in the paper by splitting into
+stationary sets, is not needed for Thm. 2.10 and is not formalized.
 
 ## Phase III.2: Poveda, failure of the Ultimate-L conjecture
 

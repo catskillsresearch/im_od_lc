@@ -37,9 +37,19 @@ The development uses only Lean's standard axioms `propext`, `Classical.choice`, 
 - [ImOdLc/OrdinalNames.lean](ImOdLc/OrdinalNames.lean): first-order definability of ordinal definability, a definable well-ordering of OD by (stage, parameters, formula code), and an enumeration of OD by pairs of ordinals.
 - [ImOdLc/HODModel.lean](ImOdLc/HODModel.lean): closure of OD and HOD under pairing and power sets, Separation and Replacement in HOD, and **Myhill–Scott's theorem** (`HOD_modelsZFC`) that HOD satisfies ZFC, with choice functions inside HOD.
 - [ImOdLc/ConstructibleOrder.lean](ImOdLc/ConstructibleOrder.lean): a recursively defined well-ordering on each L_α that is itself a set in L, `L_subset_OD`, `L_subset_HOD`, internal choice in L, and `L_modelsZFC`.
-- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions (without proofs), of the results of Aguilera–Bagaria–Lücke on exacting cardinals, Poveda on Ultimate-L, and the Berkeley Inner Model Theory Group on the HOD Conjecture. Notions involving forcing or provability are supplied as parameters.
+- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions, of the results of Aguilera–Bagaria–Lücke on exacting cardinals (proved in `ExactingTheorem.lean`), Poveda on Ultimate-L, and the Berkeley Inner Model Theory Group on the HOD Conjecture. The latter two are not proved, and notions involving forcing or provability are supplied as parameters.
+- [ImOdLc/PartialEmbeddings.lean](ImOdLc/PartialEmbeddings.lean): elementary embeddings `j : X → M` from possibly nontransitive elementary substructures, and reflection of finitely many definable relations to one stage V_ζ.
+- [ImOdLc/Kunen.lean](ImOdLc/Kunen.lean): **Kunen's inconsistency** (`kunen_inconsistency`) for embeddings of substructures, via an ω-Jónsson algebra in the Galvin–Prikry form.
+- [ImOdLc/Relativization.lean](ImOdLc/Relativization.lean): relativization of formulas to a set and restriction of embeddings to a fixed set.
+- [ImOdLc/ParamOD.lean](ImOdLc/ParamOD.lean): first-order definitions of OD_{x} and HOD_{x} and a definable well-ordering of HOD_{x} (`hodWithOrder`).
+- [ImOdLc/InternalEmbeddings.lean](ImOdLc/InternalEmbeddings.lean): a first-order characterization of elementary embeddings from elementary substructures.
+- [ImOdLc/CriticalSequence.lean](ImOdLc/CriticalSequence.lean): critical sequences of exact embeddings. By Kunen's inconsistency λ is the supremum of the critical sequence (`ExactEmb.critSup_eq`) and has countable cofinality.
+- [ImOdLc/ExactingLifting.lean](ImOdLc/ExactingLifting.lean): lifting of the critical point (Aguilera–Bagaria–Lücke, Lemma 2.3 and Corollary 2.5).
+- [ImOdLc/ExactingTheorem.lean](ImOdLc/ExactingTheorem.lean): **exacting cardinals and HOD** (Aguilera–Bagaria–Lücke, Theorem 2.10): an exacting cardinal λ is regular in HOD_{V_λ} (`exactingRegularInHODWith`), so an exacting cardinal implies V ≠ HOD (`exactingImpliesNotHOD`).
 
 The internal well-orderings used for choice in L and HOD follow the standard scheme of comparing ranks and then the least defining parameters and formula codes. They are distinct from the external orderings `LOrder` and `ODOrder`. GCH in L is not formalized.
+
+In the exacting-cardinal development, stages in C^(n) are replaced by stages that reflect the specific formulas used, and embeddings have domain and codomain in the same stage. Of Proposition 2.2 only the second claim, about countable sequences in λ, is formalized.
 
 ## References
 
