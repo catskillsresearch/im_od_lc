@@ -17,5 +17,6 @@ public import ImOdLc.OrdinalDefinable
 public import ImOdLc.ModernRefutations
 public import ImOdLc.AbsoluteConstructibility
 public import ImOdLc.ScottTheorem
+public import ImOdLc.Condensation
 
 @[expose] public section
