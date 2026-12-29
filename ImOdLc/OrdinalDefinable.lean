@@ -644,7 +644,7 @@ theorem HOD_pair_of_common_stage {α : Ordinal.{u}} (hα : IsLimitOrd α)
 
 /-- The full power set of an ordinal definable set is ordinal definable whenever it belongs
 to the stage at which the set is defined. -/
-theorem OD_powerset {α : Ordinal.{u}} {x : ZFSet.{u}} (hx : IsODAt α x)
+theorem OD_powerset_of_stage {α : Ordinal.{u}} {x : ZFSet.{u}} (hx : IsODAt α x)
     (hp : ZFSet.powerset x ∈ (V α : ZFSet.{u})) : ZFSet.powerset x ∈ OD := by
   refine ⟨α, hx.unary powerFormula _ hp ?_⟩
   intro y z hz
