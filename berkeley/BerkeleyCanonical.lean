@@ -1,10 +1,10 @@
 module
 
 public import BerkeleyCanonical.Clubs
+public import BerkeleyCanonical.Rank
 public import BerkeleyCanonical.Canonical
-public import BerkeleyCanonical.Model
 public import BerkeleyCanonical.Covering
-public import BerkeleyCanonical.Hypotheses
+public import BerkeleyCanonical.Woodin227
 public import BerkeleyCanonical.Endgame
 
 @[expose] public section

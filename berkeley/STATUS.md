@@ -2,9 +2,7 @@
 
 This directory is part of the root Lean 4.37.0-rc1 build, as the library `BerkeleyCanonical`.
 It follows the December 28, 2026 text of the Berkeley Inner Model Theory Group, *A canonical
-model of set theory*. The December 27 copy in `sources/berkeley2026_canonical_model.pdf` is
-retained because the older `ImOdLc/Berkeley` skeleton still follows that numbering. The root
-upgrade that pins Vu-Le's libraries has landed, so the temporary isolated lakefile was dropped.
+model of set theory*.
 
 Libraries of The-Anh Vu-Le, Apache-2.0:
 
@@ -13,62 +11,56 @@ Libraries of The-Anh Vu-Le, Apache-2.0:
 * [lean4-steel2009](https://github.com/vltanh/lean4-steel2009) at `ccfb972c`
 * [lean4-woodin2019](https://github.com/vltanh/lean4-woodin2019) at `baa334b3`
 
-Woodin's *Suitable extender models I* is paywalled. Substitutes:
+No `sorry` and no new axioms. Placeholder theorems and unfaithful named hypotheses from the
+previous revision have been removed.
 
-* John Spoerl, *Cardinals Beyond Choice and the HOD-Dichotomy*, 2020
-* Toshimichi Usuba, *Choiceless Löwenheim–Skolem property and uniform definability of grounds*, 2021, Corollary 2
-* Aguilera–Bagaria–Lücke, *Large cardinals, structural reflection, and the HOD Conjecture*, 2024, Theorem 6.6
-* Gabriel Goldberg, *Even ordinals and the Kunen inconsistency*, arXiv:2006.01084, Theorem 6.18
-
-No `sorry` and no new axioms. Unproved steps are named hypotheses. A conditional theorem is
-labelled as conditional.
-
-## Numbered results
+## Definitions
 
 | Paper | Lean name | State |
 | --- | --- | --- |
-| Def. 2.1, functions | `IsGFn`, `Below`, `KCanonFn`, `CanonFn` | defined |
-| Def. 2.1, sets | `KCanon`, `Canon`, `C` | defined |
-| Def. 2.2 | `N`, `NPart`, `Fset`, `Fvec` | defined, equivalent form `⋃_η L(C_η)[F_η]` |
-| Def. 2.12 | not yet | remaining |
 | Club filter on `P_{ω₁}(X)` | `Club`, `ClubOn`, `exists_closed_countable` | proved |
-| `∅` is `κ`-canonical | `kcanon_empty` | proved |
-| `∅ ∈ C_η` if a supercompact exists | `empty_mem_C` | proved |
-| every ordinal belongs to `N` | `N.ord` | proved |
-| `C_η ∈ N` | `C_mem_N` | proved |
-| 2.3–2.32 | — | remaining |
-| 3.1–3.5 | — | remaining |
-| 3.6 | `theorem_3_6` | proved from Woodin 2019, Theorem 6.26 |
-| 3.7 | `Theorem37` | hypothesis |
-| 3.8–3.9 | — | remaining; 3.8 is Hamkins uniqueness |
-| 3.10 | `Theorem310` | hypothesis |
-| 3.11 | `theorem_3_11_of` | conditional on the named hypotheses |
-| 3.12 | `Proposition312` | hypothesis |
-| 3.13, covering input | `hasCover_of_singLimExt` | proved from `Theorem37` |
-| 3.13 | `Proposition313` | hypothesis |
-| Woodin 227 | `Woodin227` | hypothesis; Spoerl Theorem 41 / Usuba Corollary 2 |
-| Woodin 226 | `Woodin226` | hypothesis; Spoerl Theorem 46 / ABL Theorem 6.6 / Goldberg Theorem 6.18 |
-| HOD Dichotomy | `Woodin2019.theorem3_8` | proved in `lean4-woodin2019` |
-| Weak HOD Conjecture fails from a countermodel | `weakHODConjecture_fails_of_countermodel` | proved |
+| Galvin–Hajnal order | `GHLt`, `GHLe`, `Below` | defined |
+| Galvin–Hajnal rank | `GHRankLt`, `SameGHRank`, `GHRank` | defined by the recursive rank clauses |
+| Def. 2.1, functions | `KCanonFn` | defined as `≤_GH`-least of its rank |
+| Def. 2.1, sets | `KCanon`, `Canon`, `InC` | defined; `C_η` is kept as a class |
+| Def. 2.2 | — | not formalized; the previous `L(C_η × F_η)` representation was removed |
+| Def. 3.5 | upstream `IsWeakExtenderModel` | requires ZFC; does not apply to choiceless `N` |
+
+`C_η = sep (power η) Canon` is legitimate only if `Canon` is first-order definable. The rank
+predicate is currently the unique solution of the recursive clauses, written by quantifying over
+Lean predicates. That quantification is not first-order, so separation is not applied to `Canon`.
 
 ## Fully proved
 
 * Club existence on `P_{ω₁}(X)` from a finite-set algebra, via a countable hull.
 * The empty set of ordinals is `κ`-canonical for every `κ`.
-* If a supercompact exists, `C_η` is nonempty.
-* Every ordinal belongs to `N`, and each `C_η` belongs to `N`.
-* Theorem 3.6 from the `Woodin2019` development of weak extender models.
-* The `λ`-cover property of `N` at a singular limit of extendibles, from Theorem 3.7.
-* Failure of the Weak HOD Conjecture from a countable ZFC countermodel with an extendible.
+* If a supercompact exists, `∅` is a canonical subset of every ordinal.
+* In ZF, `cardSucc x` is the Hartogs number of `x` and is a cardinal.
+* In ZF, if `λ⁺` is a limit and there is no cofinal map from `λ` into `λ⁺`, then `λ⁺` is regular.
+* In ZF, a `κ`-complete nonprincipal ultrafilter on `κ` forbids an injection from `κ` into
+  `P(α)` for `α < κ`.
+* Upstream Theorem 6.26 for ZFC weak extender models, and the `λ`-cover property at a singular
+  limit of extendibles, for a class that is an upstream weak extender model at every extendible.
+* If `δ` is extendible and some regular `κ ≥ δ` is `ω`-strongly measurable in HOD, then the HOD
+  Hypothesis fails. This uses `Woodin2019.theorem3_8`.
 
-## Conditional
+## Not proved
 
-* `theorem_3_11_of`: Theorem 3.11 from `ClassOfExt`, `Theorem37`, `Theorem310`, `Proposition312`,
-  `Woodin227`, `Proposition313`, `Woodin226`, `HODSuccessorDrop` and `CutToSetModel`.
+* Existence of a solution of the Galvin–Hajnal rank clauses, and first-order definability of
+  `Canon`. Until that is proved, `KCanonFn` is the intended definition but is not yet known to
+  be non-vacuous.
+* Relative constructibility `L(C_η)[F_η]` with `F_η` as a predicate. `Model.lean` was removed
+  rather than kept in the incorrect form `L(C_η × F_η)`.
+* Woodin 227: that a singular limit of supercompact cardinals has regular successor. The ZF
+  reduction to the non-existence of a cofinal map is proved. The Löwenheim–Skolem argument of
+  Usuba Corollary 2 is not yet formalized.
+* Proposition 3.13.
+* The comparison `(λ⁺)^{HOD} < λ⁺` from measurability of `λ⁺` in a class containing HOD.
+* Woodin 226 and Theorems 3.7–3.12.
+* Theorem 3.11.
 
-## Remaining
+## Upstream mismatch
 
-Section 2, Theorems 3.7–3.12, the successor computation in Proposition 3.13, Woodin 226 and 227,
-and the Galvin–Hajnal rank comparison used in Definition 2.1. Definition 2.1 currently uses an
-equivalent same-predecessor reading of “least of its rank”; the rank function itself is not yet
-defined.
+`Woodin2019.IsWeakExtenderModel N δ` extends `IsInnerModel N`, which requires
+`IsZFC (classSub N)`. The paper's Definition 3.5 is choiceless. Results that cite the upstream
+predicate are labelled as such and are not presented as applying to the model `N` of the paper.

@@ -11,4 +11,5 @@ libraries at the pinned commits. This directory is part of the root build as the
 lake build BerkeleyCanonical
 ```
 
-See `STATUS.md` for the map from numbered results to Lean names.
+See `STATUS.md` for the map from numbered results to Lean names, including what is
+proved and what remains.
