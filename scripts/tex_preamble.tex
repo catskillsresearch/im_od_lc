@@ -22,6 +22,7 @@
 \usepackage{newunicodechar}
 \usepackage{seqsplit}
 \newcommand{\hash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\leansubtype}{\ensuremath{\uparrow\mkern-7mu\rule[-0.15ex]{0.42em}{0.45pt}}}
 \renewcommand{\bibsection}{}
 
 \emergencystretch=2em
@@ -91,8 +92,8 @@
     {Ṡ}{{\ensuremath{\dot{S}}}}1
     {‖}{{\ensuremath{\Vert}}}1
     {…}{{\ldots}}1
-    {‹}{{<}}1
-    {›}{{>}}1
+    {‹}{{\guilsinglleft}}1
+    {›}{{\guilsinglright}}1
     {⁺}{{\ensuremath{^{+}}}}1
     {⁻}{{\ensuremath{^{-}}}}1
     {⃗}{{\ensuremath{^{\rightarrow}}}}1
@@ -124,7 +125,7 @@
     {⃗}{{\ensuremath{^{\rightarrow}}}}1
     {←}{{\ensuremath{\leftarrow}}}1
     {↓}{{\ensuremath{\downarrow}}}1
-    {↥}{{\ensuremath{\Uparrow}}}1
+    {↥}{{\leansubtype}}1
     {⊇}{{\ensuremath{\supseteq}}}1
     {⊕}{{\ensuremath{\oplus}}}1
     {⊗}{{\ensuremath{\otimes}}}1

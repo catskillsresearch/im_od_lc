@@ -47,6 +47,9 @@ def check_catalog() -> None:
     chapters = {c["id"] for c in CHAPTERS}
     if chapters != set(range(1, 24)):
         raise SystemExit(f"chapters must be 1..23, got {sorted(chapters)}")
+    covered = {m["chapter"] for m in MODULES}
+    if covered != set(range(1, 24)):
+        raise SystemExit(f"every result needs a module section, missing {sorted(set(range(1, 24)) - covered)}")
     for m in MODULES:
         for field in ("title", "expo"):
             text = m[field]
@@ -100,10 +103,12 @@ def wrap_label(text: str, width: int = 26) -> str:
         r"V\neq L": "V≠L", r"V\neq\mathrm{HOD}": "V≠HOD",
         r"L_{\kappa,\kappa}": "Lκ,κ", r"V_{\omega+\omega}": "Vω+ω",
         r"V_\kappa": "Vκ", r"{\L}o\'s": "Łoś", r"\L{}": "Ł",
+        r"L\"ucke": "Lücke", r"G\"odel": "Gödel",
     }
     for src, dst in repl.items():
         text = text.replace(src, dst)
     text = text.replace("$", "").replace("{", "").replace("}", "").replace("\\", "")
+    text = text.replace("--", "–").replace("_", "")
     words = text.split()
     lines, cur = [], ""
     for word in words:
@@ -118,25 +123,47 @@ def wrap_label(text: str, width: int = 26) -> str:
     return "\\n".join(lines)
 
 
-def write_dot(name: str, nodes: list[tuple[str, str]], edges: list[tuple[str, str]]) -> None:
+def write_dot(
+    name: str,
+    nodes: list[tuple[str, str]],
+    edges: list[tuple[str, str]],
+    rankdir: str = "TB",
+) -> None:
     FIG.mkdir(exist_ok=True)
     lines = [
         "digraph G {",
-        "  rankdir=TB;",
-        '  graph [fontname="Times", fontsize=11, pad=0.25, dpi=220];',
-        '  node [shape=box, fontname="Times", fontsize=11, margin="0.10,0.05"];',
-        "  edge [arrowsize=0.7];",
+        f"  rankdir={rankdir};",
+        '  graph [fontname="Times", fontsize=16, pad=0.3, dpi=300, nodesep=0.35, ranksep=0.45];',
+        '  node [shape=box, fontname="Times", fontsize=16, margin="0.12,0.06"];',
+        "  edge [arrowsize=0.8];",
     ]
     for key, label in nodes:
         safe = label.replace('"', "'")
         lines.append(f'  "{key}" [label="{safe}"];')
-    for a, b in edges:
-        lines.append(f'  "{a}" -> "{b}";')
+    if edges:
+        for a, b in edges:
+            lines.append(f'  "{a}" -> "{b}";')
+    else:
+        # Disconnected modules otherwise sit in one unreadably wide row.
+        keys = [key for key, _ in nodes]
+        for i in range(0, len(keys), 2):
+            row = keys[i:i + 2]
+            if len(row) == 2:
+                lines.append(f'  {{ rank=same; "{row[0]}"; "{row[1]}"; }}')
+            if i + 2 < len(keys):
+                lines.append(f'  "{keys[i]}" -> "{keys[i + 2]}" [style=invis];')
     lines.append("}")
     dot = FIG / f"{name}.dot"
     dot.write_text("\n".join(lines) + "\n", encoding="utf-8")
     subprocess.check_call(["dot", "-Tsvg", str(dot), "-o", str(FIG / f"{name}.svg")])
-    subprocess.check_call(["dot", "-Tpng", "-Gdpi=220", str(dot), "-o", str(FIG / f"{name}.png")])
+    png = FIG / f"{name}.png"
+    subprocess.check_call(["dot", "-Tpng", "-Gdpi=300", str(dot), "-o", str(png)])
+    try:
+        from PIL import Image
+        im = Image.open(png)
+        im.save(png, dpi=(300, 300))
+    except Exception:
+        pass
 
 
 def diagrams() -> None:
@@ -144,7 +171,9 @@ def diagrams() -> None:
         for old in FIG.iterdir():
             if old.suffix in {".png", ".svg", ".dot"}:
                 old.unlink()
-    file_chapter = {m["file"]: m["chapter"] for m in MODULES}
+    file_chapter = {}
+    for m in MODULES:
+        file_chapter.setdefault(m["file"], m["chapter"])
     edges = set()
     for m in MODULES:
         for imp in imports_of(ROOT / m["file"]):
@@ -165,11 +194,17 @@ def diagrams() -> None:
         nodes_for(set(range(1, 13))),
         sorted((str(a), str(b)) for a, b in early),
     )
-    late = {(a, b) for a, b in edges if a >= 13 or b >= 13}
-    late_ids = {a for a, b in late} | {b for a, b in late} | set(range(13, 24))
+    mid = {(a, b) for a, b in edges if 13 <= a <= 18 or 13 <= b <= 18}
+    mid_ids = {a for a, b in mid} | {b for a, b in mid} | set(range(13, 19))
+    write_dot(
+        "inner-model-results-dependencies",
+        nodes_for(mid_ids),
+        sorted((str(a), str(b)) for a, b in mid),
+    )
+    late = {(a, b) for a, b in edges if 19 <= a <= 23 and 19 <= b <= 23}
     write_dot(
         "later-results-dependencies",
-        nodes_for(late_ids),
+        nodes_for(set(range(19, 24))),
         sorted((str(a), str(b)) for a, b in late),
     )
     for c in CHAPTERS:
@@ -201,7 +236,7 @@ def quote_box(q: dict | None) -> str:
 def figure(name: str, caption: str) -> str:
     return (
         "\\begin{figure}[H]\\centering\n"
-        f"\\includegraphics[width=\\textwidth,height=0.72\\textheight,keepaspectratio]{{figures/{name}.png}}\n"
+        f"\\adjustbox{{max width=\\textwidth,max height=0.68\\textheight}}{{\\includegraphics{{figures/{name}.png}}}}\n"
         f"\\caption{{{caption}}}\n"
         "\\end{figure}\n"
     )
