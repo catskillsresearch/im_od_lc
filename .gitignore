@@ -3,3 +3,9 @@
 /.build/
 .cache/
 __pycache__/
+
+# Writeup build intermediates. The report PDF and the Hexagon zip are kept.
+arxiv.*
+/figures/*.dot
+/hexagon/
+/lean-listings/
