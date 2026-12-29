@@ -25,5 +25,7 @@ public import ImOdLc.HODModel
 public import ImOdLc.ConstructibleOrder
 public import ImOdLc.PartialEmbeddings
 public import ImOdLc.Kunen
+public import ImOdLc.Relativization
+public import ImOdLc.ParamOD
 
 @[expose] public section
