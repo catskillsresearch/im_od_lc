@@ -22,6 +22,7 @@ public import ImOdLc.ScottTheorem
 public import ImOdLc.Condensation
 public import ImOdLc.OmegaCondensation
 public import ImOdLc.MacIverCondensation
+public import ImOdLc.MacIverGCH
 public import ImOdLc.Examples.LargeCardinals
 public import ImOdLc.Examples.InnerModels
 public import ImOdLc.FormulaCodes

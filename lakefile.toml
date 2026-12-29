@@ -45,7 +45,7 @@ name = "Larson2012"
 git = "https://github.com/vltanh/lean4-larson2012"
 rev = "444416d815f7743ab91be49cb1f40e0d9192f31a"
 
-# Vendored condensation import closure from DRMacIver/topology-by-example.
+# Vendored GCH import closure from DRMacIver/topology-by-example.
 # Compiled as this package's lean_lib (srcDir), not as a Lake path dependency,
 # following catskillsresearch/scott_models and catskillsresearch/ananova-cont-2026.
 # Vendored sources are frozen (see vendor/FROZEN.txt). Silence their linters

@@ -26,18 +26,21 @@ combinatorics*, JSL 36 (1971), 407–413, is closed access. A free proof is in `
 Shelah on scales cited without proof, so `kunen_inconsistency` in `ImOdLc/Kunen.lean` instead follows Kunen's
 ω-Jónsson argument in the self-contained Galvin–Prikry subalgebra form.
 
-## Vendored condensation lemma
+## Vendored condensation lemma and GCH
 
-David R. MacIver's general condensation lemma is imported from
+David R. MacIver's general condensation lemma and GCH theorem are imported from
 [DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example)
 at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` (Apache-2.0). The copy is the
-import closure of `lean/TopologyByExample/Forcing/Constructible/Condensation.lean`
-(33 Lean files) under `vendor/topology-by-example/`. `ImOdLc/MacIverCondensation.lean`
+import closure of `lean/TopologyByExample/Forcing/Constructible/GCH.lean`
+(55 Lean files) under `vendor/topology-by-example/`. `ImOdLc/MacIverCondensation.lean`
 proves `Lstage_eq_lStage` and exports `condensation_limit`. The case `λ = ω` is proved
 in `ImOdLc/OmegaCondensation.lean`: every nonempty elementary substructure of `L_ω`
 equals `L_ω`, and its collapse is `L_ω`. The combined theorem `condensation_of_limit`
 covers every limit ordinal, without the hypothesis `ω < λ`. The existing
-`condensation` theorem is unchanged. GCH is not imported. Pins and the absence of
+`condensation` theorem is unchanged. `ImOdLc/MacIverGCH.lean` exports
+`gch_of_VEqualsL`: if every set is constructible, then `2 ^ κ = κ⁺` for every infinite
+cardinal `κ`. MacIver's `gchIn_of_satisfies_axL` is applied to the universe of all sets,
+which is a transitive model and, under `V = L`, satisfies `axL`. Pins and the absence of
 in-tree edits are recorded in `vendor/SOURCES` and `vendor/FROZEN.txt`.
 
 The vendored proof of `satisfiesAxLProp_lStage_limit` uses `ω < λ` to place `ω`,

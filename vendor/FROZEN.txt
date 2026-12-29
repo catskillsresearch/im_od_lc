@@ -11,10 +11,10 @@ vendor/topology-by-example   (lean_lib TopologyByExample)
   from:     sparse checkout of lean/TopologyByExample/Forcing plus LICENSE,
             LICENSING.md and LICENSES/Apache-2.0.txt
   date:     2026-12-29
-  files:    33 Lean files, 11248 lines (import closure of
-            TopologyByExample.Forcing.Constructible.Condensation)
+  files:    55 Lean files, 17648 lines (import closure of
+            TopologyByExample.Forcing.Constructible.GCH)
   in-tree edits: none
-  used by:  ImOdLc/MacIverCondensation.lean
+  used by:  ImOdLc/MacIverCondensation.lean, ImOdLc/MacIverGCH.lean
 
 Linter silence
 --------------
