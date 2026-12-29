@@ -22,5 +22,6 @@ public import ImOdLc.FormulaCodes
 public import ImOdLc.CodeOrder
 public import ImOdLc.OrdinalNames
 public import ImOdLc.HODModel
+public import ImOdLc.ConstructibleOrder
 
 @[expose] public section

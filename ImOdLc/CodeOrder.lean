@@ -400,7 +400,8 @@ theorem IsCode.idx {I B c : ZFSet.{u}} (h : IsCode I B c) :
 /-- D can evaluate every valid code with parameters in B. -/
 def CodesLive (D : ZFClass.{u}) (M B : ZFSet.{u}) : Prop :=
   ClassTransitive D ∧ B ⊆ M ∧ ∀ c, IsCode instrSet B c → c ∈ D ∧
-    ∀ k : ℕ, cK c = natSet k → ordGraph (evalOrd (finSeqs M) M (cP c)) (k + 1) ∈ D
+    ∀ k : ℕ, cK c = natSet k →
+      EvalCert D ZFSet.omega (finSeqs M) M (cP c) (natSet k) (evalAt (finSeqs M) M (cP c) k)
 
 theorem decodes_sound {D : ZFClass.{u}} (hD : ClassTransitive D) {M B c y : ZFSet.{u}}
     (hB : B ⊆ M) (hc : c ∈ D)
@@ -426,7 +427,7 @@ theorem decodes_of {D : ZFClass.{u}} {M B c y : ZFSet.{u}} (L' : CodesLive D M B
   obtain ⟨hP, h1⟩ := pair_sub_mem hD hc'
   obtain ⟨_, h2⟩ := pair_sub_mem hD h1
   obtain ⟨_, hqD⟩ := pair_sub_mem hD h2
-  have cert := EvalCert.mk' hD hP (live k hk)
+  have cert := live k hk
   obtain ⟨f, hf, _, g⟩ := id cert
   refine ⟨_, hP, cK c, hk ▸ natSet_mem_omega k, cD c, hq.1, _, hqD,
     (codeParts_iff hD hc).2 ⟨hcode, rfl, rfl, rfl, rfl⟩, _, (pair_components_mem hD hf g).2,
@@ -561,7 +562,8 @@ def Names (D : ZFClass.{u}) (w I A M B c x : ZFSet.{u}) : Prop :=
 
 theorem codesLive_univ {M B : ZFSet.{u}} (hB : B ⊆ M) :
     CodesLive (Set.univ : ZFClass.{u}) M B :=
-  ⟨fun _ _ _ _ => trivial, hB, fun _ _ => ⟨trivial, fun _ _ => trivial⟩⟩
+  ⟨fun _ _ _ _ => trivial, hB, fun _ _ => ⟨trivial, fun _ _ =>
+    EvalCert.mk' (D := (Set.univ : ZFClass.{u})) (fun _ _ _ _ => trivial) trivial trivial⟩⟩
 
 theorem namesLive_names {D : ZFClass.{u}} {M B : ZFSet.{u}} (L' : CodesLive D M B)
     (hy : ∀ c, IsCode instrSet B c → decode M c ∈ D) :
