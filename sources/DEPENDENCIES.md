@@ -105,7 +105,7 @@ Done:
   the full tower (`Cov.kG_surj_full`).
 - `Poveda/Algebra.lean`: a concrete algebra discharging every closure requirement of `Setup`, `Cov` and the
   lemmas above (`concrete`, `concrete_directed`, `concrete_surj`, `exists_concrete`).
-- Infrastructure for Claims 2.17.1–2.17.4 and Theorem 2.1. None of 2.17.1, 2.17.3, 2.17.4 or 2.1 is proved.
+- Infrastructure toward Claims 2.17.1–2.17.4. Claims 2.17.1, 2.17.3 and 2.17.4 are not proved.
   - `Poveda/Bounded.lean`, `Poveda/NameWorld.lean`: Δ0 and Π2 formulas, their evaluation over all names and over
     abstract worlds, and invariance under correspondences (`Link.ev`).
   - `Poveda/Mixed.lean`, `Poveda/Reps.lean`: a semantics mixing forcing names with representatives of ultrapower
@@ -140,46 +140,66 @@ Deviations:
   parameters live in a mixed semantics instead of being collapsed, and representatives take values in a fixed
   set. Agreement with the collapsed reading is not proved.
 
-No `sorry` stubs and no hypothesis structures for unproved results have been added. The structures `Setup` and
+The earlier modules listed above use no stubs or hypotheses. The structures `Setup` and
 `Cov` and the closure parameters of individual lemmas describe the chosen algebra and are discharged in
 `Poveda/Algebra.lean`. The requirements of `Env.intro_atm` and `Env.ksupp` are inputs that a concrete
 instantiation still has to supply.
 
-Remaining, in order:
-1. Claim 2.17.2 surjectivity for Q_<δ and Subclaim 2.17.2.1 (measurable cardinals unbounded below δ, splitting
-   into disjoint stationary sets, the chain of models of length μ).
-2. A canonical bounded family of names for V_ρ in an extension, and a Π2 characterization in those terms that
-   matches `Box`. A two-step iteration or projections beyond Lemma 2.6 only as required.
-3. Claims 2.17.1, 2.17.3, 2.17.4 (the equality (Υ)) inside the forcing relation: simulate the tower extension
-   over the induced filter, recover the small generic H from the range of j, and compare with the names of the
-   closed poset. This is the main obstacle and is part of Poveda's own argument, so it was not assumed.
-   Intended route: fix a counterexample name, translate it to the lower poset along `G`, collect a set of
-   lower-poset witnesses, simulate them by tower names whose edges read a recovered `H` off the range of the
-   generic embedding, and encode equality, membership, recovery and formula evaluation as gates. This needs the
-   gate system with proofs that it matches both semantics, its transfer by induction on rank, surjectivity of
-   k_G inside one index set with operations securing `Env.Ready`, and an initial model capturing the condition.
-   Rough estimate: 2,000–3,000 further lines for the full tower. Reading `H` off the range of j matches σ
-   directly only for the full tower.
-4. Theorem 2.1, following §2.1.
-5. Lemma 3.3 and the tree characterization of Theorem 3.2; absoluteness of well-foundedness is easy.
-6. Theorems 3.4, 3.7, Corollary 3.8.
+### Theorem 2.1 and Section 3
 
-External results for later passes (none is assumed anywhere yet):
-| Result | Where | Proof in local sources? |
+Derived results:
+
+| Poveda | Lean | Depends on |
 | --- | --- | --- |
-| Poveda 3.2 (uB ⇔ complementing trees) | [FMW92]; Woodin 2019 Lemma 2.3 | No. The topological-to-tree direction needs compact Hausdorff spaces or Stone spaces; a candidate for a stub, or for working with the tree definition as Larson 8.11 does. |
-| Reverse inclusion of 3.4 | Steel Corollary 4.6 | Yes, after a long chain (homogeneity systems). Steel states it for Q_<δ only. |
-| Collapse/tower agreement in 3.7 | Uncited; Larson lectures Theorem 6.2 for L(ℝ) | Partial. Check whether uB agreement needs Larson's book §3.1. |
-| Weak Sealing, 4.9(2) | Woodin 2019 Theorem 4.9; cf. Woodin 2026 Theorems 6.18, 10.8 | No proof seen. Woodin 2026 cites Larson's book for 6.18. |
-| Fact used in Corollary 3.8 | Woodin 2019 Remark 4.4, Theorem 2.7 | Stated without proof. Related facts in Woodin 2017 (7.25–7.26) are deferred to an in-preparation manuscript. |
+| Theorem 2.1 (both towers, and the □_δ clause) | `theorem_2_1`, `theorem_2_1_full` | stub `lemma_2_17` |
+| Theorem 3.2 | `Stubs.theorem_3_2` | stub |
+| Lemma 3.3, Claims 3.3.1, 3.3.2 | `lemma_3_3`, `lemma_3_3_tree`, `claim_3_3_1`, `disjoint_abs` | the tree form needs no stub |
+| Theorem 3.4, forward inclusion (Remark 3.5) | `theorem_3_4_forward` | stubs |
+| Theorem 3.4 | `theorem_3_4` | stubs, `SteelReverseInclusion` |
+| Theorem 3.7 | `theorem_3_7` | stubs, both hypotheses |
+| Corollary 3.8 | `corollary_3_8` | stubs, both hypotheses |
+| Corollary 3.9 | not formalized | needs a proof calculus and V = Ultimate-L inside an inner model |
+
+Stubs (`sorry`, in `ImOdLc/Stubs/`):
+
+| Stub | Content | Source |
+| --- | --- | --- |
+| `lemma_2_17` | Lemma 2.17 and (Υ), with the surrounding arrangement of §2.1 | Poveda 2.17, left open deliberately |
+| `theorem_3_2` | uB ⇔ complementing trees | [FMW92] Thm 3.2; Woodin 2019 Lemma 2.3 |
+| `tower_reals` | M and V[J] have the same reals for Q_<δ | [Lar04]; Woodin 2019 Thm 4.11; Larson 2012 Exercises 3.9, 3.13 |
+| `collapse_agreement` | V[J] and some V[H] share reals and Γ∞ | uncited; [Lar04] §3.1; cf. Woodin 2019 Lemma 4.13 |
+| `weak_sealing` | Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ) after Col(ω, <δ) | Woodin 2019 Thm 4.9(2), no proof given |
+| `ultimateL_not_exhausts` | V = Ultimate-L ⇒ Γ∞ ≠ L(ℝ, Γ∞) ∩ P(ℝ) | Woodin 2019 Remark 4.4 and Thm 2.7, no proof given |
+
+Explicit hypotheses (`Poveda/SealingDefs.lean`):
+
+| Hypothesis | Content | Source |
+| --- | --- | --- |
+| `SteelReverseInclusion` | Γ∞^J ⊆ j(Γ∞) for both towers | Steel Cor. 4.6(2), proved there for Hom_<λ and Q_<δ only, combined with Γ∞ = Hom_<λ |
+| `UltraAbsoluteness` | M computes L(j(ℝ), j(Γ)) as the ambient extension does | implicit background in the proof of 3.7 |
+
+Design and deviations:
+- Everything stays in the forcing semantics over V. A Π2 property is interpreted as an `Arena` of challenges and
+  witnesses. `Form` admits syntactic Π2 formulas and the property "every member of Γ is uB".
+- In Theorem 2.1, "M ⊨ □_κ φ(a)" is read pointwise on the domain of the representative, as in step (2) of §2.1.
+- X̄[G] is read through the tower's forcing relation along the induced filter G. The stub supplies a poset of
+  models of Definition 2.4; its directed closure is the proved Lemma 2.7. The first half of 2.17 is the equation
+  b = f(z). (Υ) is a correspondence between stages in the directions used. The choice of λ and the correctness of
+  λ̄ are bundled in, and stages are measured by ranks of names or sizes of posets and trees.
+- A poset inside V[Q] is presented by a projection onto Q, so Q * Ṡ is its composite poset. Trees use small index
+  types instead of ordinals.
+- The property used in 3.4 has the single parameter Γ; reals are those of the ambient extension.
+- L(R, Γ) is a constructible hierarchy over names, computed in an ambient extension, which builds in absoluteness
+  of constructibility. The Weak Sealing stub is stated in that ambient form.
+- Truth in M of a statement about j(a) is given by Łoś's theorem.
 
 Review of the draft definitions in `ModernRefutations.lean`:
-- `IsUniversallyBaire` matches Poveda 3.1 and Woodin 2019 2.1 (all spaces). Some sources use compact Hausdorff spaces.
+- `IsUniversallyBaire` is restricted to compact Hausdorff spaces, the form in which FMW92 is recalled by Müller–Sargsyan and Blue–Larson–Sargsyan. Poveda 3.1 and Woodin 2019 2.1 say all spaces.
 - `VEqualsUltimateL`, `LWith`, `HODIn` match Poveda 3.6 and Woodin 2019 2.5.
 - `IsSigmaTwo` accepts only prenex sentences. An equivalent broader characterization through V_α would be easier to use.
 - `IsWoodin`/`IsRankStrongFor` is a rank-embedding variant of the extender form in Woodin 2017, proof of 3.28.
   Left in place and documented; equivalence unproved.
-- Former `TowerSealing` is renamed `GammaInfinityExhausts` (conclusion of 3.7). Tower Sealing proper is not stated yet.
+- Former `TowerSealing` is renamed `GammaInfinityExhausts` (conclusion of 3.7). Tower Sealing proper is `Poveda.TowerSealing`.
 - `UltimateLConjecture` and `PovedaUltimateLConjectureFails` still take arbitrary parameters. Replacing them
   needs a proof calculus, V = Ultimate-L inside a class, and the δ-genericity property (Woodin 2019, after 5.2 and
   Definition 6.46).

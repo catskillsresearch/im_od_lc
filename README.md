@@ -11,7 +11,9 @@ lake exe cache get
 lake build
 ```
 
-The development uses only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`. Large-cardinal assumptions are explicit hypotheses.
+Outside the Poveda development, every theorem uses only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The Poveda results from Theorem 2.1 onward also depend on `sorryAx` through the placeholders collected in [ImOdLc/Stubs/](ImOdLc/Stubs/). These stand for Poveda's Lemma 2.17 and for external results whose proofs are unavailable. Large-cardinal assumptions and two unformalized background results are explicit hypotheses. The inventory is in [sources/DEPENDENCIES.md](sources/DEPENDENCIES.md).
+
+CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rejects `sorry` anywhere else, and checks that every file uses the module system.
 
 ## Contents
 
@@ -37,7 +39,7 @@ The development uses only Lean's standard axioms `propext`, `Classical.choice`, 
 - [ImOdLc/OrdinalNames.lean](ImOdLc/OrdinalNames.lean): first-order definability of ordinal definability, a definable well-ordering of OD by (stage, parameters, formula code), and an enumeration of OD by pairs of ordinals.
 - [ImOdLc/HODModel.lean](ImOdLc/HODModel.lean): closure of OD and HOD under pairing and power sets, Separation and Replacement in HOD, and **Myhill–Scott's theorem** (`HOD_modelsZFC`) that HOD satisfies ZFC, with choice functions inside HOD.
 - [ImOdLc/ConstructibleOrder.lean](ImOdLc/ConstructibleOrder.lean): a recursively defined well-ordering on each L_α that is itself a set in L, `L_subset_OD`, `L_subset_HOD`, internal choice in L, and `L_modelsZFC`.
-- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions, of the results of Aguilera–Bagaria–Lücke on exacting cardinals (proved in `ExactingTheorem.lean`), Poveda on Ultimate-L, and the Berkeley Inner Model Theory Group on the HOD Conjecture. The latter two are not proved, and notions involving provability or (for the conjecture statements) forcing are still supplied as parameters.
+- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions, of the results of Aguilera–Bagaria–Lücke on exacting cardinals (proved in `ExactingTheorem.lean`), Poveda on Ultimate-L, and the Berkeley Inner Model Theory Group on the HOD Conjecture. Poveda's Theorem 3.7 and Corollary 3.8 are derived in `Poveda/Sealing.lean`. The conjecture statements are not proved, and notions involving provability are still supplied as parameters.
 - [ImOdLc/PartialEmbeddings.lean](ImOdLc/PartialEmbeddings.lean): elementary embeddings `j : X → M` from possibly nontransitive elementary substructures, and reflection of finitely many definable relations to one stage V_ζ.
 - [ImOdLc/Kunen.lean](ImOdLc/Kunen.lean): **Kunen's inconsistency** (`kunen_inconsistency`) for embeddings of substructures, via an ω-Jónsson algebra in the Galvin–Prikry form.
 - [ImOdLc/Relativization.lean](ImOdLc/Relativization.lean): relativization of formulas to a set and restriction of embeddings to a fixed set.
@@ -46,9 +48,11 @@ The development uses only Lean's standard axioms `propext`, `Classical.choice`, 
 - [ImOdLc/CriticalSequence.lean](ImOdLc/CriticalSequence.lean): critical sequences of exact embeddings. By Kunen's inconsistency λ is the supremum of the critical sequence (`ExactEmb.critSup_eq`) and has countable cofinality.
 - [ImOdLc/ExactingLifting.lean](ImOdLc/ExactingLifting.lean): lifting of the critical point (Aguilera–Bagaria–Lücke, Lemma 2.3 and Corollary 2.5).
 - [ImOdLc/ExactingTheorem.lean](ImOdLc/ExactingTheorem.lean): **exacting cardinals and HOD** (Aguilera–Bagaria–Lücke, Theorem 2.10): an exacting cardinal λ is regular in HOD_{V_λ} (`exactingRegularInHODWith`), so an exacting cardinal implies V ≠ HOD (`exactingImpliesNotHOD`).
-- [ImOdLc/Forcing/](ImOdLc/Forcing/): forcing over V through the internal weak forcing relation: posets and κ-directed closure, names, the maximum principle, □_κ and the forcing theorem.
+- [ImOdLc/Forcing/](ImOdLc/Forcing/): forcing over V through the internal weak forcing relation: posets and κ-directed closure, names, the maximum principle, □_κ and the forcing theorem. `Extensions.lean` adds further extensions presented by projections, names for sequences, and the Lévy collapse.
 - [ImOdLc/Tower/](ImOdLc/Tower/): generalized stationarity, the full and countable stationary towers, Skolem hulls of expanded structures, and supercompactness measures on P_δ(X), and a Boolean-valued Łoś theorem for generic ultrapowers.
-- [ImOdLc/Poveda/](ImOdLc/Poveda/): Poveda's forcing with end-extending models (Definition 2.4), with the projection lemma 2.6, directed closure (2.7), covering (2.12), capturing (2.8, 2.9), Corollary 2.13, the density content of Lemmas 2.14–2.15, Claim 2.17.2 for the full tower, and infrastructure for the rest of Lemma 2.17 (bounded formulas, a mixed semantics for names and ultrapower elements, transfer of forcing values along the induced filter, and the two-level poset of models). Claims 2.17.1, 2.17.3 and 2.17.4, the equality (Υ), Theorem 2.1 and Section 3 are not yet formalized; see [sources/DEPENDENCIES.md](sources/DEPENDENCIES.md).
+- [ImOdLc/Poveda/](ImOdLc/Poveda/): Poveda's forcing with end-extending models (Definition 2.4), with the projection lemma 2.6, directed closure (2.7), covering (2.12), capturing (2.8, 2.9), Corollary 2.13, the density content of Lemmas 2.14–2.15, Claim 2.17.2 for the full tower, and infrastructure for the rest of Lemma 2.17 (bounded formulas, a mixed semantics for names and ultrapower elements, transfer of forcing values along the induced filter, and the two-level poset of models). Lemma 2.17 is left as a stub, and **Theorem 2.1** (`theorem_2_1`) is derived from it along Section 2.1 for both towers. Section 3 follows: Lemma 3.3, **Tower Sealing** (`theorem_3_4`), `theorem_3_7` and **Corollary 3.8** (`corollary_3_8`), that V = Ultimate-L excludes supercompact cardinals. Corollary 3.9 is not formalized.
+- [ImOdLc/UB/](ImOdLc/UB/): universally Baire sets through complementing trees, inside forcing extensions and generic ultrapowers, and L(ℝ, Γ) inside an extension.
+- [ImOdLc/Stubs/](ImOdLc/Stubs/): `sorry` placeholders for Lemma 2.17 and for cited results without an available proof.
 
 The internal well-orderings used for choice in L and HOD follow the standard scheme of comparing ranks and then the least defining parameters and formula codes. They are distinct from the external orderings `LOrder` and `ODOrder`. GCH in L is not formalized.
 
