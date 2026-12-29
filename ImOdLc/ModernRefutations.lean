@@ -7,9 +7,12 @@ public import Mathlib.Topology.Baire.BaireMeasurable
 # Statements of recent results on inner models and large cardinals
 
 This file states results from Aguilera–Bagaria–Lücke (2024) and Poveda (2026) as
-propositions. The exacting-cardinal statements are proved in `ImOdLc.ExactingTheorem`, and
-Poveda's Theorem 3.7 and Corollary 3.8 are derived in `ImOdLc.Poveda.Sealing`; the others
-are not proved here. The notions and results of the Berkeley paper are in `ImOdLc.Berkeley`.
+propositions over this repository's `ZFSet` development. The exacting-cardinal
+statements are proved in `ImOdLc.ExactingTheorem`. The Poveda propositions remain
+as statements of the paper in this vocabulary; they are not proved here.
+The-Anh Vu-Le's proofs of Corollaries 3.8 and 3.9, over countable models of ZFC,
+are exported from `ImOdLc.UltimateLResults`. The notions and results of the
+Berkeley paper are in `ImOdLc.Berkeley`.
 -/
 
 @[expose] public section
@@ -277,7 +280,8 @@ noncomputable def gammaInfinitySet : ZFSet.{u} :=
 /-- `Γ∞ = L(ℝ, Γ∞) ∩ P(ℝ)`: the conclusion of Poveda's Theorem 3.7, related to Woodin's
 Sealing theorems (Woodin 2019, Theorems 4.3 and 4.9(2)). This is not Tower Sealing, which
 asserts that the stationary tower forces `j(Γ∞) = Γ∞^J` (Poveda Theorem 3.4; Woodin 2019,
-Definition 4.12); see `ImOdLc.Poveda.TowerSealing`. -/
+Definition 4.12); see `ImOdLc.Poveda.TowerSealing`. The proposition is not
+proved in this file. -/
 def GammaInfinityExhausts : Prop :=
   ∀ A : Set BaireReal,
     IsUniversallyBaire.{u} A ↔
@@ -289,7 +293,9 @@ def PovedaGammaInfinityExhausts : Prop :=
   (∃ δ : Cardinal.{u}, IsSupercompact δ) →
     IsProperClassOfCardinals (IsWoodin : Cardinal.{u} → Prop) → GammaInfinityExhausts.{u}
 
-/-- Poveda, Corollary 3.8: a supercompact cardinal is incompatible with V = Ultimate-L. -/
+/-- Poveda, Corollary 3.8, stated over `ZFSet`: a supercompact cardinal is
+incompatible with V = Ultimate-L. This proposition is not proved here. The
+countable-model form is `ImOdLc.corollary_3_8`. -/
 def PovedaRefutation : Prop :=
   (∃ δ : Cardinal.{u}, IsSupercompact δ) → ¬ VEqualsUltimateL.{u}
 
@@ -347,7 +353,9 @@ def UltimateLConjecture
     (∃ (δ : Cardinal.{u}) (N : ZFClass.{u}),
       IsWeakExtenderModel N δ ∧ UltimateLIn N ∧ Genericity N δ)
 
-/-- Poveda, Corollary 3.9: the Ultimate-L conjecture fails. -/
+/-- Poveda, Corollary 3.9, stated over `ZFSet` with provability still supplied
+as a parameter. This proposition is not proved here. The countable-model form,
+with consistency expressed by a countable model, is `ImOdLc.corollary_3_9`. -/
 def PovedaUltimateLConjectureFails
     (ProvesFromExtendible : Prop → Prop)
     (UltimateLIn : ZFClass.{u} → Prop)

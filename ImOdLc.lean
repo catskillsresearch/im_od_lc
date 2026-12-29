@@ -51,7 +51,7 @@ public import ImOdLc.Poveda.Genericity
 public import ImOdLc.Tower.Generic
 public import ImOdLc.Poveda.Representation
 public import ImOdLc.Poveda.Algebra
-public import ImOdLc.Poveda.Sealing
+public import ImOdLc.UltimateLResults
 public import ImOdLc.Berkeley.Clubs
 public import ImOdLc.Berkeley.Canonical
 public import ImOdLc.Berkeley.Model

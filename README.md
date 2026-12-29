@@ -4,6 +4,8 @@
 
 A Lean 4 formalization of inner model theory, ordinal definability, and large cardinals, built on Mathlib's ordinals, cardinals, and `ZFSet`.
 
+The-Anh Vu-Le's Lean formalization of Alejandro Poveda's *The failure of the Ultimate-L conjecture* is included as pinned Lake dependencies. The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this repository's. This repository exports his Corollary 3.8 (`V = Ultimate-L` implies that there is no supercompact cardinal) and Corollary 3.9 (if ZFC with an extendible cardinal is consistent, the Ultimate-L conjecture fails). Those theorems are stated over countable models of ZFC. They are not translated into this repository's `ZFSet` development. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions.
+
 ## Build
 
 ```sh
@@ -11,9 +13,9 @@ lake exe cache get
 lake build
 ```
 
-Outside the Poveda and Berkeley developments, every theorem uses only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The Poveda results from Theorem 2.1 onward and the Berkeley derivation of Theorem 3.11 also depend on `sorryAx` through the placeholders collected in [ImOdLc/Stubs/](ImOdLc/Stubs/). These stand for Poveda's Lemma 2.17 and for external results whose proofs are unavailable. Large-cardinal assumptions and unformalized background results are explicit hypotheses, and the Berkeley derivation additionally takes its unproved steps as explicit open obligations. The inventory is in [sources/DEPENDENCIES.md](sources/DEPENDENCIES.md).
+Outside the Berkeley development, every theorem of this repository uses only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The exported Ultimate-L corollaries likewise use only those three axioms. The Berkeley derivation of Theorem 3.11 depends on `sorryAx` through the placeholders in [ImOdLc/Stubs/](ImOdLc/Stubs/). Large-cardinal assumptions and unformalized background results are explicit hypotheses, and the Berkeley derivation additionally takes its unproved steps as explicit open obligations. The inventory is in [sources/DEPENDENCIES.md](sources/DEPENDENCIES.md).
 
-CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rejects `sorry` anywhere else, and checks that every file uses the module system.
+CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rejects `sorry` anywhere else, and checks that every file uses the module system. The first build of the Ultimate-L import closure compiles several hundred thousand lines of Lean and takes substantially longer than the rest of the library.
 
 ## Contents
 
@@ -46,7 +48,7 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
 - [ImOdLc/OrdinalNames.lean](ImOdLc/OrdinalNames.lean): first-order definability of ordinal definability, a definable well-ordering of OD by (stage, parameters, formula code), and an enumeration of OD by pairs of ordinals.
 - [ImOdLc/HODModel.lean](ImOdLc/HODModel.lean): closure of OD and HOD under pairing and power sets, Separation and Replacement in HOD, and **Myhill–Scott's theorem** (`HOD_modelsZFC`) that HOD satisfies ZFC, with choice functions inside HOD.
 - [ImOdLc/ConstructibleOrder.lean](ImOdLc/ConstructibleOrder.lean): a recursively defined well-ordering on each L_α that is itself a set in L, `L_subset_OD`, `L_subset_HOD`, internal choice in L, and `L_modelsZFC`.
-- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions, of the results of Aguilera–Bagaria–Lücke on exacting cardinals (proved in `ExactingTheorem.lean`) and Poveda on Ultimate-L. Poveda's Theorem 3.7 and Corollary 3.8 are derived in `Poveda/Sealing.lean`. The Ultimate-L conjecture statement is not proved, and its notions involving provability are still supplied as parameters.
+- [ImOdLc/ModernRefutations.lean](ImOdLc/ModernRefutations.lean): statements, as propositions over `ZFSet`, of the results of Aguilera–Bagaria–Lücke on exacting cardinals (proved in `ExactingTheorem.lean`) and Poveda on Ultimate-L. The Poveda propositions remain as statements of the paper in this vocabulary and are not proved here.
 - [ImOdLc/PartialEmbeddings.lean](ImOdLc/PartialEmbeddings.lean): elementary embeddings `j : X → M` from possibly nontransitive elementary substructures, and reflection of finitely many definable relations to one stage V_ζ.
 - [ImOdLc/Kunen.lean](ImOdLc/Kunen.lean): **Kunen's inconsistency** (`kunen_inconsistency`) for embeddings of substructures, via an ω-Jónsson algebra in the Galvin–Prikry form.
 - [ImOdLc/Relativization.lean](ImOdLc/Relativization.lean): relativization of formulas to a set and restriction of embeddings to a fixed set.
@@ -57,7 +59,8 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
 - [ImOdLc/ExactingTheorem.lean](ImOdLc/ExactingTheorem.lean): **exacting cardinals and HOD** (Aguilera–Bagaria–Lücke, Theorem 2.10): an exacting cardinal λ is regular in HOD_{V_λ} (`exactingRegularInHODWith`), so an exacting cardinal implies V ≠ HOD (`exactingImpliesNotHOD`).
 - [ImOdLc/Forcing/](ImOdLc/Forcing/): forcing over V through the internal weak forcing relation: posets and κ-directed closure, names, the maximum principle, □_κ and the forcing theorem. `Extensions.lean` adds further extensions presented by projections, names for sequences, and the Lévy collapse.
 - [ImOdLc/Tower/](ImOdLc/Tower/): generalized stationarity, the full and countable stationary towers, Skolem hulls of expanded structures, and supercompactness measures on P_δ(X), and a Boolean-valued Łoś theorem for generic ultrapowers.
-- [ImOdLc/Poveda/](ImOdLc/Poveda/): Poveda's forcing with end-extending models (Definition 2.4), with the projection lemma 2.6, directed closure (2.7), covering (2.12), capturing (2.8, 2.9), Corollary 2.13, the density content of Lemmas 2.14–2.15, Claim 2.17.2 for the full tower, and infrastructure for the rest of Lemma 2.17 (bounded formulas, a mixed semantics for names and ultrapower elements, transfer of forcing values along the induced filter, and the two-level poset of models). Lemma 2.17 is left as a stub, and **Theorem 2.1** (`theorem_2_1`) is derived from it along Section 2.1 for both towers. Section 3 follows: Lemma 3.3, **Tower Sealing** (`theorem_3_4`), `theorem_3_7` and **Corollary 3.8** (`corollary_3_8`), that V = Ultimate-L excludes supercompact cardinals. Corollary 3.9 is not formalized.
+- [ImOdLc/UltimateLResults.lean](ImOdLc/UltimateLResults.lean): exports The-Anh Vu-Le's proofs of Poveda's **Corollary 3.8** (`corollary_3_8`) and **Corollary 3.9** (`corollary_3_9`) from [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l). The statements are over countable models of ZFC. They are not bridged to this repository's `ZFSet` development.
+- [ImOdLc/Poveda/](ImOdLc/Poveda/): this repository's partial development of Poveda's forcing with end-extending models, kept where the Berkeley development depends on it: Definition 2.4, Lemmas 2.6, 2.7, 2.8 and 2.12, Corollaries 2.9 and 2.13, the density content of Lemmas 2.14–2.15, Claim 2.17.2 for the full tower, and the notions in `SealingDefs.lean` that Berkeley imports. The stub-dependent derivation of Theorem 2.1 and of Section 3 has been removed.
 - [ImOdLc/UB/](ImOdLc/UB/): universally Baire sets through complementing trees, inside forcing extensions and generic ultrapowers, and L(ℝ, Γ) inside an extension.
 - [ImOdLc/Berkeley/](ImOdLc/Berkeley/): the Berkeley paper on a canonical model. It defines canonical functions and sets, the model N, cover and approximation, weak extender models, and extendibility and the HOD Hypothesis inside a transitive model. **Theorem 3.11** (`theorem_3_11`) concludes from a proper class of extendible cardinals that some transitive set model of ZFC has an extendible cardinal and fails the HOD Hypothesis. The conclusion is the existence of this countermodel, together with its semantic negation of the conjecture; no proof calculus is formalized. The derivation is partial:
   - Derived (13): 2.3(2), 2.7, 2.9, 2.13, 2.14, 2.20, 2.21, 2.22, 3.1, 3.2, 3.9, 3.11, 3.13, several of them only in their combinatorial core. 2.20–2.22 are conditional on Lemma 2.19 and are not wired into the main derivation.
@@ -66,11 +69,15 @@ CI rejects Lean warnings other than the `sorry` warnings of `ImOdLc/Stubs/`, rej
   - Hypotheses (`ExternalHypotheses`): 3.6 (approximation), 3.8, the HOD Dichotomy, and six standard facts. The correspondence between clubs and the countable tower and the nonexistence in ZF of an injection from a measurable μ into P(λ) for λ < μ are proved.
   - Open obligations (`OpenObligations`, 13 fields): 2.3(1), 2.3(3)–(4) with 2.29, 2.4, 2.6, 2.15, 3.3, 3.7, 3.12, the remaining parts of 2.8, 2.13, 3.9 and 3.11, and that N models ZF.
   - Not separately formalized: 2.5, 2.10, 2.11 (off the path to 3.11) and 2.16, 2.18, 2.19, 2.23, 2.24, 2.26–2.28, 2.30–2.32 (absorbed into obligations).
-- [ImOdLc/Stubs/](ImOdLc/Stubs/): `sorry` placeholders for Lemma 2.17 and for cited results without an available proof.
+- [ImOdLc/Stubs/](ImOdLc/Stubs/): `sorry` placeholders for cited results used by the Berkeley development.
 
 The internal well-orderings used for choice in L and HOD follow the standard scheme of comparing ranks and then the least defining parameters and formula codes. They are distinct from the external orderings `LOrder` and `ODOrder`. If every set is constructible, then GCH holds (`gch_of_VEqualsL`).
 
-David R. MacIver's condensation and GCH developments are used with thanks. The vendored Lean files keep his copyright and the notes that they were written by Gemini or Claude under his direction. See [`NOTICE`](NOTICE), [`PROVENANCE.md`](PROVENANCE.md) and [`vendor/`](vendor/).
+## Acknowledgements
+
+Alejandro Poveda proved the Ultimate-L results formalized here. The-Anh Vu-Le wrote the Lean formalization in [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) and its supporting libraries [lean4-set-model](https://github.com/vltanh/lean4-set-model), [lean4-steel2009](https://github.com/vltanh/lean4-steel2009), [lean4-woodin2019](https://github.com/vltanh/lean4-woodin2019) and [lean4-larson2012](https://github.com/vltanh/lean4-larson2012). Those proofs are his work. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions. Licenses and upstream credit files are kept under [`vendor/`](vendor/). See also [`NOTICE`](NOTICE) and [`PROVENANCE.md`](PROVENANCE.md).
+
+David R. MacIver's condensation and GCH developments are used with thanks. The vendored Lean files keep his copyright and the notes that they were written by Gemini or Claude under his direction.
 
 The only limit ordinal at or below ω is ω itself, and condensation holds there trivially. L_ω is the set of hereditarily finite sets. Each of them can be pinned down by its own formula, so the only elementary substructure of L_ω is all of L_ω, and collapsing it just gives L_ω back. The restriction λ > ω in the general argument is a convenience: above ω the stage contains ω as an element, and with it the finite codes of formulas that first appear a few stages later, which makes it easier to describe the construction of L from inside the stage.
 

@@ -90,6 +90,14 @@ def log(path):
         # silenced on the TopologyByExample lean_lib (lakefile.toml).
         if re.search(r"(?:\./)?" + re.escape(VENDOR), msg):
             continue
+        # Pinned Lake dependencies keep their own leanOptions and warning
+        # behaviour. Lake reports those files under the package module path.
+        if re.match(
+            r"(?:\./)?(?:\.lake/packages/[^/]+/)?"
+            r"(?:SetModel|DerivedModel|Woodin2019|Larson2012|UltimateL)(?:/|\.|$)",
+            msg,
+        ):
+            continue
         errs.append(line.rstrip())
     return errs
 
