@@ -10,6 +10,17 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0-rc2"
 
+# Vendored condensation import closure from DRMacIver/topology-by-example.
+# Compiled as this package's lean_lib (srcDir), not as a Lake path dependency,
+# following catskillsresearch/scott_models and catskillsresearch/ananova-cont-2026.
+# Vendored sources are frozen (see vendor/FROZEN.txt). Silence their linters
+# rather than editing upstream files.
+[[lean_lib]]
+name = "TopologyByExample"
+srcDir = "vendor/topology-by-example"
+globs = ["TopologyByExample.Forcing.+"]
+leanOptions = { linter.all = false }
+
 [[lean_lib]]
 name = "ImOdLc"
 globs = ["ImOdLc", "ImOdLc.+"]

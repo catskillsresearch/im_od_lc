@@ -26,6 +26,17 @@ combinatorics*, JSL 36 (1971), 407–413, is closed access. A free proof is in `
 Shelah on scales cited without proof, so `kunen_inconsistency` in `ImOdLc/Kunen.lean` instead follows Kunen's
 ω-Jónsson argument in the self-contained Galvin–Prikry subalgebra form.
 
+## Vendored condensation lemma
+
+David R. MacIver's general condensation lemma is imported from
+[DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example)
+at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` (Apache-2.0). The copy is the
+import closure of `lean/TopologyByExample/Forcing/Constructible/Condensation.lean`
+(33 Lean files) under `vendor/topology-by-example/`. `ImOdLc/MacIverCondensation.lean`
+proves `Lstage_eq_lStage` and exports `condensation_limit`. The existing
+`condensation` theorem is unchanged. GCH is not imported. Pins and the absence of
+in-tree edits are recorded in `vendor/SOURCES` and `vendor/FROZEN.txt`.
+
 ## Phase III.1: Aguilera–Bagaria–Lücke, Theorem 2.10 (exacting cardinal ⇒ V ≠ HOD)
 
 Source: `aguilera_bagaria_lucke2024_exacting.pdf`. Proved in `ImOdLc/ExactingTheorem.lean` as

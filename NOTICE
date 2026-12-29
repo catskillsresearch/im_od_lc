@@ -1,0 +1,18 @@
+This repository's original Lean and author-written documentation are
+licensed under the Apache License, Version 2.0, unless a file says otherwise.
+
+Vendored code
+-------------
+
+`vendor/topology-by-example/` contains an unchanged copy of the import
+closure of `lean/TopologyByExample/Forcing/Constructible/Condensation.lean`
+from David R. MacIver, topology-by-example,
+https://github.com/DRMacIver/topology-by-example
+commit ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee.
+
+Copyright (c) 2026 David R. MacIver. Apache-2.0.
+The copy keeps the upstream copyright headers, AI-authorship notes,
+LICENSE, LICENSING.md and LICENSES/Apache-2.0.txt.
+
+Lake dependencies (Mathlib) retain their own licences; pins are recorded
+in `lake-manifest.json`.
