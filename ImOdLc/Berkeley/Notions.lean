@@ -35,7 +35,7 @@ variable {V : Type u} [L.Structure V]
 parameters, and satisfies ZF. Unlike upstream `Woodin2019.IsInnerModel`, this
 does not require choice. -/
 structure IsZFInner (N : V → Prop) : Prop where
-  definable : DP fun c : Fin 1 → V => N (c 0)
+  definable : DP fun c : Fin 1 → V => N (c ⟨0, Nat.zero_lt_one⟩)
   trans : ∀ x y, N x → y ∈ x → N y
   ord : ∀ α, IsOrd α → N α
   zf : IsZF (classSub N)
@@ -78,11 +78,11 @@ noncomputable def succN [IsZF V] (N : V → Prop) (lam : V) : V :=
 
 /-- `N_α = V_α ∩ N`. -/
 noncomputable def rankN [IsZF V] (N : V → Prop)
-    (_hN : DP fun c : Fin 1 → V => N (c 0)) (α : V) : V :=
+    (_hN : DP fun c : Fin 1 → V => N (c ⟨0, Nat.zero_lt_one⟩)) (α : V) : V :=
   sep (Vs α) N
 
 theorem mem_rankN [IsZF V] {N : V → Prop}
-    {hN : DP fun c : Fin 1 → V => N (c 0)} {α x : V} :
+    {hN : DP fun c : Fin 1 → V => N (c ⟨0, Nat.zero_lt_one⟩)} {α x : V} :
     x ∈ rankN N hN α ↔ x ∈ Vs α ∧ N x :=
   mem_sep hN
 
