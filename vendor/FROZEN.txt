@@ -1,69 +1,62 @@
-# Frozen checkout vendored for one upstream SHA.
-# Same layout as catskillsresearch/scott_models and catskillsresearch/ananova-cont-2026:
-# vendor/<repo> is compiled as a [[lean_lib]] of THIS package with
-# srcDir = "vendor/<repo>" (lakefile.toml), not as a Lake path dependency.
-# No .git / .lake / docs build products copied.
-# Upstream remote remains the home of this library; full pin also in vendor/SOURCES.
+# Frozen vendored checkouts pinned to exact upstream SHAs.
+# No .git / .lake / upstream palomar/ or docs build products copied.
+# Upstream remotes remain the homes of these libraries; full pins also in vendor/SOURCES.
 
-vendor/topology-by-example   (lean_lib TopologyByExample)
+vendor/topology-by-example   (root lean_lib TopologyByExample, srcDir)
   origin:   https://github.com/DRMacIver/topology-by-example
   rev:      ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
-  from:     sparse checkout of lean/TopologyByExample/Forcing plus LICENSE,
+  from:     sparse copy of lean/TopologyByExample/Forcing plus LICENSE,
             LICENSING.md and LICENSES/Apache-2.0.txt
   date:     2026-12-29
-  files:    55 Lean files, 17648 lines (import closure of
-            TopologyByExample.Forcing.Constructible.GCH)
-  in-tree edits: none
+  files:    55 unmodified Lean files, 17648 lines (exact import closure of ImOdLc)
+  in-tree edits to Lean files: none
   used by:  ImOdLc/MacIverCondensation.lean, ImOdLc/MacIverGCH.lean
 
-Linter silence
---------------
-Vendored Lean sources are not edited to clear linter warnings. The package
-lakefile sets `leanOptions = { linter.all = false }` on the `TopologyByExample`
-lean_lib so `lake build` does not report linter warnings from the frozen copy.
+# Contained Lake path dependencies, following catskillsresearch/lyasoff2016
+# (vendor/brownian-motion). Only the exact transitive import closure of ImOdLc
+# (800 unmodified Lean files, 271458 lines total) is copied. Each package keeps
+# its own slim lakefile.toml with upstream leanOptions and relative path requires.
+# Unused Larson2012 (0 files in import closure) is not vendored.
 
-# Pinned Lake dependencies (Lean sources not copied)
-# catskillsresearch/ananova-cont-2026 pins the large Carleson library as a
-# Lake git require. The Ultimate-L trees are about 469000 lines, and the
-# import closure of the two exported corollaries is 787 files and 266550
-# lines, so the same Lake layout is used here.
-
-UltimateL
-  origin:   https://github.com/vltanh/lean4-ultimate-l
-  rev:      5140b5652aa268713be5d0e2404a833078ec1046
-  credit files: vendor/lean4-ultimate-l (LICENSE, README, CREDITS, REPORT,
-            External/*/README.md)
-  in-tree edits: none
-  used by:  ImOdLc/UltimateLResults.lean
-
-SetModel
+vendor/lean4-set-model   (contained Lake path require SetModel)
   origin:   https://github.com/vltanh/lean4-set-model
   rev:      4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
-  credit files: vendor/lean4-set-model (LICENSE, README, REFERENCES.md)
-  in-tree edits: none
+  date:     2026-12-30
+  files:    302 unmodified Lean files, 121752 lines
+  credit files: LICENSE, README.md, REFERENCES.md
+  in-tree edits to Lean files: none
+  used by:  ImOdLc/UltimateLResults.lean, ImOdLc/Berkeley/*
 
-DerivedModel
+vendor/lean4-steel2009   (contained Lake path require DerivedModel)
   origin:   https://github.com/vltanh/lean4-steel2009
   rev:      ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
-  credit files: vendor/lean4-steel2009 (LICENSE, README, CREDITS)
-  in-tree edits: none
+  date:     2026-12-30
+  files:    245 unmodified Lean files, 79486 lines
+  credit files: LICENSE, README.md, CREDITS.md
+  in-tree edits to Lean files: none
+  used by:  transitively via Woodin2019 and UltimateL
 
-Woodin2019
+vendor/lean4-woodin2019   (contained Lake path require Woodin2019)
   origin:   https://github.com/vltanh/lean4-woodin2019
   rev:      baa334b3f5783eadd9afcbadf64618d513ec0785
-  credit files: vendor/lean4-woodin2019 (LICENSE, README, CREDITS)
-  in-tree edits: none
+  date:     2026-12-30
+  files:    233 unmodified Lean files, 66218 lines
+  credit files: LICENSE, README.md, CREDITS.md
+  in-tree edits to Lean files: none
+  used by:  ImOdLc/UltimateLResults.lean, ImOdLc/Berkeley/*
 
-Larson2012
-  origin:   https://github.com/vltanh/lean4-larson2012
-  rev:      444416d815f7743ab91be49cb1f40e0d9192f31a
-  credit files: vendor/lean4-larson2012 (LICENSE, README, CREDITS)
-  in-tree edits: none
-  note:     transitive dependency of Woodin2019; not in the import closure
-            of Corollaries 3.8 and 3.9
+vendor/lean4-ultimate-l   (contained Lake path require UltimateL)
+  origin:   https://github.com/vltanh/lean4-ultimate-l
+  rev:      5140b5652aa268713be5d0e2404a833078ec1046
+  date:     2026-12-30
+  files:    20 unmodified Lean files, 4002 lines
+  credit files: LICENSE, README.md, CREDITS.md, REPORT.md, External/*/README.md
+  in-tree edits to Lean files: none
+  used by:  ImOdLc/UltimateLResults.lean
 
 leanOptions
 -----------
-Each Lake package is compiled with the leanOptions of its own lakefile
-(autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3,
-and SetModel's weak linter settings). Those options are not overridden here.
+TopologyByExample sets `leanOptions = { linter.all = false }` in root lakefile.toml.
+Each vendored Vu-Le path package keeps its own upstream `[leanOptions]` in
+`vendor/<repo>/lakefile.toml` (`autoImplicit = false`, `relaxedAutoImplicit = false`,
+`maxSynthPendingDepth = 3`, plus SetModel's weak linter settings).

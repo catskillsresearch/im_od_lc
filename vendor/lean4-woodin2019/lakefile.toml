@@ -1,0 +1,27 @@
+name = "Woodin2019"
+version = "0.1.0"
+keywords = ["math", "set theory", "large cardinals", "inner models", "forcing"]
+defaultTargets = ["Woodin2019"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "SetModel"
+path = "../lean4-set-model"
+
+[[require]]
+name = "DerivedModel"
+path = "../lean4-steel2009"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "Woodin2019"
+globs = ["Woodin2019.+"]

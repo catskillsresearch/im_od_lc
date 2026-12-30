@@ -1,5 +1,29 @@
 # Provenance
 
+This repository is a standalone Lean 4 / Mathlib formalization and survey of
+inner models, ordinal definability, and large cardinals. Original Lean modules
+and documentation were written by Lars Warren Ericson with Grok Bot and Grok
+Build cloud agents under his direction and review. None of the cited paper
+authors participated in, reviewed, or endorsed this formalization.
+
+## Palomar packaging
+
+This repository uses the Challenge / Solution / `comparator.json` /
+`formalization.yaml` layout of `catskillsresearch/lyasoff2016`
+(PALOMAR-2026-11-19-000018):
+
+- `ImOdLcComparator/Challenge.lean` is a self-contained Mathlib-only statement
+  file for 14 fully proved headline results (deliberate `sorry` stubs only on
+  the 14 compared theorems).
+- `ImOdLcComparator/Solution.lean` imports the 11 `ImOdLc` modules that prove
+  those 14 results.
+- Every compared theorem uses only `propext`, `Quot.sound`, and
+  `Classical.choice`, with no `sorry` and no custom axioms.
+- Poveda's Ultimate-L corollaries (`ImOdLc.UltimateLResults`) and the
+  conditional Berkeley Theorem 3.11 (`ImOdLc.Berkeley.Theorem311`) are stated
+  over countable models in the vendored `SetModel` / `Woodin2019` /
+  `UltimateL` libraries and are outside Comparator.
+
 ## Vendored condensation and GCH development
 
 David R. MacIver's general condensation lemma and GCH theorem are vendored from
@@ -7,71 +31,45 @@ David R. MacIver's general condensation lemma and GCH theorem are vendored from
 at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee`. The Lean code is
 Apache-2.0 (see `vendor/topology-by-example/LICENSING.md`).
 
-The copy is the transitive import closure of
-`lean/TopologyByExample/Forcing/Constructible/GCH.lean`: 55 Lean
-files, 17648 lines, stored under `vendor/topology-by-example/` with the
-original module paths. Upstream copyright headers and notes that files
+The copy is the exact transitive import closure of `ImOdLc` in that repo:
+55 unmodified Lean files, 17,648 lines, stored under
+`vendor/topology-by-example/` with original module paths and compiled as root
+`lean_lib TopologyByExample`. Upstream copyright headers and notes that files
 were written by Gemini or Claude under MacIver's direction are kept.
 
-In-tree edits to the vendored Lean files: none. The copy is compiled
-against this repository's Lean `v4.37.0-rc1` and Mathlib pin, which is
-the toolchain MacIver's development was written for.
+The compared theorems `condensation_of_limit` (for `ω < λ`), `gch_of_VEqualsL`,
+and `continuum_eq_aleph_one_of_VEqualsL` rely on MacIver's vendored proofs via
+the original bridge modules `ImOdLc/MacIverCondensation.lean` (together with
+original `ImOdLc/OmegaCondensation.lean` for `λ = ω`) and
+`ImOdLc/MacIverGCH.lean`.
 
-Diamond, DiamondStar and the rest of the upstream tree are not included.
-`CondensationHull.lean` is included because `GCH.lean` imports it.
+## Vendored Ultimate-L and SetModel libraries
 
-Layout follows `catskillsresearch/scott_models` and
-`catskillsresearch/ananova-cont-2026`: `vendor/`, `vendor/SOURCES`,
-`vendor/FROZEN.txt`, `vendor/README.md`, a root `lean_lib` with `srcDir`,
-and linter silence on the frozen library.
+Following `catskillsresearch/lyasoff2016` (`vendor/brownian-motion`), the four
+used libraries from The-Anh Vu-Le's formalization of Alejandro Poveda's
+*The failure of the Ultimate-L conjecture* are vendored as contained Lake path
+dependencies under `vendor/`, copying only the exact transitive import closure
+of `ImOdLc` (800 unmodified Lean files, 271,458 lines total):
 
-## Pinned Ultimate-L formalization
+- `vendor/lean4-set-model` (`SetModel`): commit `4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30`, 302 files, 121,752 lines
+- `vendor/lean4-steel2009` (`DerivedModel`): commit `ccfb972cc40da8130a08e8a6a4b03bd5ccec3346`, 245 files, 79,486 lines
+- `vendor/lean4-woodin2019` (`Woodin2019`): commit `baa334b3f5783eadd9afcbadf64618d513ec0785`, 233 files, 66,218 lines
+- `vendor/lean4-ultimate-l` (`UltimateL`): commit `5140b5652aa268713be5d0e2404a833078ec1046`, 20 files, 4,002 lines
 
-The-Anh Vu-Le's Lean formalization of Alejandro Poveda's
-*The failure of the Ultimate-L conjecture* is brought in as pinned Lake
-git dependencies. The mathematics is Poveda's. The Lean proofs are
-Vu-Le's work, not this repository's.
+`lean4-larson2012` has 0 files in the transitive import closure of `ImOdLc` and
+is not vendored. Upstream `palomar/` Challenge/Solution files are excluded. Each
+vendored package keeps its own slim `lakefile.toml` with its original
+`[leanOptions]`, plus its upstream LICENSE, README, and CREDITS files.
 
-Pins, matching `lean4-ultimate-l` at commit
-`5140b5652aa268713be5d0e2404a833078ec1046`:
-
-- `UltimateL`: `https://github.com/vltanh/lean4-ultimate-l` at `5140b5652aa268713be5d0e2404a833078ec1046`
-- `SetModel`: `https://github.com/vltanh/lean4-set-model` at `4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30`
-- `DerivedModel`: `https://github.com/vltanh/lean4-steel2009` at `ccfb972cc40da8130a08e8a6a4b03bd5ccec3346`
-- `Woodin2019`: `https://github.com/vltanh/lean4-woodin2019` at `baa334b3f5783eadd9afcbadf64618d513ec0785`
-- `Larson2012`: `https://github.com/vltanh/lean4-larson2012` at `444416d815f7743ab91be49cb1f40e0d9192f31a` (required by `lean4-woodin2019`)
-
-The five upstream trees together contain about 469000 lines of Lean.
-The import closure of Corollaries 3.8 and 3.9 is 787 Lean files and
-266550 lines. Copying that volume under `vendor/` is impractical.
-`catskillsresearch/ananova-cont-2026` already pins a large library
-(Carleson) as a Lake git require, which is the layout used here.
-Each package keeps its own lakefile `leanOptions`. Palomar/Challenge
-files, which contain intentional `sorry`, are not imported.
-
-Upstream LICENSE, README, CREDITS and related credit files are kept
-under `vendor/lean4-ultimate-l/`, `vendor/lean4-set-model/`,
-`vendor/lean4-steel2009/`, `vendor/lean4-woodin2019/` and
-`vendor/lean4-larson2012/`. In-tree edits to the Lean sources: none;
-Lake fetches them unmodified.
-
-`ImOdLc/UltimateLResults.lean` exports Vu-Le's Corollary 3.8 and
-Corollary 3.9. The theorems are stated over countable models of ZFC.
-They are not translated into this repository's `ZFSet` development.
-Upstream documents departures from the paper, and upstream states that
-no person has reviewed the definitions.
+The mathematics of Corollaries 3.8 and 3.9 is Poveda's. The Lean proofs in those
+four directories are Vu-Le's work, not this repository's. Upstream documents
+departures from the paper and states that no person has reviewed the definitions.
 
 ## Original to this repository
 
-`ImOdLc/MacIverCondensation.lean` is original. It proves that upstream
-`lStage α` equals this repository's `Lstage α` and exports the general
-condensation theorem in this repository's vocabulary.
-
-`ImOdLc/MacIverGCH.lean` is original. It applies upstream
-`gchIn_of_satisfies_axL` to the universe of all sets and exports
-`gch_of_VEqualsL`: if every set is constructible, then `2 ^ κ = κ⁺` for
-every infinite cardinal `κ`.
-
-`ImOdLc/UltimateLResults.lean` is original only as a thin export of
-Vu-Le's theorems, with documentation of the difference from the `ZFSet`
-development.
+All other modules in `ImOdLc/` (including the cumulative hierarchy, large
+cardinals, `L_{κ,κ}` compactness, `L` models ZF/ZFC, `OmegaCondensation`,
+`MacIverCondensation` bridge, `MacIverGCH` bridge, `OD`/`HOD` and Myhill–Scott,
+Mostowski collapse, ultrapowers, Scott's 1961 theorem, Kunen's inconsistency,
+Aguilera–Bagaria–Lücke's exacting-cardinal theorem, and the conditional Berkeley
+Theorem 3.11 derivation) are original to this repository.

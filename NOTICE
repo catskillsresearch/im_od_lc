@@ -1,40 +1,47 @@
-This repository's original Lean and author-written documentation are
-licensed under the Apache License, Version 2.0, unless a file says otherwise.
+This repository's original Lean, scripts, and author-written documentation are
+licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Vendored code
--------------
+Vendored code (Apache-2.0)
+--------------------------
 
-`vendor/topology-by-example/` contains an unchanged copy of the import
-closure of `lean/TopologyByExample/Forcing/Constructible/GCH.lean`
-from David R. MacIver, topology-by-example,
-https://github.com/DRMacIver/topology-by-example
-commit ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee.
-
+`vendor/topology-by-example/` contains an unchanged copy of the exact transitive
+import closure of `ImOdLc` (55 Lean files, 17,648 lines) from David R. MacIver,
+topology-by-example, https://github.com/DRMacIver/topology-by-example
+at commit ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee.
 Copyright (c) 2026 David R. MacIver. Apache-2.0.
-The copy keeps the upstream copyright headers, AI-authorship notes,
-LICENSE, LICENSING.md and LICENSES/Apache-2.0.txt.
+The copy keeps the upstream copyright headers, AI-authorship notes, LICENSE,
+LICENSING.md, and LICENSES/Apache-2.0.txt.
 
-Pinned Lake dependencies
-------------------------
+`vendor/lean4-set-model/`, `vendor/lean4-steel2009/`, `vendor/lean4-woodin2019/`,
+and `vendor/lean4-ultimate-l/` contain unchanged copies of the exact transitive
+import closure of `ImOdLc` (800 Lean files, 271,458 lines total) from The-Anh
+Vu-Le's Lean 4 formalizations, wired as contained Lake path dependencies:
 
-The-Anh Vu-Le's Lean formalization of Alejandro Poveda's paper on the
-Ultimate-L conjecture is a pinned Lake dependency, not a copy of the Lean
-sources. The mathematics is Poveda's. The Lean proofs are Vu-Le's work.
-
-- UltimateL: https://github.com/vltanh/lean4-ultimate-l
-  commit 5140b5652aa268713be5d0e2404a833078ec1046. Apache-2.0.
 - SetModel: https://github.com/vltanh/lean4-set-model
-  commit 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30. Apache-2.0.
+  commit 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30 (302 files, 121,752 lines). Apache-2.0.
 - DerivedModel: https://github.com/vltanh/lean4-steel2009
-  commit ccfb972cc40da8130a08e8a6a4b03bd5ccec3346. Apache-2.0.
+  commit ccfb972cc40da8130a08e8a6a4b03bd5ccec3346 (245 files, 79,486 lines). Apache-2.0.
 - Woodin2019: https://github.com/vltanh/lean4-woodin2019
-  commit baa334b3f5783eadd9afcbadf64618d513ec0785. Apache-2.0.
-- Larson2012: https://github.com/vltanh/lean4-larson2012
-  commit 444416d815f7743ab91be49cb1f40e0d9192f31a. Apache-2.0.
-  Transitive dependency of lean4-woodin2019.
+  commit baa334b3f5783eadd9afcbadf64618d513ec0785 (233 files, 66,218 lines). Apache-2.0.
+- UltimateL: https://github.com/vltanh/lean4-ultimate-l
+  commit 5140b5652aa268713be5d0e2404a833078ec1046 (20 files, 4,002 lines). Apache-2.0.
 
-Upstream LICENSE, README and credit files are kept under `vendor/`.
-Lake fetches the Lean sources at the pins above.
+Each directory retains its upstream LICENSE, README, and CREDITS files.
+The mathematics of the Ultimate-L corollaries is Alejandro Poveda's; the Lean
+proofs in those four directories are The-Anh Vu-Le's work.
 
-Lake dependencies (Mathlib) retain their own licences; pins are recorded
-in `lake-manifest.json`.
+Third-party source PDFs (not Apache-2.0)
+----------------------------------------
+
+`sources/*.pdf` contains third-party papers and preprints kept as literature
+references for this formalization. Copyright remains with the respective authors
+and publishers; these PDFs are not licensed under Apache-2.0.
+
+Third-party LaTeX listing style
+-------------------------------
+
+`scripts/lstlean.tex` reproduces the Lean 4 LaTeX listing style by Jeremy Avigad,
+Assia Mahboubi, and Olivier Verdier under Apache-2.0 (see `LICENSE-lstlean.txt`).
+
+Lake dependencies (Mathlib and its standard transitive dependencies) retain their
+own licenses; exact pins are recorded in `lake-manifest.json`.

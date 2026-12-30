@@ -1,37 +1,33 @@
-# Vendored / pinned dependencies
+# Vendored dependencies
+
+Every third-party Lean file imported by `ImOdLc` (outside Mathlib and its standard
+dependencies) is vendored unmodified under `vendor/`. Unused upstream modules and
+repositories (including `lean4-larson2012`, which has 0 files in the transitive import
+closure of `ImOdLc`) are omitted.
 
 ## MacIver condensation and GCH
 
-`topology-by-example/` is an **unchanged** copy of the import closure of David R.
-MacIver's GCH development in
-[DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example)
-at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee`. That closure includes the
-condensation development previously vendored for `ImOdLc/MacIverCondensation.lean`.
+- `topology-by-example/` — unchanged copy of the exact transitive import closure of
+  `ImOdLc` in [DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example)
+  at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` (55 Lean files, 17,648 lines).
+  Compiled as root `lean_lib TopologyByExample` (`srcDir = "vendor/topology-by-example"`).
+  Bridges live in `ImOdLc/MacIverCondensation.lean` and `ImOdLc/MacIverGCH.lean`.
 
-- `topology-by-example/`: compiled as this package's `lean_lib TopologyByExample`
-  (`srcDir = "vendor/topology-by-example"`), not as a Lake path dependency,
-  following the `catskillsresearch/scott_models` and
-  `catskillsresearch/ananova-cont-2026` layout. Import concrete modules only.
+## The-Anh Vu-Le's Ultimate-L and supporting libraries
 
-Pins and the upstream SHA: `SOURCES`. Frozen revision, copy date and in-tree
-edits: `FROZEN.txt`. The Lean files keep their upstream copyright headers and
-AI-authorship notes. The bridges to this repository live in
-`ImOdLc/MacIverCondensation.lean` and `ImOdLc/MacIverGCH.lean`, not in `vendor/`.
+Following [catskillsresearch/lyasoff2016](https://github.com/catskillsresearch/lyasoff2016)
+(`vendor/brownian-motion`), the four used Vu-Le libraries are vendored as contained Lake
+path dependencies (`[[require]] ... path = "vendor/<repo>"`), keeping only the exact
+transitive import closure of `ImOdLc` (800 unmodified Lean files, 271,458 lines total)
+plus each package's slim `lakefile.toml`, `lean-toolchain`, and upstream LICENSE/README/CREDITS files:
 
-## Ultimate-L formalization
+- `lean4-set-model/` (`SetModel`, 302 files, 121,752 lines)
+- `lean4-steel2009/` (`DerivedModel`, 245 files, 79,486 lines)
+- `lean4-woodin2019/` (`Woodin2019`, 233 files, 66,218 lines)
+- `lean4-ultimate-l/` (`UltimateL`, 20 files, 4,002 lines)
 
-The-Anh Vu-Le's Lean formalization of Alejandro Poveda's paper is a pinned
-Lake git dependency rather than a copy of the Lean sources. The five upstream
-trees are about 469000 lines; the import closure of the two exported
-corollaries is 787 files and 266550 lines. Copying that volume is impractical.
-`catskillsresearch/ananova-cont-2026` already pins a large library (Carleson)
-as a Lake git require.
+The mathematics of the Ultimate-L corollaries is Poveda's. The Lean proofs in these four
+directories are Vu-Le's work, not this repository's. Upstream `palomar/` Challenge/Solution
+files are excluded.
 
-The directories `lean4-ultimate-l/`, `lean4-set-model/`, `lean4-steel2009/`,
-`lean4-woodin2019/` and `lean4-larson2012/` keep the upstream LICENSE, README
-and credit files. Lake fetches the Lean sources at the commits in `SOURCES`.
-Palomar/Challenge files are not imported.
-
-The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this
-repository's. Upstream documents departures from the paper, and upstream
-states that no person has reviewed the definitions.
+Pins and upstream SHAs are recorded in `SOURCES`; copy dates and file counts in `FROZEN.txt`.
