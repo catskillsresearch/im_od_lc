@@ -8,8 +8,8 @@ public import UltimateL.Section3.Conjecture
 The two results exported here are The-Anh Vu-Le's Lean formalization of
 Alejandro Poveda's *The failure of the Ultimate-L conjecture*
 (arXiv:2612.36019). The mathematics is Poveda's. The Lean proofs, the
-supporting libraries `lean4-set-model`, `lean4-steel2009`, `lean4-woodin2019`
-and `lean4-larson2012`, and the accompanying audit are Vu-Le's work, not this
+supporting libraries `lean4-set-model`, `lean4-steel2009` and `lean4-woodin2019`,
+and the accompanying audit, are Vu-Le's work, not this
 repository's.
 
 * Corollary 3.8 (`corollary_3_8`): in a countable model of ZFC, if

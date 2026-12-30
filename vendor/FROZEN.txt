@@ -32,7 +32,7 @@ vendor/lean4-steel2009   (contained Lake path require DerivedModel)
   rev:      ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
   date:     2026-12-30
   files:    245 unmodified Lean files, 79486 lines
-  credit files: LICENSE, README.md, CREDITS.md
+  credit files: LICENSE, README.md, docs/DerivedModel/CREDITS.md
   in-tree edits to Lean files: none
   used by:  transitively via Woodin2019 and UltimateL
 
@@ -41,7 +41,7 @@ vendor/lean4-woodin2019   (contained Lake path require Woodin2019)
   rev:      baa334b3f5783eadd9afcbadf64618d513ec0785
   date:     2026-12-30
   files:    233 unmodified Lean files, 66218 lines
-  credit files: LICENSE, README.md, CREDITS.md
+  credit files: LICENSE, README.md, docs/Woodin2019/CREDITS.md
   in-tree edits to Lean files: none
   used by:  ImOdLc/UltimateLResults.lean, ImOdLc/Berkeley/*
 
@@ -50,7 +50,7 @@ vendor/lean4-ultimate-l   (contained Lake path require UltimateL)
   rev:      5140b5652aa268713be5d0e2404a833078ec1046
   date:     2026-12-30
   files:    20 unmodified Lean files, 4002 lines
-  credit files: LICENSE, README.md, CREDITS.md, REPORT.md, External/*/README.md
+  credit files: LICENSE, README.md, docs/UltimateL/CREDITS.md, docs/UltimateL/REPORT.md, UltimateL/External/*/README.md
   in-tree edits to Lean files: none
   used by:  ImOdLc/UltimateLResults.lean
 

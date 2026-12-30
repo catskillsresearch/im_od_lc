@@ -82,15 +82,15 @@ The-Anh Vu-Le's Lean proofs of Corollary 3.8 and Corollary 3.9 are imported from
 [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) at commit
 `5140b5652aa268713be5d0e2404a833078ec1046`, together with
 `lean4-set-model`, `lean4-steel2009` and `lean4-woodin2019` at the commits that
-repository pins, and `lean4-larson2012` as a dependency of `lean4-woodin2019`.
+repository pins.
 The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this
 repository's. The theorems are exported from `ImOdLc/UltimateLResults.lean`.
 
 The import closure of those two corollaries is 787 Lean files and 266550 lines.
-The five upstream trees together are about 469000 lines. The sources are pinned
-Lake git dependencies rather than a copy under `vendor/`, because copying that
-volume is impractical; `catskillsresearch/ananova-cont-2026` already pins a
-large library as a Lake git require. Palomar/Challenge files are not imported.
+Including the Berkeley development, the full import closure of `ImOdLc` in these
+four libraries is 800 Lean files and 271458 lines. These unmodified files are
+vendored under `vendor/` as contained Lake path dependencies. Upstream
+Palomar/Challenge files are not included.
 Pins, licenses and credit files are recorded in `vendor/SOURCES`,
 `vendor/FROZEN.txt` and `PROVENANCE.md`.
 

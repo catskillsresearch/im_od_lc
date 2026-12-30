@@ -341,7 +341,7 @@ related_formalizations:
       baa334b3f5783eadd9afcbadf64618d513ec0785), vendored as a contained Lake
       path dependency (233 files, 66,218 lines). Used outside Comparator.
   - id: https://arxiv.org/abs/2104.12674
-    relationship: related
+    relationship: independent
     note: >-
       Lawrence C. Paulson, The Relative Consistency of the Axiom of Choice
       Mechanized Using Isabelle/ZF (2003). Related earlier mechanization of L,

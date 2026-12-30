@@ -56,8 +56,7 @@ of `ImOdLc` (800 unmodified Lean files, 271,458 lines total):
 - `vendor/lean4-woodin2019` (`Woodin2019`): commit `baa334b3f5783eadd9afcbadf64618d513ec0785`, 233 files, 66,218 lines
 - `vendor/lean4-ultimate-l` (`UltimateL`): commit `5140b5652aa268713be5d0e2404a833078ec1046`, 20 files, 4,002 lines
 
-`lean4-larson2012` has 0 files in the transitive import closure of `ImOdLc` and
-is not vendored. Upstream `palomar/` Challenge/Solution files are excluded. Each
+Upstream modules outside this import closure and upstream `palomar/` Challenge/Solution files are excluded. Each
 vendored package keeps its own slim `lakefile.toml` with its original
 `[leanOptions]`, plus its upstream LICENSE, README, and CREDITS files.
 
