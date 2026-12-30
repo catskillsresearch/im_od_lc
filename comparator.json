@@ -1,0 +1,26 @@
+{
+  "challenge_module": "ImOdLcComparator.Challenge",
+  "solution_module": "ImOdLcComparator.Solution",
+  "theorem_names": [
+    "ImOdLc.V_omega_add_omega_modelsZermelo",
+    "ImOdLc.IsStronglyInaccessible.modelsZFC",
+    "ImOdLc.IsMeasurable.isStronglyInaccessible",
+    "ImOdLc.isStronglyCompact_iff_lkkCompact",
+    "ImOdLc.L_modelsZF",
+    "ImOdLc.condensation_of_limit",
+    "ImOdLc.L_modelsZFC",
+    "ImOdLc.gch_of_VEqualsL",
+    "ImOdLc.continuum_eq_aleph_one_of_VEqualsL",
+    "ImOdLc.HOD_modelsZFC",
+    "ImOdLc.L_subset_HOD",
+    "ImOdLc.mostowski_collapse",
+    "ImOdLc.scott_1961",
+    "ImOdLc.exactingImpliesNotHOD"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

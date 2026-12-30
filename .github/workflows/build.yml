@@ -15,6 +15,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Checkout palomar-preflight
+        uses: actions/checkout@v4
+        with:
+          repository: catskillsresearch/palomar-preflight
+          ref: cd89b1336ad1f189f44dd6facd2634ce8a9a4447
+          path: palomar-preflight
+
       - name: Check module format and sorry placement
         run: python3 .github/check.py sources
 
@@ -28,8 +35,12 @@ jobs:
         with:
           path: |
             .lake
+            vendor/lean4-set-model/.lake
+            vendor/lean4-steel2009/.lake
+            vendor/lean4-woodin2019/.lake
+            vendor/lean4-ultimate-l/.lake
             ~/.cache/mathlib
-          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'vendor/*/lakefile.toml') }}
           restore-keys: |
             lake-
 
@@ -41,3 +52,6 @@ jobs:
         run: |
           lake build 2>&1 | tee build.log
           python3 .github/check.py log build.log
+
+      - name: Mechanical Palomar preflight
+        run: bash scripts/palomar_preflight.sh --mechanical-only
