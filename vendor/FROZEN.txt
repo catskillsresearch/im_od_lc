@@ -60,3 +60,40 @@ TopologyByExample sets `leanOptions = { linter.all = false }` in root lakefile.t
 Each vendored Vu-Le path package keeps its own upstream `[leanOptions]` in
 `vendor/<repo>/lakefile.toml` (`autoImplicit = false`, `relaxedAutoImplicit = false`,
 `maxSynthPendingDepth = 3`, plus SetModel's weak linter settings).
+
+Unified 18-theorem Palomar Challenge (2026-12-30)
+------------------------------------------------
+All five vendored libraries above are used by the unified Palomar Solution
+(ImOdLcComparator/Solution.lean), which proves the single master conjunction
+ImOdLc.im_od_lc_main_results covering conjuncts 1-18. No vendored Lean file was
+edited for this change.
+
+Compared conjuncts that depend on each vendored library:
+  vendor/topology-by-example: conjuncts 6 (for omega < lambda), 8, 9
+      (MacIver's condensation and GCH proofs, bridged by original ImOdLc modules)
+  vendor/lean4-set-model:     conjuncts 15-18 (foundational SetModel development);
+      104 def/inductive declarations copied verbatim, with comments and docstrings
+      removed, into ImOdLcComparator/Challenge.lean
+  vendor/lean4-steel2009:     conjuncts 15-18 (transitive support through
+      Woodin2019 and UltimateL)
+  vendor/lean4-woodin2019:    conjuncts 15-18 (HOD dichotomy, HODHypothesis,
+      HODConjecture, IsUltimateL, UltimateLConjecture); 16 def/inductive
+      declarations copied verbatim, with comments and docstrings removed, into
+      ImOdLcComparator/Challenge.lean
+  vendor/lean4-ultimate-l:    conjuncts 17, 18 (Vu-Le's upstream proofs of
+      Poveda's Corollaries 3.8 and 3.9, re-exported by ImOdLc/UltimateLResults.lean)
+
+The 120 copied declarations keep ImOdLcComparator/Challenge.lean dependent on
+Mathlib only, with definition_names: [] and no surrogate definitions. The copied
+text is Vu-Le's; see PROVENANCE.md and NOTICE.
+
+Upstream Palomar registry (queried 2026-12-30):
+  DRMacIver/topology-by-example: no entry
+  vltanh/lean4-set-model:        no entry
+  vltanh/lean4-steel2009:        no entry
+  vltanh/lean4-woodin2019:       no entry
+  vltanh/lean4-ultimate-l:       PALOMAR-2026-12-24-000248 v1. That registered
+      version assumed Woodin 2019 Remark 4.4 as a named hypothesis; the vendored
+      commit 5140b5652aa268713be5d0e2404a833078ec1046 proves Corollaries 3.8 and
+      3.9 without that hypothesis, using only propext, Classical.choice and
+      Quot.sound.

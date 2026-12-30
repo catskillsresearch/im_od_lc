@@ -1,12 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # im_od_lc — Palomar packaging (Challenge/Solution/comparator).
+# Unified single Challenge: one master conjunction ImOdLc.im_od_lc_main_results with 18 conjuncts.
 version: v0.4
 project:
   name: Inner Models, Ordinal Definability, and Large Cardinals in Lean 4
   description: >-
     A Lean 4 / Mathlib formalization and survey of classical and recent results
-    on inner models, ordinal definability, and large cardinals. The Comparator
-    family comprises 14 fully proved headline theorems stated over Mathlib's
+    on inner models, ordinal definability, and large cardinals. The single
+    Palomar Challenge (ImOdLcComparator/Challenge.lean, comparator.json) states
+    one master conjunction, ImOdLc.im_od_lc_main_results.{u, v}, with 18
+    conjuncts, each keeping its own quantifiers and hypotheses so that no
+    statement is weakened. Conjuncts 1-14 are 14 fully proved headline theorems
+    stated over Mathlib's
     ZFSet, Ordinal, Cardinal, and FirstOrder.Language, each proved using only
     propext, Quot.sound, and Classical.choice: V_{ω+ω} models Zermelo set
     theory with choice; V_κ models ZFC for every strongly inaccessible cardinal
@@ -20,11 +25,18 @@ project:
     of condensation_of_limit (for ω < λ), gch_of_VEqualsL, and
     continuum_eq_aleph_one_of_VEqualsL bridge to David R. MacIver's vendored
     Apache-2.0 condensation and GCH library (vendor/topology-by-example); all
-    other compared theorems are proved entirely in original ImOdLc modules.
-    Outside Comparator, the repository also exports The-Anh Vu-Le's proofs of
-    Poveda's Ultimate-L corollaries and a conditional derivation of Berkeley
-    Theorem 3.11 over countable models in vendored SetModel / DerivedModel /
-    Woodin2019 / UltimateL path packages. None of the cited paper authors
+    other ZFSet theorems are proved entirely in original ImOdLc modules.
+    Conjuncts 15-18 are The-Anh Vu-Le's proofs of Poveda's Ultimate-L
+    corollaries (conjuncts 17-18, with Corollary 3.9 keeping its
+    countable-model consistency hypothesis) and a conditional derivation of
+    Berkeley Theorem 3.11 and of the failure of the HOD conjecture (conjuncts
+    15-16, conditional on the six fields of ImOdLc.Berkeley.TBD, with the class
+    N carried as an abstract parameter) over countable models in vendored
+    SetModel / DerivedModel / Woodin2019 / UltimateL path packages. To keep the
+    Challenge dependent on Mathlib only, 104 definitions from
+    vendor/lean4-set-model and 16 from vendor/lean4-woodin2019 are copied into
+    it verbatim, with comments and docstrings removed; those definitions are
+    Vu-Le's work. None of the cited paper authors
     participated in or endorsed this formalization. Original Lean and
     documentation were written with Grok Bot and Grok Build cloud agents under
     Lars Warren Ericson's direction and review.
@@ -44,18 +56,32 @@ classification:
   - '68V20'
 status:
   scope: >-
-    Complete for the 14-theorem Comparator family in comparator.json, stated in
-    ImOdLcComparator/Challenge.lean using Mathlib imports only and proved in
+    Complete for the unified master conjunction
+    ImOdLc.im_od_lc_main_results.{u, v}, the single compared theorem in
+    comparator.json, stated in ImOdLcComparator/Challenge.lean using Mathlib
+    imports only (definition_names: []) and proved in
     ImOdLcComparator/Solution.lean with zero sorry and only propext,
-    Quot.sound, and Classical.choice. Eleven compared theorems are proved
+    Quot.sound, and Classical.choice. Its 18 conjuncts are the 14 ZFSet
+    headline theorems and four results over countable SetModel universes. Eleven compared theorems are proved
     entirely in original ImOdLc modules; condensation_of_limit (for ω < λ),
     gch_of_VEqualsL, and continuum_eq_aleph_one_of_VEqualsL bridge to David R.
     MacIver's vendored Apache-2.0 library (vendor/topology-by-example), with
     λ = ω proved originally in ImOdLc/OmegaCondensation.lean. Poveda's
     Ultimate-L corollaries (ImOdLc/UltimateLResults.lean, Vu-Le's upstream
     proofs) and the conditional Berkeley Theorem 3.11
-    (ImOdLc/Berkeley/Theorem311.lean) are stated over SetModel and are outside
-    Comparator.
+    (ImOdLc/Berkeley/Theorem311.lean, together with hodConjecture_fails) are
+    stated over SetModel and are conjuncts 15-18 of the master theorem. Exact
+    conjunct order: (1) ImOdLc.V_omega_add_omega_modelsZermelo;
+    (2) ImOdLc.IsStronglyInaccessible.modelsZFC;
+    (3) ImOdLc.IsMeasurable.isStronglyInaccessible;
+    (4) ImOdLc.isStronglyCompact_iff_lkkCompact; (5) ImOdLc.L_modelsZF;
+    (6) ImOdLc.condensation_of_limit; (7) ImOdLc.L_modelsZFC;
+    (8) ImOdLc.gch_of_VEqualsL; (9) ImOdLc.continuum_eq_aleph_one_of_VEqualsL;
+    (10) ImOdLc.HOD_modelsZFC; (11) ImOdLc.L_subset_HOD;
+    (12) ImOdLc.mostowski_collapse; (13) ImOdLc.scott_1961;
+    (14) ImOdLc.exactingImpliesNotHOD; (15) ImOdLc.Berkeley.theorem_3_11;
+    (16) ImOdLc.Berkeley.hodConjecture_fails; (17) ImOdLc.corollary_3_8;
+    (18) ImOdLc.corollary_3_9.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -63,6 +89,16 @@ status:
   - Classical.choice
   - Quot.sound
   main_results:
+  - declaration: ImOdLc.im_od_lc_main_results
+    file: ImOdLcComparator/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  conjuncts:
   - declaration: ImOdLc.V_omega_add_omega_modelsZermelo
     file: ImOdLc/CumulativeHierarchy.lean
     sorry_count: 0
@@ -203,6 +239,44 @@ fidelity:
     setLanguage. In exactingImpliesNotHOD, IsExacting follows Definition 2.4 of
     Aguilera–Bagaria–Lücke (2024), and the proof uses Kunen's inconsistency
     (ImOdLc/Kunen.lean).
+    The same holds for the 14 ZFSet conjuncts of the master theorem
+    ImOdLc.im_od_lc_main_results.{u, v}. All 18 conjuncts have explicit
+    definitions in ImOdLcComparator/Challenge.lean, with definition_names: []
+    and no opaque placeholders or surrogates.
+    Conditional Berkeley conjuncts (15-16, ImOdLc.Berkeley.theorem_3_11 and
+    ImOdLc.Berkeley.hodConjecture_fails) are stated over a countable
+    first-order model V of ZFC in SetModel, with no translation to ZFSet.
+    Because the construction of L(C_η)[F_η] is not formalized, N : V → Prop is
+    carried as an abstract class parameter, and the six unproved steps are
+    bundled in ImOdLc.Berkeley.TBD N: (i) inner (Section 2: N is a definable
+    transitive inner model of ZF containing all ordinals); (ii) thm_3_7
+    (Theorem 3.7: N is a choiceless weak extender model at every extendible
+    δ); (iii) thm_3_10 (Theorem 3.10, extendibility case: extendibles above the
+    least extendible remain extendible in N); (iv) prop_3_12 (Proposition
+    3.12: uncountable regular cardinals of V are measurable in N);
+    (v) woodin_227 (Woodin, Suitable Extender Models I, Theorem 227: (θ⁺)^N is
+    regular in N for singular limits θ of extendibles); and (vi) woodin_226
+    (Woodin Theorem 226: the forcing extension W with matching ordinals, an
+    embedding of HOD^W into N, and preservation of singular limits of
+    extendibles and their successors). In the countable-model reading, W is
+    already a counter-model to the HOD hypothesis, so cutting at a
+    supercompact cardinal is not a separate step.
+    Poveda Ultimate-L conjuncts (17-18, ImOdLc.corollary_3_8 and
+    ImOdLc.corollary_3_9) are stated over countable models of ZFC in SetModel
+    and are not translated to ZFSet. Corollary 3.9 keeps the consistency
+    hypothesis that a countable model W of ZFC with an extendible cardinal κ
+    exists. Upstream (vltanh/lean4-ultimate-l) documents departures from
+    Poveda's preprint and notes that no person has reviewed the definitions.
+    Attribution of copied definitions: 120 def/inductive declarations in
+    ImOdLcComparator/Challenge.lean are copied verbatim from The-Anh Vu-Le's
+    vendored libraries, 104 from vendor/lean4-set-model (commit
+    4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30) and 16 from
+    vendor/lean4-woodin2019 (commit
+    baa334b3f5783eadd9afcbadf64618d513ec0785), alongside 14 original
+    ImOdLc.Berkeley definitions and the original ZFSet definitions. Comments,
+    docstrings and blank lines are omitted in Challenge.lean to keep it
+    compact; documentation and attribution are here, in README.md and in
+    PROVENANCE.md.
 
 sources:
   - title: >-
@@ -293,7 +367,8 @@ sources:
     author_endorsement: not-contacted
     note: >-
       Source for Corollaries 3.8 and 3.9 exported outside Comparator from
-      The-Anh Vu-Le's vendored lean4-ultimate-l library.
+      The-Anh Vu-Le's vendored lean4-ultimate-l library. In the unified
+      Challenge these are conjuncts 17-18 of ImOdLc.im_od_lc_main_results.
   - title: A Canonical Model of Set Theory
     authors:
     - Berkeley Inner Model Theory Group
@@ -303,7 +378,9 @@ sources:
     author_endorsement: not-contacted
     note: >-
       Source for the conditional Berkeley Theorem 3.11 derivation in
-      ImOdLc/Berkeley/, outside Comparator.
+      ImOdLc/Berkeley/, outside Comparator. In the unified Challenge, Theorem
+      3.11 and the failure of the HOD conjecture are conjuncts 15-16 of
+      ImOdLc.im_od_lc_main_results, conditional on ImOdLc.Berkeley.TBD.
 
 related_formalizations:
   - id: https://github.com/DRMacIver/topology-by-example
@@ -314,32 +391,52 @@ related_formalizations:
       under vendor/topology-by-example/ (55 files, 17,648 lines). Supplies the
       underlying proofs bridged by ImOdLc.condensation_of_limit (for ω < λ),
       ImOdLc.gch_of_VEqualsL, and ImOdLc.continuum_eq_aleph_one_of_VEqualsL.
-      Not a Challenge dependency.
+      Not a Challenge dependency. In the unified Challenge these are conjuncts
+      6, 8 and 9. Copied 2026-12-29; no upstream Palomar entry found
+      (queried 2026-12-30); upstream headers note Gemini or Claude under
+      MacIver's direction.
   - id: https://github.com/vltanh/lean4-ultimate-l
     relationship: builds-on
     note: >-
       The-Anh Vu-Le's Apache-2.0 formalization of Poveda (2026) (commit
       5140b5652aa268713be5d0e2404a833078ec1046), vendored as a contained Lake
       path dependency (20 files, 4,002 lines). Used outside Comparator in
-      ImOdLc/UltimateLResults.lean.
+      ImOdLc/UltimateLResults.lean. In the unified Challenge it supplies
+      Vu-Le's proofs of conjuncts 17-18 through ImOdLc/UltimateLResults.lean.
+      Copied 2026-12-30. Upstream Palomar registration:
+      PALOMAR-2026-12-24-000248 v1, an earlier version that assumed Woodin 2019
+      Remark 4.4 as a named hypothesis; the vendored commit proves Corollaries
+      3.8 and 3.9 without that hypothesis.
   - id: https://github.com/vltanh/lean4-set-model
     relationship: builds-on
     note: >-
       The-Anh Vu-Le's Apache-2.0 SetModel library (commit
       4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30), vendored as a contained Lake
       path dependency (302 files, 121,752 lines). Used outside Comparator.
+      In the unified Challenge it supports conjuncts 15-18, and 104 of its
+      definitions are copied verbatim, without comments or docstrings, into
+      ImOdLcComparator/Challenge.lean. Copied 2026-12-30. No upstream Palomar
+      entry found (queried 2026-12-30). Upstream README states AI agents wrote
+      the definitions and proofs and no person has reviewed them.
   - id: https://github.com/vltanh/lean4-steel2009
     relationship: builds-on
     note: >-
       The-Anh Vu-Le's Apache-2.0 DerivedModel library (commit
       ccfb972cc40da8130a08e8a6a4b03bd5ccec3346), vendored as a contained Lake
       path dependency (245 files, 79,486 lines). Used outside Comparator.
+      In the unified Challenge it supports conjuncts 15-18 transitively,
+      through Woodin2019 and UltimateL. Copied 2026-12-30. No upstream Palomar
+      entry found (queried 2026-12-30).
   - id: https://github.com/vltanh/lean4-woodin2019
     relationship: builds-on
     note: >-
       The-Anh Vu-Le's Apache-2.0 Woodin2019 library (commit
       baa334b3f5783eadd9afcbadf64618d513ec0785), vendored as a contained Lake
       path dependency (233 files, 66,218 lines). Used outside Comparator.
+      In the unified Challenge it supports conjuncts 15-18, and 16 of its
+      definitions are copied verbatim, without comments or docstrings, into
+      ImOdLcComparator/Challenge.lean. Copied 2026-12-30. No upstream Palomar
+      entry found (queried 2026-12-30).
   - id: https://arxiv.org/abs/2104.12674
     relationship: independent
     note: >-
@@ -390,11 +487,15 @@ known_gaps:
     Poveda's Ultimate-L corollaries (ImOdLc/UltimateLResults.lean) are exported
     from The-Anh Vu-Le's vendored lean4-ultimate-l library over countable
     models of ZFC in SetModel, not bridged to ZFSet, and are outside
-    comparator.json.
+    comparator.json as separate theorems; in the unified Challenge they are
+    conjuncts 17-18 of ImOdLc.im_od_lc_main_results, and Corollary 3.9 keeps
+    its consistency hypothesis.
   - >-
     Berkeley Theorem 3.11 (ImOdLc/Berkeley/Theorem311.lean) is conditional on
     the six unproved fields of TBD over SetModel and is outside
-    comparator.json.
+    comparator.json as a separate theorem; in the unified Challenge it and
+    hodConjecture_fails are conjuncts 15-16 of ImOdLc.im_od_lc_main_results,
+    with N carried as an abstract class parameter.
   - >-
     Kunen's inconsistency (ImOdLc/Kunen.lean) and the ultrapower embedding
     theorem (ImOdLc/Ultrapower.lean) are verified transitively by Comparator as
@@ -476,4 +577,33 @@ alignment:
       cardinal, then V ≠ HOD (proof uses Kunen's inconsistency).
     lean: exactingImpliesNotHOD
     module: ImOdLc.ExactingTheorem
+    status: proved
+  - source: >-
+      Berkeley Theorem 3.11 (conjunct 15): if a countable model V of ZFC has a
+      proper class of extendible cardinals and TBD holds of the abstract class
+      N, then some countable model of ZFC has an extendible cardinal and fails
+      the HOD hypothesis (Berkeley Inner Model Theory Group, 28 December 2026).
+      Conditional on the six fields of TBD.
+    lean: ImOdLc.Berkeley.theorem_3_11
+    module: ImOdLc.Berkeley.Theorem311
+    status: conditional
+  - source: >-
+      Failure of the HOD conjecture (conjunct 16), from Theorem 3.11 under the
+      same hypotheses.
+    lean: ImOdLc.Berkeley.hodConjecture_fails
+    module: ImOdLc.Berkeley.Theorem311
+    status: conditional
+  - source: >-
+      Poveda Corollary 3.8 (conjunct 17): in a countable model of ZFC,
+      V = Ultimate-L implies that there is no supercompact cardinal. Lean proof
+      by The-Anh Vu-Le.
+    lean: corollary_3_8
+    module: ImOdLc.UltimateLResults
+    status: proved
+  - source: >-
+      Poveda Corollary 3.9 (conjunct 18): if ZFC with an extendible cardinal is
+      consistent, expressed by the existence of a countable model, then the
+      Ultimate-L conjecture fails. Lean proof by The-Anh Vu-Le.
+    lean: corollary_3_9
+    module: ImOdLc.UltimateLResults
     status: proved

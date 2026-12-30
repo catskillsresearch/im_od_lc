@@ -67,3 +67,41 @@ mathlib
   url:    https://github.com/leanprover-community/mathlib4
   rev:    v4.37.0-rc1
   note:   this repository's pin
+
+Unified 18-theorem Palomar Challenge (added 2026-12-30)
+------------------------------------------------------
+All five pins above are unchanged. The unified Solution uses all five libraries
+to prove ImOdLc.im_od_lc_main_results (conjuncts 1-18).
+
+topology-by-example
+  author: David R. MacIver
+  compared conjuncts: 6 (omega < lambda), 8, 9 (MacIver's proofs; original bridges)
+  upstream Palomar: none found (queried 2026-12-30)
+  upstream AI notes: file headers note Gemini or Claude under MacIver's direction
+
+lean4-set-model
+  author: The-Anh Vu-Le
+  compared conjuncts: 15-18
+  copied into Challenge: 104 def/inductive declarations, verbatim except comments/docstrings
+  upstream Palomar: none found (queried 2026-12-30)
+  upstream AI notes: README states AI agents wrote the definitions and proofs; no person has reviewed them
+
+lean4-steel2009
+  author: The-Anh Vu-Le
+  compared conjuncts: 15-18 (transitive support)
+  mathematical source: J. R. Steel, The derived model theorem (2009)
+  upstream Palomar: none found (queried 2026-12-30)
+
+lean4-woodin2019
+  author: The-Anh Vu-Le
+  compared conjuncts: 15-18
+  copied into Challenge: 16 def/inductive declarations, verbatim except comments/docstrings
+  mathematical source: W. H. Woodin, Notes for the IMS Summer School in Mathematical Logic-2019
+  upstream Palomar: none found (queried 2026-12-30)
+
+lean4-ultimate-l
+  author: The-Anh Vu-Le
+  compared conjuncts: 17, 18 (Vu-Le's upstream proofs re-exported verbatim)
+  mathematical source: A. Poveda, The failure of the Ultimate-L conjecture, arXiv:2612.36019v1
+  upstream Palomar: PALOMAR-2026-12-24-000248 v1 (earlier version assuming Woodin 2019 Remark 4.4;
+    the vendored commit proves Corollaries 3.8 and 3.9 without that hypothesis)

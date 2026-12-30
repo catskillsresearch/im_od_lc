@@ -31,3 +31,17 @@ directories are Vu-Le's work, not this repository's. Upstream `palomar/` Challen
 files are excluded.
 
 Pins and upstream SHAs are recorded in `SOURCES`; copy dates and file counts in `FROZEN.txt`.
+
+## Unified Palomar Challenge
+
+The single Palomar Challenge compares one master conjunction,
+`ImOdLc.im_od_lc_main_results`, whose 18 conjuncts include the conditional Berkeley
+Theorem 3.11 and the failure of the HOD conjecture (conjuncts 15-16) and Poveda's
+Corollaries 3.8 and 3.9 (conjuncts 17-18). All five vendored libraries above take part
+in the Solution proof, and none of their Lean files is edited.
+
+To keep `ImOdLcComparator/Challenge.lean` dependent on Mathlib only, 104 definitions
+from `lean4-set-model/` and 16 from `lean4-woodin2019/` are copied into it verbatim,
+with comments and docstrings removed. Those definitions are The-Anh Vu-Le's work.
+See [`../PROVENANCE.md`](../PROVENANCE.md), [`../NOTICE`](../NOTICE), [`SOURCES`](SOURCES)
+and [`FROZEN.txt`](FROZEN.txt).

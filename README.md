@@ -17,6 +17,53 @@ Every theorem of this repository uses only Lean's standard axioms `propext`, `Cl
 
 CI rejects Lean warnings, rejects `sorry`, and checks that every file uses the module system. The first build of the Ultimate-L import closure compiles several hundred thousand lines of Lean and takes substantially longer than the rest of the library.
 
+## Palomar Verification and Master Theorem
+
+This repository packages a single Palomar Challenge ([`ImOdLcComparator/Challenge.lean`](ImOdLcComparator/Challenge.lean), 767 lines, 38.59 KiB, Mathlib imports only, `definition_names: []`), its Solution ([`ImOdLcComparator/Solution.lean`](ImOdLcComparator/Solution.lean)), [`comparator.json`](comparator.json), and [`formalization.yaml`](formalization.yaml).
+
+All 18 headline results are bundled into one master conjunction theorem `ImOdLc.im_od_lc_main_results.{u, v}`, with each conjunct scoping its own quantifiers and hypotheses verbatim so no statement is weakened. To stay within Palomar's Challenge size limits without hiding any definitions, `Challenge.lean` omits comments, docstrings, and blank lines; the narrative, conditionality, and attribution live here, in [`formalization.yaml`](formalization.yaml), and in [`PROVENANCE.md`](PROVENANCE.md).
+
+### Conjunct Map (1–18 in order)
+
+| # | Conjunct theorem | Module | Proof provenance |
+| - | ---------------- | ------ | ---------------- |
+| 1 | `ImOdLc.V_omega_add_omega_modelsZermelo` | `ImOdLc/CumulativeHierarchy.lean` | Original |
+| 2 | `ImOdLc.IsStronglyInaccessible.modelsZFC` | `ImOdLc/LargeCardinals.lean` | Original |
+| 3 | `ImOdLc.IsMeasurable.isStronglyInaccessible` | `ImOdLc/LargeCardinals.lean` | Original |
+| 4 | `ImOdLc.isStronglyCompact_iff_lkkCompact` | `ImOdLc/StronglyCompactLogic.lean` | Original |
+| 5 | `ImOdLc.L_modelsZF` | `ImOdLc/InnerModels.lean` | Original |
+| 6 | `ImOdLc.condensation_of_limit` | `ImOdLc/MacIverCondensation.lean`, `ImOdLc/OmegaCondensation.lean` | Original for `λ = ω`; bridges to MacIver (`vendor/topology-by-example`) for `ω < λ` |
+| 7 | `ImOdLc.L_modelsZFC` | `ImOdLc/ConstructibleOrder.lean` | Original |
+| 8 | `ImOdLc.gch_of_VEqualsL` | `ImOdLc/MacIverGCH.lean` | Bridges to MacIver (`vendor/topology-by-example`) |
+| 9 | `ImOdLc.continuum_eq_aleph_one_of_VEqualsL` | `ImOdLc/MacIverGCH.lean` | Bridges to MacIver (`vendor/topology-by-example`) |
+| 10 | `ImOdLc.HOD_modelsZFC` | `ImOdLc/HODModel.lean` | Original |
+| 11 | `ImOdLc.L_subset_HOD` | `ImOdLc/ConstructibleOrder.lean` | Original |
+| 12 | `ImOdLc.mostowski_collapse` | `ImOdLc/Mostowski.lean` | Original |
+| 13 | `ImOdLc.scott_1961` | `ImOdLc/ScottTheorem.lean` | Original |
+| 14 | `ImOdLc.exactingImpliesNotHOD` | `ImOdLc/ExactingTheorem.lean`, `ImOdLc/Kunen.lean` | Original |
+| 15 | `ImOdLc.Berkeley.theorem_3_11` | `ImOdLc/Berkeley/Theorem311.lean` | Original conditional proof over vendored `SetModel`/`Woodin2019`; conditional on `TBD N` |
+| 16 | `ImOdLc.Berkeley.hodConjecture_fails` | `ImOdLc/Berkeley/Theorem311.lean` | Original conditional proof over vendored `SetModel`/`Woodin2019`; conditional on `TBD N` |
+| 17 | `ImOdLc.corollary_3_8` | `ImOdLc/UltimateLResults.lean` | Re-export of The-Anh Vu-Le's upstream proof `UltimateL.corollary3_8` (`vendor/lean4-ultimate-l`) |
+| 18 | `ImOdLc.corollary_3_9` | `ImOdLc/UltimateLResults.lean` | Re-export of The-Anh Vu-Le's upstream proof `UltimateL.corollary3_9` (`vendor/lean4-ultimate-l`), with countable-model consistency hypothesis |
+
+### Hypotheses, Conditionality, and Attribution of Challenge Definitions
+
+- **Conditional Berkeley results (conjuncts 15–16):** Stated over a countable first-order model `V` of ZFC in `SetModel`. Because the construction of `L(C_η)[F_η]` is not formalized, `N : V → Prop` is carried as an abstract class parameter, and the six unproved ingredients are explicitly bundled in `ImOdLc.Berkeley.TBD N`: `inner` (Section 2: `N` is a definable transitive inner model of ZF containing all ordinals), `thm_3_7` (Theorem 3.7: `N` is a choiceless weak extender model at every extendible), `thm_3_10` (Theorem 3.10 for extendibility above the least extendible), `prop_3_12` (Proposition 3.12: uncountable regular cardinals of `V` are measurable in `N`), `woodin_227` (Woodin, *Suitable Extender Models I*, Theorem 227: `(θ⁺)^N` is regular in `N`), and `woodin_226` (Woodin Theorem 226 forcing extension `W` with matching ordinals, `HOD^W` embedding into `N`, and preservation of singular limits of extendibles and their successors). In the countable-model setting, `W` is already a counter-model to the HOD Hypothesis, so cutting at a supercompact cardinal is not a separate step.
+- **Corollary 3.9 consistency hypothesis (conjunct 18):** `ImOdLc.corollary_3_9` takes the explicit consistency hypothesis `∃ (W : Type u) (_ : L.Structure W) (_ : Countable W) (_ : IsZFC W), ∃ κ : W, IsExtendible κ` (existence of a countable model of ZFC with an extendible cardinal).
+- **Attribution of definitions copied into `ImOdLcComparator/Challenge.lean`:** To keep `Challenge.lean` Mathlib-only with `definition_names: []`, 120 `def`/`inductive` declarations are copied verbatim (with comments and docstrings stripped) from The-Anh Vu-Le's vendored libraries: 104 from `vendor/lean4-set-model` (commit `4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30`) and 16 from `vendor/lean4-woodin2019` (commit `baa334b3f5783eadd9afcbadf64618d513ec0785`), alongside 14 original `ImOdLc.Berkeley` declarations and the original `ZFSet` declarations.
+
+## Vendored Provenance Summary
+
+All third-party Lean code used by `ImOdLc` is vendored unmodified (exact transitive import closure, 855 Lean files, 289,106 lines total). Full details are in [`PROVENANCE.md`](PROVENANCE.md), [`NOTICE`](NOTICE), and [`vendor/SOURCES`](vendor/SOURCES).
+
+| Vendored path | Upstream repo & commit | Author & license | Files / lines | Imported by | Compared conjuncts & proof origin | Upstream Palomar |
+| ------------- | ---------------------- | ---------------- | ------------- | ----------- | --------------------------------- | ---------------- |
+| `vendor/topology-by-example` | [DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example) @ `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` | David R. MacIver (Apache-2.0; upstream notes Gemini/Claude under MacIver's direction) | 55 / 17,648 | `ImOdLc/MacIverCondensation.lean`, `ImOdLc/MacIverGCH.lean` | 6 (`ω < λ`), 8, 9 (MacIver's proofs, our bridges) | None found (2026-12-30) |
+| `vendor/lean4-set-model` | [vltanh/lean4-set-model](https://github.com/vltanh/lean4-set-model) @ `4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30` | The-Anh Vu-Le (Apache-2.0; upstream notes AI agents, unreviewed definitions) | 302 / 121,752 | `ImOdLc/Berkeley/{Notions,Lemmas}.lean`, vendored Vu-Le libs | 15–18 (104 Challenge defs; 15–16 ours, 17–18 Vu-Le's) | None found (2026-12-30) |
+| `vendor/lean4-steel2009` | [vltanh/lean4-steel2009](https://github.com/vltanh/lean4-steel2009) @ `ccfb972cc40da8130a08e8a6a4b03bd5ccec3346` | The-Anh Vu-Le (Apache-2.0; upstream notes AI agents, unreviewed definitions) | 245 / 79,486 | `vendor/lean4-woodin2019`, `vendor/lean4-ultimate-l` | 15–18 transitive support (Vu-Le's proofs) | None found (2026-12-30) |
+| `vendor/lean4-woodin2019` | [vltanh/lean4-woodin2019](https://github.com/vltanh/lean4-woodin2019) @ `baa334b3f5783eadd9afcbadf64618d513ec0785` | The-Anh Vu-Le (Apache-2.0; upstream notes AI agents, unreviewed definitions) | 233 / 66,218 | `ImOdLc/Berkeley/{Notions,Lemmas,Theorem313,TBD,Theorem311}.lean`, `vendor/lean4-ultimate-l` | 15–18 (16 Challenge defs; 15–16 ours using Vu-Le's HOD Dichotomy, 17–18 Vu-Le's) | None found (2026-12-30) |
+| `vendor/lean4-ultimate-l` | [vltanh/lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) @ `5140b5652aa268713be5d0e2404a833078ec1046` | The-Anh Vu-Le (Apache-2.0; upstream notes AI agents, departures from preprint, unreviewed definitions) | 20 / 4,002 | `ImOdLc/UltimateLResults.lean` | 17–18 (Vu-Le's upstream proofs re-exported verbatim) | `PALOMAR-2026-12-24-000248` v1 (earlier pin assuming Woodin 2019 Remark 4.4; our pin proves 3.8–3.9 without it) |
+
 ## Contents
 
 - [ImOdLc/Ordinals.lean](ImOdLc/Ordinals.lean): ordinals, well-orderings, limit ordinals, transfinite induction and recursion, and initial ordinals.

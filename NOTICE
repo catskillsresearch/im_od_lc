@@ -45,3 +45,13 @@ Assia Mahboubi, and Olivier Verdier under Apache-2.0 (see `LICENSE-lstlean.txt`)
 
 Lake dependencies (Mathlib and its standard transitive dependencies) retain their
 own licenses; exact pins are recorded in `lake-manifest.json`.
+
+Definitions copied into the Palomar Challenge
+---------------------------------------------
+
+`ImOdLcComparator/Challenge.lean` contains 120 `def`/`inductive` declarations copied
+verbatim, with comments and docstrings removed, from The-Anh Vu-Le's vendored
+libraries: 104 from `vendor/lean4-set-model/` (commit
+4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30) and 16 from `vendor/lean4-woodin2019/`
+(commit baa334b3f5783eadd9afcbadf64618d513ec0785). These copies are Vu-Le's work and
+remain under the Apache License, Version 2.0.
