@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 ROOT = "ImOdLc.lean"
+CHALLENGE = "ImOdLcComparator/Challenge.lean"
+SOLUTION = "ImOdLcComparator/Solution.lean"
 # Frozen vendored Lean (see vendor/FROZEN.txt). Keep the module-format
 # exception scoped to this tree; still reject `sorry` there.
 VENDOR = "vendor/"
@@ -68,10 +70,10 @@ def sources():
                 continue
             if line.strip() and line.strip() != "module":
                 body.append(line)
-            if SORRY.search(line):
+            if f != CHALLENGE and SORRY.search(line):
                 errs.append(f"{f}:{k}: `sorry` is not allowed")
         if not vendored and not any(re.search(r"(^|\s)public\s+section\b", l) for l in lines):
-            if not (f == ROOT and not body):
+            if not (f in (ROOT, SOLUTION) and not body):
                 errs.append(f"{f}: missing `public section`")
     return errs
 
@@ -83,15 +85,16 @@ def log(path):
         if not m:
             continue
         msg = m.group(1)
-        # Frozen vendor sources keep upstream warning behaviour; linters are
-        # silenced on the TopologyByExample lean_lib (lakefile.toml).
+        # Palomar Challenge theorems intentionally use `sorry`.
+        if msg.startswith(CHALLENGE + ":") and "declaration uses `sorry`" in msg:
+            continue
+        # Frozen vendor sources keep upstream warning behaviour.
         if re.search(r"(?:\./)?" + re.escape(VENDOR), msg):
             continue
-        # Pinned Lake dependencies keep their own leanOptions and warning
-        # behaviour. Lake reports those files under the package module path.
+        # Vendored path-dependency packages keep their own leanOptions and warning behaviour.
         if re.match(
             r"(?:\./)?(?:\.lake/packages/[^/]+/)?"
-            r"(?:SetModel|DerivedModel|Woodin2019|Larson2012|UltimateL)(?:/|\.|$)",
+            r"(?:SetModel|DerivedModel|Woodin2019|UltimateL)(?:/|\.|$)",
             msg,
         ):
             continue

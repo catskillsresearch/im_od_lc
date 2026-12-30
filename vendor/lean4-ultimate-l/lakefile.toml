@@ -1,0 +1,31 @@
+name = "UltimateL"
+version = "0.1.0"
+keywords = ["math", "set theory", "forcing", "large cardinals"]
+defaultTargets = ["UltimateL"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "SetModel"
+path = "../lean4-set-model"
+
+[[require]]
+name = "DerivedModel"
+path = "../lean4-steel2009"
+
+[[require]]
+name = "Woodin2019"
+path = "../lean4-woodin2019"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "UltimateL"
+globs = ["UltimateL.+"]

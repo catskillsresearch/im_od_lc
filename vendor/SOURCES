@@ -1,7 +1,7 @@
 # Dependency pins
 
 topology-by-example (GCH import closure)
-  path:   vendor/topology-by-example (built as root lean_lib TopologyByExample, srcDir; not a path require)
+  path:   vendor/topology-by-example (built as root lean_lib TopologyByExample, srcDir)
   url:    https://github.com/DRMacIver/topology-by-example.git
   commit: ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
   date:   2026-12-29
@@ -9,60 +9,59 @@ topology-by-example (GCH import closure)
   toolchain upstream: leanprover/lean4:v4.37.0-rc1
   toolchain here:     leanprover/lean4:v4.37.0-rc1
   note: >-
-    Sparse copy of the transitive import closure of
-    lean/TopologyByExample/Forcing/Constructible/GCH.lean
-    (55 Lean files). Diamond, DiamondStar and the rest of the upstream
-    tree are not included. Module paths are unchanged so imports remain
-    TopologyByExample.Forcing.*.
+    Sparse copy of the exact transitive import closure of ImOdLc in
+    DRMacIver/topology-by-example (55 unmodified Lean files, 17648 lines).
+    Diamond, DiamondStar and the rest of the upstream tree are not included.
+    Module paths are unchanged so imports remain TopologyByExample.Forcing.*.
 
-lean4-ultimate-l (The-Anh Vu-Le; Poveda formalization)
-  path:   Lake git require UltimateL; credit files under vendor/lean4-ultimate-l
-  url:    https://github.com/vltanh/lean4-ultimate-l.git
-  commit: 5140b5652aa268713be5d0e2404a833078ec1046
-  date:   2026-12-29
+lean4-set-model (The-Anh Vu-Le)
+  path:   vendor/lean4-set-model (contained Lake path require SetModel)
+  url:    https://github.com/vltanh/lean4-set-model.git
+  commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
+  date:   2026-12-30
   license: Apache-2.0
   toolchain: leanprover/lean4:v4.37.0-rc1
   note: >-
-    Pinned Lake dependency. Lean sources are not copied into this
-    repository. Palomar/Challenge files are not imported.
-    Import closure of UltimateL.Section3.Conjecture, which contains
-    Corollaries 3.8 and 3.9: 20 UltimateL files, 4002 lines, together
-    with the dependency files counted below.
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 302 unmodified Lean files, 121752 lines.
+    Slim lakefile.toml preserves upstream leanOptions.
 
-lean4-set-model
-  path:   Lake git require SetModel; credit files under vendor/lean4-set-model
-  url:    https://github.com/vltanh/lean4-set-model.git
-  commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
-  date:   2026-12-29
-  license: Apache-2.0
-  note:   Pin used by lean4-ultimate-l. Import closure: 302 files, 121752 lines.
-
-lean4-steel2009
-  path:   Lake git require DerivedModel; credit files under vendor/lean4-steel2009
+lean4-steel2009 (The-Anh Vu-Le)
+  path:   vendor/lean4-steel2009 (contained Lake path require DerivedModel)
   url:    https://github.com/vltanh/lean4-steel2009.git
   commit: ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
-  date:   2026-12-29
+  date:   2026-12-30
   license: Apache-2.0
-  note:   Pin used by lean4-ultimate-l. Import closure: 245 files, 79486 lines.
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 245 unmodified Lean files, 79486 lines.
+    Upstream Palomar/Challenge files excluded; slim lakefile.toml preserves upstream leanOptions.
 
-lean4-woodin2019
-  path:   Lake git require Woodin2019; credit files under vendor/lean4-woodin2019
+lean4-woodin2019 (The-Anh Vu-Le)
+  path:   vendor/lean4-woodin2019 (contained Lake path require Woodin2019)
   url:    https://github.com/vltanh/lean4-woodin2019.git
   commit: baa334b3f5783eadd9afcbadf64618d513ec0785
-  date:   2026-12-29
+  date:   2026-12-30
   license: Apache-2.0
-  note:   Pin used by lean4-ultimate-l. Import closure: 220 files, 61310 lines.
-
-lean4-larson2012
-  path:   Lake git require Larson2012; credit files under vendor/lean4-larson2012
-  url:    https://github.com/vltanh/lean4-larson2012.git
-  commit: 444416d815f7743ab91be49cb1f40e0d9192f31a
-  date:   2026-12-29
-  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
   note: >-
-    Transitive dependency of lean4-woodin2019, at the commit recorded in
-    lean4-ultimate-l's lake-manifest. The import closure of Corollaries
-    3.8 and 3.9 does not import Larson2012 modules.
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc (including ImOdLc/Berkeley): 233 unmodified
+    Lean files, 66218 lines. Upstream Palomar/Challenge files and unused Larson2012 excluded;
+    slim lakefile.toml preserves upstream leanOptions.
+
+lean4-ultimate-l (The-Anh Vu-Le; Poveda formalization)
+  path:   vendor/lean4-ultimate-l (contained Lake path require UltimateL)
+  url:    https://github.com/vltanh/lean4-ultimate-l.git
+  commit: 5140b5652aa268713be5d0e2404a833078ec1046
+  date:   2026-12-30
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 20 unmodified Lean files, 4002 lines.
+    Upstream Palomar/Challenge files excluded; slim lakefile.toml preserves upstream leanOptions.
 
 mathlib
   url:    https://github.com/leanprover-community/mathlib4

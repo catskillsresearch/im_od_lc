@@ -4,7 +4,7 @@
 
 A Lean 4 formalization of inner model theory, ordinal definability, and large cardinals, built on Mathlib's ordinals, cardinals, and `ZFSet`.
 
-The-Anh Vu-Le's Lean formalization of Alejandro Poveda's *The failure of the Ultimate-L conjecture* is included as pinned Lake dependencies. The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this repository's. This repository exports his Corollary 3.8 (`V = Ultimate-L` implies that there is no supercompact cardinal) and Corollary 3.9 (if ZFC with an extendible cardinal is consistent, the Ultimate-L conjecture fails). Those theorems are stated over countable models of ZFC. They are not translated into this repository's `ZFSet` development. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions.
+The-Anh Vu-Le's Lean formalization of Alejandro Poveda's *The failure of the Ultimate-L conjecture* and its supporting libraries are vendored unmodified as contained Lake path dependencies under [`vendor/`](vendor/) (800 Lean files, 271,458 lines: the exact transitive import closure of `ImOdLc`). The mathematics is Poveda's. The Lean proofs are Vu-Le's work, not this repository's. This repository exports his Corollary 3.8 (`V = Ultimate-L` implies that there is no supercompact cardinal) and Corollary 3.9 (if ZFC with an extendible cardinal is consistent, the Ultimate-L conjecture fails). Those theorems are stated over countable models of ZFC. They are not translated into this repository's `ZFSet` development. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions.
 
 ## Build
 
@@ -66,7 +66,7 @@ The internal well-orderings used for choice in L and HOD follow the standard sch
 
 ## Acknowledgements
 
-Alejandro Poveda proved the Ultimate-L results formalized here. The-Anh Vu-Le wrote the Lean formalization in [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) and its supporting libraries [lean4-set-model](https://github.com/vltanh/lean4-set-model), [lean4-steel2009](https://github.com/vltanh/lean4-steel2009), [lean4-woodin2019](https://github.com/vltanh/lean4-woodin2019) and [lean4-larson2012](https://github.com/vltanh/lean4-larson2012). Those proofs are his work. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions. Licenses and upstream credit files are kept under [`vendor/`](vendor/). See also [`NOTICE`](NOTICE) and [`PROVENANCE.md`](PROVENANCE.md).
+Alejandro Poveda proved the Ultimate-L results formalized here. The-Anh Vu-Le wrote the Lean formalization in [lean4-ultimate-l](https://github.com/vltanh/lean4-ultimate-l) and its used supporting libraries [lean4-set-model](https://github.com/vltanh/lean4-set-model), [lean4-steel2009](https://github.com/vltanh/lean4-steel2009), and [lean4-woodin2019](https://github.com/vltanh/lean4-woodin2019), vendored as contained Lake path dependencies under [`vendor/`](vendor/). Those proofs are his work. Upstream documents departures from the paper, and upstream states that no person has reviewed the definitions. Licenses and upstream credit files are kept under [`vendor/`](vendor/). See also [`NOTICE`](NOTICE) and [`PROVENANCE.md`](PROVENANCE.md).
 
 David R. MacIver's condensation and GCH developments are used with thanks. The vendored Lean files keep his copyright and the notes that they were written by Gemini or Claude under his direction.
 

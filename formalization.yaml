@@ -1,0 +1,479 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# im_od_lc — Palomar packaging (Challenge/Solution/comparator).
+version: v0.4
+project:
+  name: Inner Models, Ordinal Definability, and Large Cardinals in Lean 4
+  description: >-
+    A Lean 4 / Mathlib formalization and survey of classical and recent results
+    on inner models, ordinal definability, and large cardinals. The Comparator
+    family comprises 14 fully proved headline theorems stated over Mathlib's
+    ZFSet, Ordinal, Cardinal, and FirstOrder.Language, each proved using only
+    propext, Quot.sound, and Classical.choice: V_{ω+ω} models Zermelo set
+    theory with choice; V_κ models ZFC for every strongly inaccessible cardinal
+    κ; every measurable cardinal is strongly inaccessible; strong compactness
+    is equivalent to L_{κ,κ} compactness for uncountable κ; Gödel's L models ZF
+    and ZFC; the general condensation lemma for every limit ordinal; V = L
+    implies GCH and CH; Myhill–Scott's theorem that HOD models ZFC; L ⊆ HOD;
+    the Mostowski collapse lemma; Scott's 1961 theorem that a measurable
+    cardinal implies V ≠ L; and Aguilera–Bagaria–Lücke's 2024 theorem that an
+    exacting cardinal implies V ≠ HOD (via Kunen's inconsistency). The proofs
+    of condensation_of_limit (for ω < λ), gch_of_VEqualsL, and
+    continuum_eq_aleph_one_of_VEqualsL bridge to David R. MacIver's vendored
+    Apache-2.0 condensation and GCH library (vendor/topology-by-example); all
+    other compared theorems are proved entirely in original ImOdLc modules.
+    Outside Comparator, the repository also exports The-Anh Vu-Le's proofs of
+    Poveda's Ultimate-L corollaries and a conditional derivation of Berkeley
+    Theorem 3.11 over countable models in vendored SetModel / DerivedModel /
+    Woodin2019 / UltimateL path packages. None of the cited paper authors
+    participated in or endorsed this formalization. Original Lean and
+    documentation were written with Grok Bot and Grok Build cloud agents under
+    Lars Warren Ericson's direction and review.
+  authors:
+  - Lars Warren Ericson
+  license: Apache-2.0
+  responsible_maintainers:
+  - Lars Warren Ericson
+classification:
+  arxiv:
+  - math.LO
+  msc2020:
+  - '03E45'
+  - '03E55'
+  - '03E35'
+  - '03C75'
+  - '68V20'
+status:
+  scope: >-
+    Complete for the 14-theorem Comparator family in comparator.json, stated in
+    ImOdLcComparator/Challenge.lean using Mathlib imports only and proved in
+    ImOdLcComparator/Solution.lean with zero sorry and only propext,
+    Quot.sound, and Classical.choice. Eleven compared theorems are proved
+    entirely in original ImOdLc modules; condensation_of_limit (for ω < λ),
+    gch_of_VEqualsL, and continuum_eq_aleph_one_of_VEqualsL bridge to David R.
+    MacIver's vendored Apache-2.0 library (vendor/topology-by-example), with
+    λ = ω proved originally in ImOdLc/OmegaCondensation.lean. Poveda's
+    Ultimate-L corollaries (ImOdLc/UltimateLResults.lean, Vu-Le's upstream
+    proofs) and the conditional Berkeley Theorem 3.11
+    (ImOdLc/Berkeley/Theorem311.lean) are stated over SetModel and are outside
+    Comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: ImOdLc.V_omega_add_omega_modelsZermelo
+    file: ImOdLc/CumulativeHierarchy.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.IsStronglyInaccessible.modelsZFC
+    file: ImOdLc/LargeCardinals.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.IsMeasurable.isStronglyInaccessible
+    file: ImOdLc/LargeCardinals.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.isStronglyCompact_iff_lkkCompact
+    file: ImOdLc/StronglyCompactLogic.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.L_modelsZF
+    file: ImOdLc/InnerModels.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.condensation_of_limit
+    file: ImOdLc/MacIverCondensation.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.L_modelsZFC
+    file: ImOdLc/ConstructibleOrder.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.gch_of_VEqualsL
+    file: ImOdLc/MacIverGCH.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.continuum_eq_aleph_one_of_VEqualsL
+    file: ImOdLc/MacIverGCH.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.HOD_modelsZFC
+    file: ImOdLc/HODModel.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.L_subset_HOD
+    file: ImOdLc/ConstructibleOrder.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.mostowski_collapse
+    file: ImOdLc/Mostowski.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.scott_1961
+    file: ImOdLc/ScottTheorem.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+  - declaration: ImOdLc.exactingImpliesNotHOD
+    file: ImOdLc/ExactingTheorem.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    comparator_config: comparator.json
+    literature_dependencies: []
+
+comparator_config: comparator.json
+
+fidelity:
+  notes: >-
+    All 14 compared theorems use standard Mathlib ZFSet, Ordinal, Cardinal, and
+    FirstOrder.Language primitives with explicit definitions in
+    ImOdLcComparator/Challenge.lean and no opaque placeholders. In
+    ModelsZermelo and ModelsZFC, Separation is stated for arbitrary predicates
+    (strictly stronger than first-order Separation); in ModelsZFClass and
+    ModelsZFCClass, Separation and Replacement are first-order over
+    setLanguage. In exactingImpliesNotHOD, IsExacting follows Definition 2.4 of
+    Aguilera–Bagaria–Lücke (2024), and the proof uses Kunen's inconsistency
+    (ImOdLc/Kunen.lean).
+
+sources:
+  - title: >-
+      The Consistency of the Axiom of Choice and of the Generalized
+      Continuum-Hypothesis with the Axioms of Set Theory
+    authors:
+    - Kurt Gödel
+    type: book
+    location: Annals of Mathematics Studies 3, Princeton University Press (1940)
+    relationship: formalizes
+    author_endorsement: not-contacted
+    note: >-
+      Source for the constructible hierarchy L, L models ZFC, condensation, and
+      V = L implies GCH / CH.
+  - title: Measurable Cardinals and Constructible Sets
+    authors:
+    - Dana Scott
+    type: paper
+    location: >-
+      Bulletin de l'Académie Polonaise des Sciences 9(7) (1961), 521–524
+    relationship: formalizes
+    author_endorsement: not-contacted
+    note: >-
+      Primary source for scott_1961 (a measurable cardinal implies V ≠ L).
+      Dana Scott did not participate in or endorse this formalization.
+  - title: Ordinal Definability
+    authors:
+    - John Myhill
+    - Dana Scott
+    type: paper
+    location: >-
+      Proceedings of Symposia in Pure Mathematics 13.1 (1971), 271–278
+    relationship: formalizes
+    author_endorsement: not-contacted
+    note: >-
+      Primary source for OD, HOD, L ⊆ HOD, and HOD_modelsZFC.
+  - title: Large Cardinals, Structural Reflection, and the HOD Conjecture
+    authors:
+    - Juan P. Aguilera
+    - Joan Bagaria
+    - Philipp Lücke
+    type: paper
+    id: arXiv:2411.11568
+    location: arXiv:2411.11568 (2024)
+    relationship: formalizes
+    author_endorsement: not-contacted
+    note: >-
+      Primary source for IsExacting (Definition 2.4) and exactingImpliesNotHOD
+      (Theorem 2.10). The authors did not participate in or endorse this
+      formalization.
+  - title: Set Theory
+    authors:
+    - Thomas Jech
+    type: book
+    location: 3rd millennium edition, Springer (2003)
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Standard textbook reference for cumulative hierarchy, Mostowski collapse,
+      L, OD/HOD, and large cardinals.
+  - title: The Higher Infinite
+    authors:
+    - Akihiro Kanamori
+    type: book
+    location: 2nd edition, Springer (2003)
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Standard textbook reference for inaccessible, measurable, and strongly
+      compact cardinals, L_{κ,κ} compactness, and Kunen's inconsistency.
+  - title: Elementary Embeddings and Infinitary Combinatorics
+    authors:
+    - Kenneth Kunen
+    type: paper
+    location: Journal of Symbolic Logic 36 (1971), 407–413
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Source for Kunen's inconsistency theorem, formalized in ImOdLc/Kunen.lean
+      and used inside the proof of exactingImpliesNotHOD.
+  - title: The Failure of the Ultimate-L Conjecture
+    authors:
+    - Alejandro Poveda
+    type: paper
+    id: arXiv:2612.36019
+    location: arXiv:2612.36019 (2026)
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Source for Corollaries 3.8 and 3.9 exported outside Comparator from
+      The-Anh Vu-Le's vendored lean4-ultimate-l library.
+  - title: A Canonical Model of Set Theory
+    authors:
+    - Berkeley Inner Model Theory Group
+    type: paper
+    location: Preprint, 28 December 2026
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Source for the conditional Berkeley Theorem 3.11 derivation in
+      ImOdLc/Berkeley/, outside Comparator.
+
+related_formalizations:
+  - id: https://github.com/DRMacIver/topology-by-example
+    relationship: builds-on
+    note: >-
+      David R. MacIver's Apache-2.0 condensation and GCH formalization
+      (commit ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee), vendored unmodified
+      under vendor/topology-by-example/ (55 files, 17,648 lines). Supplies the
+      underlying proofs bridged by ImOdLc.condensation_of_limit (for ω < λ),
+      ImOdLc.gch_of_VEqualsL, and ImOdLc.continuum_eq_aleph_one_of_VEqualsL.
+      Not a Challenge dependency.
+  - id: https://github.com/vltanh/lean4-ultimate-l
+    relationship: builds-on
+    note: >-
+      The-Anh Vu-Le's Apache-2.0 formalization of Poveda (2026) (commit
+      5140b5652aa268713be5d0e2404a833078ec1046), vendored as a contained Lake
+      path dependency (20 files, 4,002 lines). Used outside Comparator in
+      ImOdLc/UltimateLResults.lean.
+  - id: https://github.com/vltanh/lean4-set-model
+    relationship: builds-on
+    note: >-
+      The-Anh Vu-Le's Apache-2.0 SetModel library (commit
+      4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30), vendored as a contained Lake
+      path dependency (302 files, 121,752 lines). Used outside Comparator.
+  - id: https://github.com/vltanh/lean4-steel2009
+    relationship: builds-on
+    note: >-
+      The-Anh Vu-Le's Apache-2.0 DerivedModel library (commit
+      ccfb972cc40da8130a08e8a6a4b03bd5ccec3346), vendored as a contained Lake
+      path dependency (245 files, 79,486 lines). Used outside Comparator.
+  - id: https://github.com/vltanh/lean4-woodin2019
+    relationship: builds-on
+    note: >-
+      The-Anh Vu-Le's Apache-2.0 Woodin2019 library (commit
+      baa334b3f5783eadd9afcbadf64618d513ec0785), vendored as a contained Lake
+      path dependency (233 files, 66,218 lines). Used outside Comparator.
+  - id: https://arxiv.org/abs/2104.12674
+    relationship: independent
+    note: >-
+      Lawrence C. Paulson, The Relative Consistency of the Axiom of Choice
+      Mechanized Using Isabelle/ZF (2003). Related earlier mechanization of L,
+      not a dependency.
+
+automation:
+  methods:
+  - method: agent
+    models:
+    - Grok Bot
+    - Grok Build cloud agents
+    framework: Cursor / Grok Bot
+    role: >-
+      AI assistance for original Lean 4 / Mathlib formalization, vendoring
+      bridges, writeup, and Palomar packaging. Underlying model identifiers for
+      earlier cloud-agent PRs (#1–#9) are not recorded in git history.
+      David R. MacIver's vendored files retain upstream notes stating they were
+      written by Gemini or Claude under his direction (upstream attribution).
+  - method: manual
+    models: []
+    role: >-
+      Lars Warren Ericson directed the formalization, chose the scope and
+      vendoring policy, and reviewed the Lean development and report.
+  notes: >-
+    Palomar Challenge / Solution / comparator.json / formalization.yaml
+    packaging and contained vendored path-dependency layout follow
+    catskillsresearch/lyasoff2016 (PALOMAR-2026-11-19-000018).
+
+review:
+  status: self-assessed
+  reviewers:
+  - Lars Warren Ericson
+  notes: >-
+    Lars Warren Ericson directed and reviewed the Lean development. No
+    independent external mathematical review has been performed. Every compared
+    theorem is verified by Lean's kernel, con-ron, and nanoda via Comparator.
+
+known_gaps:
+  - >-
+    Three compared theorems (condensation_of_limit for ω < λ, gch_of_VEqualsL,
+    and continuum_eq_aleph_one_of_VEqualsL) rely on David R. MacIver's
+    vendored Apache-2.0 library (vendor/topology-by-example) via original
+    bridge modules in ImOdLc/; λ = ω in condensation_of_limit is proved
+    originally in ImOdLc/OmegaCondensation.lean.
+  - >-
+    Poveda's Ultimate-L corollaries (ImOdLc/UltimateLResults.lean) are exported
+    from The-Anh Vu-Le's vendored lean4-ultimate-l library over countable
+    models of ZFC in SetModel, not bridged to ZFSet, and are outside
+    comparator.json.
+  - >-
+    Berkeley Theorem 3.11 (ImOdLc/Berkeley/Theorem311.lean) is conditional on
+    the six unproved fields of TBD over SetModel and is outside
+    comparator.json.
+  - >-
+    Kunen's inconsistency (ImOdLc/Kunen.lean) and the ultrapower embedding
+    theorem (ImOdLc/Ultrapower.lean) are verified transitively by Comparator as
+    part of the proofs of exactingImpliesNotHOD and scott_1961 rather than
+    listed as standalone Challenge theorems.
+
+limitations:
+  - >-
+    No external mathematical review has been performed.
+  - >-
+    Third-party literature PDFs under sources/ are not licensed under
+    Apache-2.0; see NOTICE.
+
+alignment:
+  namespace: ImOdLc
+  statements:
+  - source: "V_{ω+ω} models Zermelo set theory with choice (Jech 2003)."
+    lean: V_omega_add_omega_modelsZermelo
+    module: ImOdLc.CumulativeHierarchy
+    status: proved
+  - source: "For every strongly inaccessible cardinal κ, V_κ models ZFC (Kanamori 2003)."
+    lean: IsStronglyInaccessible.modelsZFC
+    module: ImOdLc.LargeCardinals
+    status: proved
+  - source: "Every measurable cardinal is strongly inaccessible (Kanamori 2003)."
+    lean: IsMeasurable.isStronglyInaccessible
+    module: ImOdLc.LargeCardinals
+    status: proved
+  - source: "An uncountable cardinal κ is strongly compact iff L_{κ,κ} is compact (Kanamori 2003)."
+    lean: isStronglyCompact_iff_lkkCompact
+    module: ImOdLc.StronglyCompactLogic
+    status: proved
+  - source: "Gödel's constructible universe L is an inner model of ZF (Gödel 1940)."
+    lean: L_modelsZF
+    module: ImOdLc.InnerModels
+    status: proved
+  - source: >-
+      General Condensation Lemma for every limit ordinal λ: the Mostowski
+      collapse of any nonempty elementary substructure of L_λ is L_β for some
+      β ≤ λ (Gödel 1940; ω < λ proved via vendored MacIver library, λ = ω
+      proved in OmegaCondensation).
+    lean: condensation_of_limit
+    module: ImOdLc.MacIverCondensation
+    status: proved
+  - source: "Gödel's constructible universe L is an inner model of ZFC (Gödel 1940)."
+    lean: L_modelsZFC
+    module: ImOdLc.ConstructibleOrder
+    status: proved
+  - source: >-
+      V = L implies GCH: 2 ^ κ = κ⁺ for every infinite cardinal κ (Gödel 1940;
+      proof bridges to vendored MacIver library).
+    lean: gch_of_VEqualsL
+    module: ImOdLc.MacIverGCH
+    status: proved
+  - source: >-
+      V = L implies CH: 𝔠 = ℵ₁ (Gödel 1940; proof bridges to vendored MacIver
+      library).
+    lean: continuum_eq_aleph_one_of_VEqualsL
+    module: ImOdLc.MacIverGCH
+    status: proved
+  - source: "Myhill–Scott theorem: HOD is an inner model of ZFC (Myhill–Scott 1971)."
+    lean: HOD_modelsZFC
+    module: ImOdLc.HODModel
+    status: proved
+  - source: "Every constructible set is hereditarily ordinal definable: L ⊆ HOD (Myhill–Scott 1971)."
+    lean: L_subset_HOD
+    module: ImOdLc.ConstructibleOrder
+    status: proved
+  - source: "Mostowski collapse lemma for any extensional well-founded relation (Jech 2003)."
+    lean: mostowski_collapse
+    module: ImOdLc.Mostowski
+    status: proved
+  - source: "Scott's theorem: if there is a measurable cardinal, then V ≠ L (Scott 1961)."
+    lean: scott_1961
+    module: ImOdLc.ScottTheorem
+    status: proved
+  - source: >-
+      Aguilera–Bagaria–Lücke (2024, Theorem 2.10): if there is an exacting
+      cardinal, then V ≠ HOD (proof uses Kunen's inconsistency).
+    lean: exactingImpliesNotHOD
+    module: ImOdLc.ExactingTheorem
+    status: proved

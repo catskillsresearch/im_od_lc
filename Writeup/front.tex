@@ -41,15 +41,14 @@ The classical material follows the usual textbook development~\cite{Jech2003,Kan
 
 David~R.\ MacIver's condensation and GCH proofs are vendored from \path{https://github.com/DRMacIver/topology-by-example} at commit \hash{ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee}, recorded in \texttt{vendor/FROZEN.txt} and \texttt{vendor/SOURCES}. The condensation theorem used here is the file \href{https://github.com/DRMacIver/topology-by-example/blob/ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee/lean/TopologyByExample/Forcing/Constructible/Condensation.lean}{Condensation.lean} at that commit, and the GCH theorem is \href{https://github.com/DRMacIver/topology-by-example/blob/ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee/lean/TopologyByExample/Forcing/Constructible/GCH.lean}{GCH.lean}. The vendored sources are not reprinted. The bridges are \texttt{ImOdLc/MacIverCondensation.lean} and \texttt{ImOdLc/MacIverGCH.lean}.
 
-The-Anh Vu-Le's libraries are pinned Lake dependencies~\cite{VuLeUltimateL,VuLeSetModel,VuLeSteel,VuLeWoodin2019,VuLeLarson}. The pins are:
+The-Anh Vu-Le's used libraries are vendored unmodified as contained Lake path dependencies under \texttt{vendor/} (800 Lean files, 271,458 lines: the exact transitive import closure of \texttt{ImOdLc})~\cite{VuLeUltimateL,VuLeSetModel,VuLeSteel,VuLeWoodin2019}. The vendored pins are:
 \begin{itemize}
 \item \href{https://github.com/vltanh/lean4-ultimate-l/tree/5140b5652aa268713be5d0e2404a833078ec1046}{lean4-ultimate-l} at \hash{5140b5652aa268713be5d0e2404a833078ec1046};
 \item \href{https://github.com/vltanh/lean4-set-model/tree/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30}{lean4-set-model} at \hash{4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30};
 \item \href{https://github.com/vltanh/lean4-steel2009/tree/ccfb972cc40da8130a08e8a6a4b03bd5ccec3346}{lean4-steel2009} at \hash{ccfb972cc40da8130a08e8a6a4b03bd5ccec3346};
-\item \href{https://github.com/vltanh/lean4-woodin2019/tree/baa334b3f5783eadd9afcbadf64618d513ec0785}{lean4-woodin2019} at \hash{baa334b3f5783eadd9afcbadf64618d513ec0785};
-\item \href{https://github.com/vltanh/lean4-larson2012/tree/444416d815f7743ab91be49cb1f40e0d9192f31a}{lean4-larson2012} at \hash{444416d815f7743ab91be49cb1f40e0d9192f31a}.
+\item \href{https://github.com/vltanh/lean4-woodin2019/tree/baa334b3f5783eadd9afcbadf64618d513ec0785}{lean4-woodin2019} at \hash{baa334b3f5783eadd9afcbadf64618d513ec0785}.
 \end{itemize}
-The mathematics of the Ultimate-$L$ corollaries is Poveda's. The Lean proofs are Vu-Le's. The Berkeley development uses the same \texttt{SetModel} and \texttt{Woodin2019} pins, including \href{https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/Embeddings/InnerModels.lean}{SetModel/Embeddings/InnerModels.lean} and \href{https://github.com/vltanh/lean4-woodin2019/blob/baa334b3f5783eadd9afcbadf64618d513ec0785/Woodin2019/Section3/HODDichotomy.lean}{Woodin2019/Section3/HODDichotomy.lean}. Those upstream sources are not reprinted.
+The mathematics of the Ultimate-$L$ corollaries is Poveda's. The Lean proofs are Vu-Le's. The Berkeley development uses the same vendored \texttt{SetModel} and \texttt{Woodin2019} copies, including \href{https://github.com/vltanh/lean4-set-model/blob/4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30/SetModel/Embeddings/InnerModels.lean}{SetModel/Embeddings/InnerModels.lean} and \href{https://github.com/vltanh/lean4-woodin2019/blob/baa334b3f5783eadd9afcbadf64618d513ec0785/Woodin2019/Section3/HODDichotomy.lean}{Woodin2019/Section3/HODDichotomy.lean}. Those upstream sources are not reprinted.
 
 \begin{figure}[H]
 \centering

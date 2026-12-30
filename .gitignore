@@ -9,3 +9,4 @@ arxiv.*
 /figures/*.dot
 /hexagon/
 /lean-listings/
+vendor/*/.lake/
