@@ -1,59 +1,57 @@
-Inner Models, Ordinal Definability, and Large Cardinals in Lean 4 (im_od_lc)
-Copyright (c) 2026 Lars Warren Ericson (Catskills Research Company)
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+This repository's original Lean, scripts, and author-written documentation are
+licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This repository includes unmodified third-party Lean 4 code vendored under
-vendor/ (exact transitive import closure of ImOdLc; 855 Lean files, 289,106
-lines total) and third-party LaTeX listing styles:
+Vendored code (Apache-2.0)
+--------------------------
 
-1. TopologyByExample (vendor/topology-by-example/)
-   Author: David R. MacIver
-   Source: https://github.com/DRMacIver/topology-by-example
-   Commit: ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
-   Files: 55 unmodified Lean files (17,648 lines)
-   License: Apache License, Version 2.0 (see vendor/topology-by-example/LICENSE
-            and vendor/topology-by-example/LICENSING.md)
-   Upstream note: file headers note that files were written by Gemini or
-                  Claude under David R. MacIver's direction.
+`vendor/topology-by-example/` contains an unchanged copy of the exact transitive
+import closure of `ImOdLc` (55 Lean files, 17,648 lines) from David R. MacIver,
+topology-by-example, https://github.com/DRMacIver/topology-by-example
+at commit ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee.
+Copyright (c) 2026 David R. MacIver. Apache-2.0.
+The copy keeps the upstream copyright headers, AI-authorship notes, LICENSE,
+LICENSING.md, and LICENSES/Apache-2.0.txt.
 
-2. SetModel (vendor/lean4-set-model/)
-   Author: The-Anh Vu-Le
-   Source: https://github.com/vltanh/lean4-set-model
-   Commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
-   Files: 302 unmodified Lean files (121,752 lines)
-   License: Apache License, Version 2.0 (see vendor/lean4-set-model/LICENSE)
-   Note: 104 definitions are also copied verbatim (comments stripped) into
-         ImOdLcComparator/Challenge.lean for Mathlib-only Palomar Comparator
-         verification. Upstream states AI agents wrote the definitions and
-         proofs and no person has reviewed them.
+`vendor/lean4-set-model/`, `vendor/lean4-steel2009/`, `vendor/lean4-woodin2019/`,
+and `vendor/lean4-ultimate-l/` contain unchanged copies of the exact transitive
+import closure of `ImOdLc` (800 Lean files, 271,458 lines total) from The-Anh
+Vu-Le's Lean 4 formalizations, wired as contained Lake path dependencies:
 
-3. DerivedModel (vendor/lean4-steel2009/)
-   Author: The-Anh Vu-Le
-   Source: https://github.com/vltanh/lean4-steel2009
-   Commit: ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
-   Files: 245 unmodified Lean files (79,486 lines)
-   License: Apache License, Version 2.0 (see vendor/lean4-steel2009/LICENSE)
+- SetModel: https://github.com/vltanh/lean4-set-model
+  commit 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30 (302 files, 121,752 lines). Apache-2.0.
+- DerivedModel: https://github.com/vltanh/lean4-steel2009
+  commit ccfb972cc40da8130a08e8a6a4b03bd5ccec3346 (245 files, 79,486 lines). Apache-2.0.
+- Woodin2019: https://github.com/vltanh/lean4-woodin2019
+  commit baa334b3f5783eadd9afcbadf64618d513ec0785 (233 files, 66,218 lines). Apache-2.0.
+- UltimateL: https://github.com/vltanh/lean4-ultimate-l
+  commit 5140b5652aa268713be5d0e2404a833078ec1046 (20 files, 4,002 lines). Apache-2.0.
 
-4. Woodin2019 (vendor/lean4-woodin2019/)
-   Author: The-Anh Vu-Le
-   Source: https://github.com/vltanh/lean4-woodin2019
-   Commit: baa334b3f5783eadd9afcbadf64618d513ec0785
-   Files: 233 unmodified Lean files (66,218 lines)
-   License: Apache License, Version 2.0 (see vendor/lean4-woodin2019/LICENSE)
-   Note: 16 definitions are also copied verbatim (comments stripped) into
-         ImOdLcComparator/Challenge.lean for Mathlib-only Palomar Comparator
-         verification.
+Each directory retains its upstream LICENSE, README, and CREDITS files.
+The mathematics of the Ultimate-L corollaries is Alejandro Poveda's; the Lean
+proofs in those four directories are The-Anh Vu-Le's work.
 
-5. UltimateL (vendor/lean4-ultimate-l/)
-   Author: The-Anh Vu-Le
-   Source: https://github.com/vltanh/lean4-ultimate-l
-   Commit: 5140b5652aa268713be5d0e2404a833078ec1046
-   Files: 20 unmodified Lean files (4,002 lines)
-   License: Apache License, Version 2.0 (see vendor/lean4-ultimate-l/LICENSE)
-   Upstream Palomar: PALOMAR-2026-12-24-000248 v1 (earlier pin; our vendored
-                     commit proves Corollaries 3.8 and 3.9 without assuming
-                     Woodin 2019 Remark 4.4).
+Third-party source PDFs (not Apache-2.0)
+----------------------------------------
 
-6. scripts/lstlean.tex
-   Authors: Jeremy Avigad, Assia Mahboubi, and Olivier Verdier
-   License: Apache License, Version 2.0 (see LICENSE-lstlean.txt)
+`sources/*.pdf` contains third-party papers and preprints kept as literature
+references for this formalization. Copyright remains with the respective authors
+and publishers; these PDFs are not licensed under Apache-2.0.
+
+Third-party LaTeX listing style
+-------------------------------
+
+`scripts/lstlean.tex` reproduces the Lean 4 LaTeX listing style by Jeremy Avigad,
+Assia Mahboubi, and Olivier Verdier under Apache-2.0 (see `LICENSE-lstlean.txt`).
+
+Lake dependencies (Mathlib and its standard transitive dependencies) retain their
+own licenses; exact pins are recorded in `lake-manifest.json`.
+
+Definitions copied into the Palomar Challenge
+---------------------------------------------
+
+`ImOdLcComparator/Challenge.lean` contains 120 `def`/`inductive` declarations copied
+verbatim, with comments and docstrings removed, from The-Anh Vu-Le's vendored
+libraries: 104 from `vendor/lean4-set-model/` (commit
+4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30) and 16 from `vendor/lean4-woodin2019/`
+(commit baa334b3f5783eadd9afcbadf64618d513ec0785). These copies are Vu-Le's work and
+remain under the Apache License, Version 2.0.

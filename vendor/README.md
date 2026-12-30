@@ -1,31 +1,47 @@
-# Vendored Dependencies
+# Vendored dependencies
 
-This directory holds the exact transitive import closure of all third-party
-Lean 4 libraries used by `ImOdLc` (5 repositories, 855 unmodified Lean files,
-289,106 lines total). No third-party Lean library is fetched over git at build
-time other than Mathlib.
+Every third-party Lean file imported by `ImOdLc` (outside Mathlib and its standard
+dependencies) is vendored unmodified under `vendor/`. Unused upstream modules and
+repositories (including `lean4-larson2012`, which has 0 files in the transitive import
+closure of `ImOdLc`) are omitted.
 
-- [`topology-by-example/`](topology-by-example/) — David R. MacIver's
-  Apache-2.0 condensation and GCH library
-  (`DRMacIver/topology-by-example` @ `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee`,
-  55 files, 17,648 lines), compiled as `lean_lib TopologyByExample`.
-- [`lean4-set-model/`](lean4-set-model/) — The-Anh Vu-Le's Apache-2.0
-  `SetModel` library
-  (`vltanh/lean4-set-model` @ `4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30`,
-  302 files, 121,752 lines), contained Lake path dependency.
-- [`lean4-steel2009/`](lean4-steel2009/) — The-Anh Vu-Le's Apache-2.0
-  `DerivedModel` library
-  (`vltanh/lean4-steel2009` @ `ccfb972cc40da8130a08e8a6a4b03bd5ccec3346`,
-  245 files, 79,486 lines), contained Lake path dependency.
-- [`lean4-woodin2019/`](lean4-woodin2019/) — The-Anh Vu-Le's Apache-2.0
-  `Woodin2019` library
-  (`vltanh/lean4-woodin2019` @ `baa334b3f5783eadd9afcbadf64618d513ec0785`,
-  233 files, 66,218 lines), contained Lake path dependency.
-- [`lean4-ultimate-l/`](lean4-ultimate-l/) — The-Anh Vu-Le's Apache-2.0
-  `UltimateL` library
-  (`vltanh/lean4-ultimate-l` @ `5140b5652aa268713be5d0e2404a833078ec1046`,
-  20 files, 4,002 lines), contained Lake path dependency.
+## MacIver condensation and GCH
 
-All vendored Lean files are frozen unmodified (see [`FROZEN.txt`](FROZEN.txt),
-[`SOURCES`](SOURCES), [`../NOTICE`](../NOTICE), and
-[`../PROVENANCE.md`](../PROVENANCE.md)).
+- `topology-by-example/` — unchanged copy of the exact transitive import closure of
+  `ImOdLc` in [DRMacIver/topology-by-example](https://github.com/DRMacIver/topology-by-example)
+  at commit `ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee` (55 Lean files, 17,648 lines).
+  Compiled as root `lean_lib TopologyByExample` (`srcDir = "vendor/topology-by-example"`).
+  Bridges live in `ImOdLc/MacIverCondensation.lean` and `ImOdLc/MacIverGCH.lean`.
+
+## The-Anh Vu-Le's Ultimate-L and supporting libraries
+
+Following [catskillsresearch/lyasoff2016](https://github.com/catskillsresearch/lyasoff2016)
+(`vendor/brownian-motion`), the four used Vu-Le libraries are vendored as contained Lake
+path dependencies (`[[require]] ... path = "vendor/<repo>"`), keeping only the exact
+transitive import closure of `ImOdLc` (800 unmodified Lean files, 271,458 lines total)
+plus each package's slim `lakefile.toml`, `lean-toolchain`, and upstream LICENSE/README/CREDITS files:
+
+- `lean4-set-model/` (`SetModel`, 302 files, 121,752 lines)
+- `lean4-steel2009/` (`DerivedModel`, 245 files, 79,486 lines)
+- `lean4-woodin2019/` (`Woodin2019`, 233 files, 66,218 lines)
+- `lean4-ultimate-l/` (`UltimateL`, 20 files, 4,002 lines)
+
+The mathematics of the Ultimate-L corollaries is Poveda's. The Lean proofs in these four
+directories are Vu-Le's work, not this repository's. Upstream `palomar/` Challenge/Solution
+files are excluded.
+
+Pins and upstream SHAs are recorded in `SOURCES`; copy dates and file counts in `FROZEN.txt`.
+
+## Unified Palomar Challenge
+
+The single Palomar Challenge compares one master conjunction,
+`ImOdLc.im_od_lc_main_results`, whose 18 conjuncts include the conditional Berkeley
+Theorem 3.11 and the failure of the HOD conjecture (conjuncts 15-16) and Poveda's
+Corollaries 3.8 and 3.9 (conjuncts 17-18). All five vendored libraries above take part
+in the Solution proof, and none of their Lean files is edited.
+
+To keep `ImOdLcComparator/Challenge.lean` dependent on Mathlib only, 104 definitions
+from `lean4-set-model/` and 16 from `lean4-woodin2019/` are copied into it verbatim,
+with comments and docstrings removed. Those definitions are The-Anh Vu-Le's work.
+See [`../PROVENANCE.md`](../PROVENANCE.md), [`../NOTICE`](../NOTICE), [`SOURCES`](SOURCES)
+and [`FROZEN.txt`](FROZEN.txt).

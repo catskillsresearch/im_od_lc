@@ -1,68 +1,107 @@
-# Vendored third-party Lean 4 libraries (exact transitive import closure of ImOdLc)
-# Total: 5 repositories, 855 unmodified Lean files, 289,106 lines.
-# See PROVENANCE.md and NOTICE for full attribution, import maps, and upstream notes.
+# Dependency pins
+
+topology-by-example (GCH import closure)
+  path:   vendor/topology-by-example (built as root lean_lib TopologyByExample, srcDir)
+  url:    https://github.com/DRMacIver/topology-by-example.git
+  commit: ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
+  date:   2026-12-29
+  license: Apache-2.0 for Lean code (see vendor/topology-by-example/LICENSE and LICENSING.md)
+  toolchain upstream: leanprover/lean4:v4.37.0-rc1
+  toolchain here:     leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Sparse copy of the exact transitive import closure of ImOdLc in
+    DRMacIver/topology-by-example (55 unmodified Lean files, 17648 lines).
+    Diamond, DiamondStar and the rest of the upstream tree are not included.
+    Module paths are unchanged so imports remain TopologyByExample.Forcing.*.
+
+lean4-set-model (The-Anh Vu-Le)
+  path:   vendor/lean4-set-model (contained Lake path require SetModel)
+  url:    https://github.com/vltanh/lean4-set-model.git
+  commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
+  date:   2026-12-30
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 302 unmodified Lean files, 121752 lines.
+    Slim lakefile.toml preserves upstream leanOptions.
+
+lean4-steel2009 (The-Anh Vu-Le)
+  path:   vendor/lean4-steel2009 (contained Lake path require DerivedModel)
+  url:    https://github.com/vltanh/lean4-steel2009.git
+  commit: ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
+  date:   2026-12-30
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 245 unmodified Lean files, 79486 lines.
+    Upstream Palomar/Challenge files excluded; slim lakefile.toml preserves upstream leanOptions.
+
+lean4-woodin2019 (The-Anh Vu-Le)
+  path:   vendor/lean4-woodin2019 (contained Lake path require Woodin2019)
+  url:    https://github.com/vltanh/lean4-woodin2019.git
+  commit: baa334b3f5783eadd9afcbadf64618d513ec0785
+  date:   2026-12-30
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc (including ImOdLc/Berkeley): 233 unmodified
+    Lean files, 66218 lines. Upstream Palomar/Challenge files and unused Larson2012 excluded;
+    slim lakefile.toml preserves upstream leanOptions.
+
+lean4-ultimate-l (The-Anh Vu-Le; Poveda formalization)
+  path:   vendor/lean4-ultimate-l (contained Lake path require UltimateL)
+  url:    https://github.com/vltanh/lean4-ultimate-l.git
+  commit: 5140b5652aa268713be5d0e2404a833078ec1046
+  date:   2026-12-30
+  license: Apache-2.0
+  toolchain: leanprover/lean4:v4.37.0-rc1
+  note: >-
+    Frozen path copy following catskillsresearch/lyasoff2016 (vendor/brownian-motion).
+    Exact transitive import closure of ImOdLc: 20 unmodified Lean files, 4002 lines.
+    Upstream Palomar/Challenge files excluded; slim lakefile.toml preserves upstream leanOptions.
+
+mathlib
+  url:    https://github.com/leanprover-community/mathlib4
+  rev:    v4.37.0-rc1
+  note:   this repository's pin
+
+Unified 18-theorem Palomar Challenge (added 2026-12-30)
+------------------------------------------------------
+All five pins above are unchanged. The unified Solution uses all five libraries
+to prove ImOdLc.im_od_lc_main_results (conjuncts 1-18).
 
 topology-by-example
-  repo: https://github.com/DRMacIver/topology-by-example
-  commit: ae2e1e1ad6010985425bfa34ced8ac8bbd27e6ee
   author: David R. MacIver
-  license: Apache-2.0 (Lean code; see vendor/topology-by-example/LICENSING.md)
-  files: 55
-  lines: 17648
-  modified: no
-  palomar_upstream: none (queried 2026-12-30)
-  used_by: ImOdLc/MacIverCondensation.lean, ImOdLc/MacIverGCH.lean
-  compared_conjuncts: 6 (ω < λ), 8, 9 (MacIver proofs, our bridges)
-  upstream_ai_notes: file headers note Gemini or Claude under MacIver's direction
+  compared conjuncts: 6 (omega < lambda), 8, 9 (MacIver's proofs; original bridges)
+  upstream Palomar: none found (queried 2026-12-30)
+  upstream AI notes: file headers note Gemini or Claude under MacIver's direction
 
 lean4-set-model
-  repo: https://github.com/vltanh/lean4-set-model
-  commit: 4bc5e18c9cf44e5aa6e29ccebf4f2b4224d47f30
   author: The-Anh Vu-Le
-  license: Apache-2.0
-  files: 302
-  lines: 121752
-  modified: no
-  palomar_upstream: none (queried 2026-12-30)
-  used_by: ImOdLc/Berkeley/{Notions,Lemmas}.lean; vendor/lean4-{steel2009,woodin2019,ultimate-l}
-  compared_conjuncts: 15-18 (104 defs copied verbatim into ImOdLcComparator/Challenge.lean)
-  upstream_ai_notes: upstream README states AI agents wrote defs/proofs; no person has reviewed them
+  compared conjuncts: 15-18
+  copied into Challenge: 104 def/inductive declarations, verbatim except comments/docstrings
+  upstream Palomar: none found (queried 2026-12-30)
+  upstream AI notes: README states AI agents wrote the definitions and proofs; no person has reviewed them
 
 lean4-steel2009
-  repo: https://github.com/vltanh/lean4-steel2009
-  commit: ccfb972cc40da8130a08e8a6a4b03bd5ccec3346
   author: The-Anh Vu-Le
-  license: Apache-2.0
-  files: 245
-  lines: 79486
-  modified: no
-  palomar_upstream: none (queried 2026-12-30)
-  used_by: vendor/lean4-woodin2019, vendor/lean4-ultimate-l
-  compared_conjuncts: 15-18 (transitive support; Vu-Le proofs)
-  upstream_ai_notes: upstream AI-assisted formalization by Vu-Le; unreviewed definitions
+  compared conjuncts: 15-18 (transitive support)
+  mathematical source: J. R. Steel, The derived model theorem (2009)
+  upstream Palomar: none found (queried 2026-12-30)
 
 lean4-woodin2019
-  repo: https://github.com/vltanh/lean4-woodin2019
-  commit: baa334b3f5783eadd9afcbadf64618d513ec0785
   author: The-Anh Vu-Le
-  license: Apache-2.0
-  files: 233
-  lines: 66218
-  modified: no
-  palomar_upstream: none (queried 2026-12-30)
-  used_by: ImOdLc/Berkeley/{Notions,Lemmas,Theorem313,TBD,Theorem311}.lean; vendor/lean4-ultimate-l
-  compared_conjuncts: 15-18 (16 defs copied verbatim into ImOdLcComparator/Challenge.lean)
-  upstream_ai_notes: upstream AI-assisted formalization by Vu-Le; unreviewed definitions
+  compared conjuncts: 15-18
+  copied into Challenge: 16 def/inductive declarations, verbatim except comments/docstrings
+  mathematical source: W. H. Woodin, Notes for the IMS Summer School in Mathematical Logic-2019
+  upstream Palomar: none found (queried 2026-12-30)
 
 lean4-ultimate-l
-  repo: https://github.com/vltanh/lean4-ultimate-l
-  commit: 5140b5652aa268713be5d0e2404a833078ec1046
   author: The-Anh Vu-Le
-  license: Apache-2.0
-  files: 20
-  lines: 4002
-  modified: no
-  palomar_upstream: PALOMAR-2026-12-24-000248 v1 (earlier pin assuming Woodin 2019 Remark 4.4)
-  used_by: ImOdLc/UltimateLResults.lean
-  compared_conjuncts: 17, 18 (Vu-Le's upstream proofs re-exported verbatim)
-  upstream_ai_notes: upstream README documents departures from preprint; no person has reviewed definitions
+  compared conjuncts: 17, 18 (Vu-Le's upstream proofs re-exported verbatim)
+  mathematical source: A. Poveda, The failure of the Ultimate-L conjecture, arXiv:2612.36019v1
+  upstream Palomar: PALOMAR-2026-12-24-000248 v1 (earlier version assuming Woodin 2019 Remark 4.4;
+    the vendored commit proves Corollaries 3.8 and 3.9 without that hypothesis)
